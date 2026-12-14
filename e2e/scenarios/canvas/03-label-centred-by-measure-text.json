@@ -1,0 +1,11 @@
+{
+  "bundle": "canvas",
+  "title": "A script centres a label with measureText in the document's font, measured where it is drawn",
+  "tests": "A script centres a label with measureText in the document's font, measured where it is drawn (ABNT NBR 25608 D.4.6 p.381, A.3.7 p.123, ADR nclua).",
+  "steps": [
+    { "expect": {"head": {"fonts": [{"family": "Bundle Serif", "src": "shared/serif-bold.ttf", "style": "normal", "weight": "normal"}]}}, "see": "A green card 400 px wide and 100 px tall sits bottom left, with short white ticks at the middle of its top and bottom edges." },
+    { "expect": {"stage": {"luaLabel": {"geometry": {"left": "2%", "top": "55%", "width": "400px", "height": "100px"}, "box": {"width": 400, "height": 100}, "visible": true}}}, "see": "CENTRED sits in white bold serif letters between the two white ticks on the green card, bottom left." },
+    { "pixels": {"100,434": "#008000", "134,434": "#ffffff", "318,434": "#ffffff", "350,434": "#008000"}, "see": "CENTRED appears in white serif letters between equal green margins on the bottom-left card." },
+    { "capture": true, "see": "CENTRED sits in white bold serif letters between the two white ticks on the green card, bottom left." }
+  ]
+}

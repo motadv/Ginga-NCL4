@@ -1,0 +1,12 @@
+{
+  "behaviour": "A set on currentTime of content delivered by a real-time stream does not seek, and currentTime goes on reading the real-time playback position",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "185", "assertion": "On content delivered by a real-time stream, a currentTime change has no seek effect and the value reverts to the real-time playback; only file or on-demand content seeks"},
+    {"clause": "A.3.5", "page": "111", "assertion": "Table A.16: dtv: names a media stream being transmitted OTA by the broadcaster"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/260",
+  "steps": [
+    {"input": {"start": "live"}},
+    {"at": 3, "input": {"set": "live", "interface": "currentTime", "value": "1"}, "state": {"live": {"state": "occurring", "properties": {"currentTime": "3"}}}, "outputs": {"live": null}}
+  ]
+}

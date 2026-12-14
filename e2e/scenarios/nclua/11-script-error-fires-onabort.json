@@ -1,0 +1,12 @@
+{
+  "bundle": "nclua",
+  "title": "A script error aborts its object and fires onAbort",
+  "tests": "A script error aborts its object and fires onAbort (ABNT NBR 25608 D.3.2 p.362, A.3.9 p.129 Table A.23, ADR nclua, Conformance D.3/lua-state).",
+  "steps": [
+    {"expect": {"e2eNCLua/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left."},
+    {"key": "YELLOW", "see": "After YELLOW, IMAGE 4 (purple) appears top right, and nothing appears for the script."},
+    {"expect": {"e2eNCLua/purple/presentationEvent/state": "occurring"}, "see": "After YELLOW, IMAGE 4 (purple) appears top right, and nothing appears for the script."},
+    {"expect": {"stage": {"purple": {}, "luaFails": null}}, "see": "After YELLOW, IMAGE 4 (purple) appears top right, and nothing appears for the script."},
+    {"capture": true, "see": "After YELLOW, IMAGE 4 (purple) appears top right, and nothing appears for the script."}
+  ]
+}

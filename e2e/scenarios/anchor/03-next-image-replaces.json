@@ -1,0 +1,13 @@
+{
+  "bundle": "anchor",
+  "title": "The next anchor's image replaces the last at their shared boundary",
+  "tests": "The next anchor's image replaces the last at their shared boundary (A.3.6 pp.117-118, A.3.9 p.129 Table A.23).",
+  "steps": [
+    { "expect": {"e2eAnchor/videoA/presentationEvent/state": "occurring"}, "see": "VIDEO A (blue) plays top left, its burned-in time running." },
+    { "expect": {"e2eAnchor/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) appears top right at VIDEO A's 00:00:02.", "within": [0, 2700] },
+    { "expect": {"e2eAnchor/red/presentationEvent/state": "sleeping"}, "within": [1900, 2100], "see": "At VIDEO A’s 00:00:04, IMAGE 1 (red) goes and IMAGE 5 (orange) immediately takes its place top right." },
+    { "expect": {"e2eAnchor/orange/presentationEvent/state": "occurring"}, "within": [0, 100], "see": "At VIDEO A’s 00:00:04, IMAGE 1 (red) goes and IMAGE 5 (orange) immediately takes its place top right." },
+    { "expect": {"stage": {"orange": {"geometry": {"left": "55%", "top": "10%", "width": "40%", "height": "40%"}}, "red": null, "videoA": {"play": {"currentTime": {"between": [3.9, 4.1]}}}}}, "see": "At VIDEO A’s 00:00:04, IMAGE 1 (red) goes and IMAGE 5 (orange) immediately takes its place top right." },
+    { "capture": true, "see": "At VIDEO A’s 00:00:04, IMAGE 1 (red) goes and IMAGE 5 (orange) immediately takes its place top right." }
+  ]
+}

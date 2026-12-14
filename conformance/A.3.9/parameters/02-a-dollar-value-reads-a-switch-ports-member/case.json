@@ -1,0 +1,14 @@
+{
+  "behaviour": "$x through a switchPort reads the selected member's mapped property",
+  "norm": [
+    {
+      "clause": "A.3.9",
+      "page": "132",
+      "assertion": "A $ value is the current value of the property its bind reaches"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "pick"}},
+    {"input": {"start": "trig"}, "state": {"target": {"properties": {"level": "5"}}}}
+  ]
+}

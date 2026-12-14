@@ -1,0 +1,21 @@
+{
+  "behaviour": "A group member inside a switch is pulled into the instance only when the switch's rules would choose it; then the switch starts with it and freezes on it",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "Descendants of a switch are scheduled only if all the necessary rules for presenting them are satisfied; the project reads them as the rules that make the switch present that member"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "show"}, "state": {"sw/swA": {"state": "sleeping"}, "sw": {"state": "sleeping"}}},
+    {"input": {"stop": "show"}},
+    {"input": {"set": "settings", "interface": "lang", "value": "en"}},
+    {"input": {"start": "show"}, "state": {"sw/swA": {"state": "occurring"}, "sw": {"state": "occurring"}, "sw/plain": {"state": "sleeping"}}}
+  ]
+}

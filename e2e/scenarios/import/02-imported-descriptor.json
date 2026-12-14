@@ -1,0 +1,10 @@
+{
+  "bundle": "import",
+  "title": "A media of the host takes a descriptor named through the Alias",
+  "tests": "A media of the host takes a descriptor named through the Alias (A.3.12 p.138).",
+  "steps": [
+    { "expect": {"e2eImport/blue/presentationEvent/state": "occurring"}, "see": "IMAGE 2 (blue) appears top, second from the left." },
+    { "expect": {"stage": {"blue": {"geometry": {"left": "26.5%", "top": "10%"}}}}, "see": "IMAGE 2 (blue) appears top, second from the left." },
+    { "capture": true, "see": "IMAGE 2 (blue) appears top, second from the left." }
+  ]
+}

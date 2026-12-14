@@ -1,0 +1,13 @@
+{
+  "behaviour": "A start of an imperative object whose src is not in the App bundle ends without any transition",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "If the content cannot be located, the imperative player terminates the initialization without taking any action"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"lua": {"state": "sleeping"}, "began": {"state": "sleeping"}}}
+  ]
+}

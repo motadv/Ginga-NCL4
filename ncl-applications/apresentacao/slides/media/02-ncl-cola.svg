@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 826 302" width="826" height="302" font-family="Noto Sans, Arial, sans-serif">
+<rect width="826" height="302" fill="white" />
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#5a6878" />
+  </marker>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#0b5fa5" />
+  </marker>
+</defs>
+
+<text x="116" y="24" font-size="19" text-anchor="middle" fill="#6b6b6b">Mídias independentes</text>
+
+<rect x="6" y="40" width="220" height="64" rx="10" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<text x="116" y="80" font-size="21" text-anchor="middle" fill="#1f1f1f" font-weight="bold">Vídeo · Áudio</text>
+
+<rect x="6" y="126" width="220" height="64" rx="10" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<text x="116" y="166" font-size="21" text-anchor="middle" fill="#1f1f1f" font-weight="bold">Imagem · Texto</text>
+
+<rect x="6" y="212" width="220" height="64" rx="10" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<text x="116" y="252" font-size="21" text-anchor="middle" fill="#1f1f1f" font-weight="bold">Lua · HTML5</text>
+
+<path d="M226 72 C 260 72, 260 120, 290 120" fill="none" stroke="#5a6878" stroke-width="2.5" marker-end="url(#arr)" />
+<line x1="226" y1="158" x2="290" y2="158" stroke="#5a6878" stroke-width="2.5" marker-end="url(#arr)" />
+<path d="M226 244 C 260 244, 260 196, 290 196" fill="none" stroke="#5a6878" stroke-width="2.5" marker-end="url(#arr)" />
+
+<rect x="296" y="54" width="242" height="208" rx="12" fill="#e3edf8" stroke="#0b5fa5" stroke-width="3" />
+<text x="417" y="102" font-size="24" text-anchor="middle" fill="#0b5fa5" font-weight="bold">Documento .ncl</text>
+<text x="417" y="144" font-size="20" text-anchor="middle" fill="#1f1f1f">onde (regiões)</text>
+<text x="417" y="180" font-size="20" text-anchor="middle" fill="#1f1f1f">quando (âncoras)</text>
+<text x="417" y="216" font-size="20" text-anchor="middle" fill="#1f1f1f">elos (condição → ação)</text>
+
+<line x1="538" y1="158" x2="590" y2="158" stroke="#0b5fa5" stroke-width="3" marker-end="url(#arr-blue)" />
+
+<rect x="596" y="74" width="224" height="168" rx="12" fill="#0b5fa5" stroke="#0b5fa5" stroke-width="2" />
+<text x="708" y="130" font-size="24" text-anchor="middle" fill="white" font-weight="bold">Aplicação</text>
+<text x="708" y="162" font-size="24" text-anchor="middle" fill="white" font-weight="bold">sincronizada</text>
+<text x="708" y="204" font-size="18" text-anchor="middle" fill="#dceaf7">no tempo e na tela</text>
+</svg>

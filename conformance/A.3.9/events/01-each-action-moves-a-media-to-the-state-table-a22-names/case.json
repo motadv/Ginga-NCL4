@@ -1,0 +1,23 @@
+{
+  "behaviour": "Start, pause, resume, stop and abort move a media's presentation through Table A.22's states; stops from occurring or paused counts an occurrence, aborts does not",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "Table A.22 names the transitions each action causes: starts, stops, aborts, pauses and resumes"},
+    {"clause": "A.3.9", "page": "127", "assertion": "A transition from occurring to sleeping by an action that ends the event increments occurrences"},
+    {"clause": "A.3.9", "page": "127", "assertion": "An abort moves the event to sleeping without incrementing occurrences"},
+    {"clause": "A.4.2.2", "page": "180", "assertion": "A stop moves the main event, occurring or paused, to sleeping and notifies its stops; that a stops from paused counts an occurrence is the reading ncl-semantics.md takes, since Table A.22 names both stops"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}, "state": {"v": {"state": "occurring", "occurrences": {"presentation": 0}}}, "outputs": {"v": {"action": "start"}}},
+    {"input": {"pause": "v"}, "state": {"v": {"state": "paused"}}, "outputs": {"v": {"action": "pause"}}},
+    {"input": {"resume": "v"}, "state": {"v": {"state": "occurring"}}, "outputs": {"v": {"action": "resume"}}},
+    {"input": {"stop": "v"}, "state": {"v": {"state": "sleeping", "occurrences": {"presentation": 1}}}, "outputs": {"v": {"action": "stop"}}},
+    {"input": {"start": "v"}, "state": {"v": {"state": "occurring"}}, "outputs": {"v": {"action": "start"}}},
+    {"input": {"pause": "v"}, "state": {"v": {"state": "paused"}}},
+    {"input": {"stop": "v"}, "state": {"v": {"state": "sleeping", "occurrences": {"presentation": 2}}}, "outputs": {"v": {"action": "stop"}}},
+    {"input": {"start": "v"}},
+    {"input": {"abort": "v"}, "state": {"v": {"state": "sleeping", "occurrences": {"presentation": 2}}}, "outputs": {"v": {"action": "abort"}}},
+    {"input": {"start": "v"}},
+    {"input": {"pause": "v"}},
+    {"input": {"abort": "v"}, "state": {"v": {"state": "sleeping", "occurrences": {"presentation": 2}}}, "outputs": {"v": {"action": "abort"}}}
+  ]
+}

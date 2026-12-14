@@ -1,0 +1,12 @@
+{
+  "behaviour": "A delayed attribution whose value is $origin assigns what the origin property holds when the delay ends, not when the Link fired",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "A simpleAction's delay specifies that the action in progress shall wait for the specified time before performing the operation"},
+    {"clause": "A.3.9", "page": "132", "assertion": "value=\"$anyName\" takes the value of the property linked to role anyName by a <bind> of the link; it is read when the action runs, after its delay (the project's reading)"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"target": {"properties": {"level": "0"}}}},
+    {"at": 1, "input": {"set": "origin", "interface": "level", "value": "7"}, "state": {"target": {"properties": {"level": "0"}}}},
+    {"at": 2, "state": {"target": {"properties": {"level": "7"}}}}
+  ]
+}

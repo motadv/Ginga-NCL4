@@ -1,0 +1,14 @@
+{
+  "behaviour": "Only the members that define the <property> are notified of its attribution",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "gradB/gb"}},
+    {"input": {"set": "show", "interface": "score", "value": "5"}, "state": {"gradB/gbScore": {"state": "occurring"}, "inA/a": {"occurrences": {"attribution:score": 0}}}}
+  ]
+}

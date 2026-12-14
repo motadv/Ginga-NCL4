@@ -1,0 +1,19 @@
+{
+  "behaviour": "A stop from outside reaches the script as its last event; what it posts to ncl then is dropped, as the object already sleeps, and what it posts to edit is applied",
+  "norm": [
+    {
+      "clause": "D.3.2",
+      "page": "361",
+      "assertion": "The initialization code runs only once for each instance; the project reads it as one Lua state per Presentation instance, living while the object is not sleeping"
+    },
+    {
+      "clause": "D.5.6",
+      "page": "386",
+      "assertion": "An NCLua object posts editing commands as edit events"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}},
+    {"input": {"stop": "lua"}, "state": {"lua": {"state": "sleeping", "properties": {"heard": ""}}, "box": {"properties": {"level": "2"}}}, "editResults": [{"command": "setPropertyValue", "scope": "presentation", "outcome": "applied"}]}
+  ]
+}

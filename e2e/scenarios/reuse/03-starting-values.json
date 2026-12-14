@@ -1,0 +1,10 @@
+{
+  "bundle": "reuse",
+  "title": "A Reuse group starts from its Referent's values, then those its member adds",
+  "tests": "A Reuse group starts from its Referent's values, then those its member adds (A.3.12 p.139, A.3.6 p.118, Conformance A.3.12/reuse-property).",
+  "steps": [
+    { "expect": {"e2eReuse/blue/presentationEvent/state": "occurring", "e2eReuse/blue/left/attributionEvent/value": {"fraction": 0.51, "px": 0}, "e2eReuse/blue/top/attributionEvent/value": {"fraction": 0.2, "px": 0}}, "see": "IMAGE 2 (blue) appears third from the left, a little lower than the top row." },
+    { "expect": {"stage": {"blue": {"geometry": {"left": "51%", "top": "20%", "width": "22.5%", "height": "38%"}}, "blueAgain/reusedBlue": null}}, "see": "The slot top, second from the left, where blue's region is, stays empty." },
+    { "capture": true, "see": "The slot top, second from the left, where blue's region is, stays empty." }
+  ]
+}

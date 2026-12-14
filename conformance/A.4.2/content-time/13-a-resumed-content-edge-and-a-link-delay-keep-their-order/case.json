@@ -1,0 +1,16 @@
+{
+  "behaviour": "A resumed media's content edge and a Link delay due at the same instant run in the order they were scheduled",
+  "norm": [
+    {"clause": "A.4.2.5", "page": "182", "assertion": "Resuming a paused media continues its presentation from where it paused"},
+    {"clause": "A.3.9", "page": "133", "assertion": "An action delay holds the action for its time; the project reads that work due at one instant runs in the order it was scheduled (ADR one-ordered-reaction)"}
+  ],
+  "steps": [
+    {"input": {"start": "u1"}},
+    {"input": {"start": "u2"}},
+    {"at": 1, "input": {"pause": "u1"}},
+    {"at": 1, "input": {"pause": "u2"}},
+    {"at": 5, "input": {"start": "go1"}},
+    {"at": 5, "input": {"start": "go2"}},
+    {"at": 7, "state": {"log": {"properties": {"order1": "edge-delay", "order2": "delay-edge"}}}}
+  ]
+}

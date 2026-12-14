@@ -1,0 +1,1 @@
+Só o Engine decide o que o documento significa; o Player executa e informa (A.4.1).

@@ -1,0 +1,17 @@
+{
+  "behaviour": "A cursor key moves Focus to the focusIndex its move attribute names, and without one Focus stays",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "A cursor key moves Focus to the focusIndex its move attribute names, if any"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "CURSOR_RIGHT"}, "focus": {"path": "b2", "state": "focused"}},
+    {"input": {"key": "CURSOR_RIGHT"}, "focus": {"path": "b3", "state": "focused"}},
+    {"input": {"key": "CURSOR_LEFT"}, "focus": {"path": "b2", "state": "focused"}},
+    {"input": {"key": "CURSOR_UP"}, "focus": {"path": "b2", "state": "focused"}}
+  ]
+}

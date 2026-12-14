@@ -1,0 +1,11 @@
+{
+  "behaviour": "A start on an unprepared media runs its preparation's starts and stops, then the presentation's starts, and sends the preparation with the start",
+  "norm": [
+    {"clause": "A.4.2.1", "page": "179", "assertion": "If no player is instantiated for the anchor, the formatter initiates the preparation event before the start"},
+    {"clause": "A.4.2.10", "page": "184", "assertion": "A start on a presentation event implicitly and fully runs the preparation of an anchor not yet prepared: preparation starts, preparation stops, presentation starts"},
+    {"clause": "A.3.9", "page": "128", "assertion": "A preparation event's successful completion is a stops and increments its occurrences"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}, "state": {"v": {"state": "occurring", "events": {"preparation": "sleeping"}, "occurrences": {"preparation": 1}}, "prepBegan": {"state": "occurring"}, "prepEnded": {"state": "occurring"}}, "outputs": {"v": {"preparation": "prepare", "action": "start"}}}
+  ]
+}

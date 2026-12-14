@@ -1,0 +1,34 @@
+{
+  "behaviour": "A report inside a Nested document fires its Link, and the port transition it causes reaches the embedding media's area in the same Reaction",
+  "norm": [
+    {
+      "clause": "A.4.2.9",
+      "page": "182",
+      "assertion": "A natural end reported by the Player stops the presentation event"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "A transition on a child port is a transition on the embedding media's area"
+    },
+    {
+      "clause": "A.3.9",
+      "page": "129",
+      "assertion": "An onEnd condition hears a transition to sleeping"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {
+      "document": {"state": "occurring"},
+      "document/childBody/trigger": {"state": "occurring"},
+      "document/childBody/green": {"state": "occurring"},
+      "marker": {"state": "sleeping"}
+    }},
+    {"input": {"report": "document/childBody/trigger", "state": "sleeping"}, "state": {
+      "document/childBody/trigger": {"state": "sleeping"},
+      "document/childBody/green": {"state": "sleeping"},
+      "document": {"state": "sleeping"},
+      "marker": {"state": "occurring"}
+    }}
+  ]
+}

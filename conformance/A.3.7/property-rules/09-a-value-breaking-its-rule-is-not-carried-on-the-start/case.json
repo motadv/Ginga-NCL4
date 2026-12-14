@@ -1,0 +1,22 @@
+{
+  "behaviour": "A set breaking its rule is not assigned, so the start carries the values the media had",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "A property value breaking its rule in Table A.21 is not assigned"
+    },
+    {
+      "clause": "A.4.2.6",
+      "page": "182",
+      "assertion": "A set while the media sleeps applies at its next start"
+    }
+  ],
+  "steps": [
+    {"input": {"set": "bare", "interface": "transparency", "value": "150%"}},
+    {"input": {"set": "bare", "interface": "soundLevel", "value": "-0.5"}},
+    {"input": {"set": "bare", "interface": "visible", "value": "1"}},
+    {"input": {"set": "bare", "interface": "zIndex", "value": "999"}},
+    {"input": {"start": "bare"}, "outputs": {"bare": {"properties": {"transparency": 0, "soundLevel": 1, "visible": true, "zIndex": 0}}}}
+  ]
+}

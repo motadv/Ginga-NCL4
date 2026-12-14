@@ -1,0 +1,1 @@
+Estes slides são uma aplicação NCL, executada pelo nosso Engine, pelo broker MQTT, neste Player.

@@ -1,0 +1,1 @@
+Toda Reação cabe em 1 quadro; só abrir 200 mídias passa de 16,7 ms.

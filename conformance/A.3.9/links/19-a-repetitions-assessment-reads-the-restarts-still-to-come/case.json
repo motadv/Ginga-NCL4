@@ -1,0 +1,14 @@
+{
+  "behaviour": "A repetitions assessment reads how many restarts the event still has to do, as a start's repeat set them",
+  "norm": [
+    {"clause": "A.3.9", "page": "126", "assertion": "The repetitions attribute counts how many times the event should be restarted by the formatter"},
+    {"clause": "A.3.9", "page": "133", "assertion": "A simpleAction's repeat attribute is applied to the event's repetitions attribute, and an attributeAssessment with attributeType repetitions reads it"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/557",
+  "steps": [
+    {"input": {"start": "goCheck"}, "state": {"byRepetitions": {"state": "sleeping"}}},
+    {"input": {"stop": "goCheck"}},
+    {"input": {"start": "goRepeat"}, "state": {"repeated": {"state": "occurring"}}},
+    {"input": {"start": "goCheck"}, "state": {"byRepetitions": {"state": "occurring"}}}
+  ]
+}

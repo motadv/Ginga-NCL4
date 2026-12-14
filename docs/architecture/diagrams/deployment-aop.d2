@@ -1,0 +1,72 @@
+...@_theme
+
+direction: down
+
+net: "External Docker network  [ginga_net]" {
+  class: box_neutral
+
+  ours: "Ginga-NCL  [docker-compose.tv30.yml]" {
+    class: box_system
+    grid-rows: 1
+    horizontal-gap: 48
+
+    player: "player  [nginx · opt-in]\nHTTP :7855 · same image\nmounts tv30.json" {
+      class: player
+    }
+
+    engine: "engine  [ncl-engine]\nGo static image\nservice: urn:tv30:..." {
+      class: kernel
+    }
+
+    mm: "multimodal  [Python · opt-in]\nHand-pose component\n/dev/video0 (debug :7861)" {
+      class: player
+    }
+  }
+
+  tv30: "TV 3.0 platform stack  [WTVDI 2025]" {
+    class: box_group
+    label.near: bottom-center
+    grid-rows: 1
+    horizontal-gap: 220
+
+    aop: "AoP services\nAppCat, Bootstrap, ProfileMng\nTV 3.0 WS · hosts App bundles" {
+      class: platform
+    }
+
+    pbroker: "mosquitto\nPlatform MQTT broker\nTCP :1883 · WS :9001" {
+      class: broker
+    }
+
+    aop -> pbroker: "MQTT/TCP\ncurrentApp,\npath" {
+      class: e_mqtt
+    }
+  }
+
+  ours.engine -> tv30.aop: "HTTP\nApp bundle at path" {
+    class: e_http
+  }
+  ours.engine <-> tv30.pbroker: "MQTT/TCP\n:1883" {
+    class: e_mqtt
+  }
+  ours.mm -> tv30.pbroker: "MQTT/TCP\nRecognitions" {
+    class: e_mqtt
+  }
+}
+
+browser: "Browser  [receiver / host]" {
+  class: box_neutral
+
+  page: "Player page\nBase device renderer\nplayer.js + tv30.json" {
+    class: player
+  }
+}
+
+browser.page -> net.ours.player: "HTTP :7855\npage & config.json" {
+  class: e_http
+}
+browser.page -> net.tv30.aop: "HTTP\nmedia files at path" {
+  class: e_http
+}
+browser.page <-> net.tv30.pbroker: "MQTT/WS\n:9001/mqtt" {
+  class: e_mqtt
+}

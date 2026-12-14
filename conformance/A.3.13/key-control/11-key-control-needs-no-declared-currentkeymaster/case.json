@@ -1,0 +1,29 @@
+{
+  "behaviour": "A settings node that does not declare currentKeyMaster still holds it",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER on an NCLua object in Focus gives it key control; currentKeyMaster names it, and BACK returns control; ADR per-node-topics reads how presses and releases reach the master"
+    },
+    {
+      "clause": "D.5.3",
+      "page": "385",
+      "assertion": "A script receives key events as press and release while it holds key control"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "114",
+      "assertion": "application.currentFocus is the focusIndex of the <media> in Focus, so BACK returns Focus to the master it followed"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "press"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "release"}, "state": {"lua": {"properties": {"heard": "press/CURSOR_RIGHT release/CURSOR_RIGHT"}}}},
+    {"input": {"key": "BACK", "type": "press"}},
+    {"input": {"key": "BACK", "type": "release"}, "focus": {"path": "lua", "state": "focused"}}
+  ]
+}

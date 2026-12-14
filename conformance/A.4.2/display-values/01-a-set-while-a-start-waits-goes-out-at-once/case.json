@@ -1,0 +1,17 @@
+{
+  "behaviour": "A set on a media whose start waits for its display goes out at once and notifies its attribution, and the media keeps it once displayed",
+  "norm": [
+    {
+      "clause": "A.4.2.6",
+      "page": "182",
+      "assertion": "A start instruction for an attribution event sets the property and notifies its attribution; a presentation's values begin with its start and its Event with its display (ADR main-player-timing)"
+    }
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}, "outputs": {"b": {"action": "start", "properties": {"left": "0"}}}},
+    {"input": {"shown": "a"}, "outputs": {"b": {"action": null, "properties": {"left": "40%"}}, "c": {"action": "start"}}},
+    {"input": {"shown": "b"}, "state": {"b": {"state": "occurring", "properties": {"left": "40%"}}}}
+  ]
+}

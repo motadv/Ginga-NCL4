@@ -1,0 +1,10 @@
+{
+  "bundle": "canvas",
+  "title": "Canvas primitives and composition draw a card",
+  "tests": "A canvas flush draws a filled box, a composed badge and a partial ellipse inside the object’s region (D.4.2 p.364, D.4.5 pp.373–375, D.4.6 p.379).",
+  "steps": [
+    { "expect": {"stage": {"luaDraws": {"tag": "div", "geometry": {"left": "2%", "top": "10%", "width": "400px", "height": "200px"}, "box": {"width": 400, "height": 200}, "visible": true}}}, "see": "The card shows a yellow box top left, the word CANVAS in white beside it, a red badge below the box, and a teal disc with a quarter cut out on the right." },
+    { "pixels": {"36,82": "#000080", "55,105": "#ffff00", "76,217": "#ff0000", "360,207": "#008080"}, "see": "The card shows a yellow box top left, the word CANVAS in white beside it, a red badge below the box, and a teal disc with a quarter cut out on the right." },
+    { "capture": true, "see": "The card shows a yellow box top left, the word CANVAS in white beside it, a red badge below the box, and a teal disc with a quarter cut out on the right." }
+  ]
+}

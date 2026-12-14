@@ -1,0 +1,20 @@
+{
+  "behaviour": "An attribution on any member changes the one value every member reads",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer adds its own <property> elements to the Referent's; the project reads which starting members add them, the first in document order winning"
+    },
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "inA/a"}},
+    {"input": {"start": "gradB/gb"}},
+    {"input": {"set": "gradB/gb", "interface": "soundLevel", "value": "0"}, "state": {"show": {"properties": {"soundLevel": "0"}}, "inA/a": {"properties": {"soundLevel": "0"}}, "inB/b": {"properties": {"soundLevel": "0"}}, "gradA/ga": {"properties": {"soundLevel": "0"}}, "gradB/gb": {"properties": {"soundLevel": "0"}}}}
+  ]
+}

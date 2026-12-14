@@ -1,0 +1,21 @@
+{
+  "behaviour": "An NCLua object whose region gives only its size, with no left, right, top or bottom, has no canvas",
+  "norm": [
+    {
+      "clause": "D.4.2",
+      "page": "364",
+      "assertion": "canvas is the region the NCLua object is placed in, nil where it has no place"
+    },
+    {
+      "clause": "D.4.2",
+      "page": "364",
+      "assertion": "canvas measures the region in the Player's pixels (ADR nclua)"
+    }
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"run": true}},
+    {"input": {"shown": "lua"}, "state": {"lua": {"properties": {"seen": "nil"}}}}
+  ]
+}

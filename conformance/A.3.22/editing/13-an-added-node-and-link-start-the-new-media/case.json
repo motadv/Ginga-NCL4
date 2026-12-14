@@ -1,0 +1,16 @@
+{
+  "behaviour": "A node and a link added to the body run as if written there: the link starts the node, whose start carries its src and properties",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "addNode, removeNode, addInterface, removeInterface, addLink and removeLink edit a composite of the document"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "addNode", "xmlNode": "<media id=\"extra\" src=\"extra.png\"><property name=\"top\" value=\"5%\"/></media>"}}, "state": {"extra": {"state": "sleeping"}}, "editResults": [{"command": "addNode", "outcome": "applied"}]},
+    {"input": {"edit": {"command": "addLink", "xmlLink": "<link id=\"lExtra\" xconnector=\"onEndAttributionStart\"><bind role=\"onEndAttribution\" component=\"box\" interface=\"level\"/><bind role=\"start\" component=\"extra\"/></link>"}}, "editResults": [{"command": "addLink", "outcome": "applied"}]},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "2"}}, "state": {"extra": {"state": "occurring"}}, "outputs": {"extra": {"action": "start", "src": "extra.png", "properties": {"top": "5%"}}}}
+  ]
+}

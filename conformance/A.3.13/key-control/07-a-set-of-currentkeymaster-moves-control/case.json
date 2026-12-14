@@ -1,0 +1,24 @@
+{
+  "behaviour": "A set of currentKeyMaster moves key control; one naming a media with no script of its own is kept, and keys keep navigating",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER on an NCLua object in Focus gives it key control; currentKeyMaster names it, and BACK returns control; ADR per-node-topics reads how presses and releases reach the master"
+    },
+    {
+      "clause": "D.5.3",
+      "page": "385",
+      "assertion": "A script receives key events as press and release while it holds key control"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "settings", "interface": "application.currentKeyMaster", "value": "box"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "press"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "release"}, "state": {"settings": {"properties": {"application.currentKeyMaster": "box"}}}, "focus": {"path": "box", "state": "focused"}},
+    {"input": {"set": "settings", "interface": "application.currentKeyMaster", "value": "lua"}},
+    {"input": {"key": "CURSOR_LEFT", "type": "press"}},
+    {"input": {"key": "CURSOR_LEFT", "type": "release"}, "state": {"lua": {"properties": {"heard": "press/CURSOR_LEFT release/CURSOR_LEFT"}}}, "focus": {"path": "box", "state": "focused"}}
+  ]
+}

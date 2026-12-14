@@ -1,0 +1,14 @@
+{
+  "behaviour": "A switch's presentation mirrors the child its rules selected: occurring, paused and sleeping with it; a switch with no rule holding and no default never occurs",
+  "norm": [
+    {"clause": "A.3.9", "page": "128", "assertion": "A switch's presentation event is occurring while its selected child is occurring, paused while it is paused, sleeping otherwise"},
+    {"clause": "A.4.4", "page": "187", "assertion": "A switch started with no default component and no rule evaluated true does not enter occurring"}
+  ],
+  "steps": [
+    {"input": {"start": "sw"}, "state": {"sw": {"state": "occurring"}, "sw/en": {"state": "occurring"}, "sw/pt": {"state": "sleeping"}}, "outputs": {"sw/en": {"action": "start"}, "sw/pt": null}},
+    {"input": {"pause": "sw/en"}, "state": {"sw": {"state": "paused"}}},
+    {"input": {"resume": "sw/en"}, "state": {"sw": {"state": "occurring"}}},
+    {"input": {"stop": "sw/en"}, "state": {"sw": {"state": "sleeping", "occurrences": {"presentation": 1}}}},
+    {"input": {"start": "none"}, "state": {"none": {"state": "sleeping"}, "none/nonePt": {"state": "sleeping"}}, "outputs": {"none/nonePt": null}}
+  ]
+}

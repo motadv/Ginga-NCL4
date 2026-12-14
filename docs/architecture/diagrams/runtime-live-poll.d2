@@ -1,0 +1,51 @@
+...@_theme
+
+shape: sequence-diagram
+
+pbm: "Broadcaster / PBM\n(Launcher in standalone)" {
+  class: designed
+}
+shell: "Engine:\nShell" {
+  class: shell
+}
+kernel: "Engine:\nKernel" {
+  class: kernel
+}
+player: "Player" {
+  class: player
+}
+
+inject: "1. Inject poll context (addNode)" {
+  shape: edge-group
+  style.fill: "#f8fafc"
+  style.stroke: "#cbd5e1"
+  style.font-size: 18
+
+  pbm -> shell: "{doc}/edit {addNode, tvPoll, xmlNode}" { style.font-size: 18 }
+  shell -> kernel: "Pre-checked syntax tree\n(syntax → grammar)" { style.font-size: 18 }
+  kernel -> kernel: "Re-validate whole doc copy;\ncommit kept & presented docs" { style.font-size: 18 }
+  kernel -> shell: "edit/result {applied} +\nupdated {doc}/nodes" { style.font-size: 18 }
+}
+
+schedule: "2. Schedule Links (delayed addLink, time: 2.0)" {
+  shape: edge-group
+  style.fill: "#f8fafc"
+  style.stroke: "#cbd5e1"
+  style.font-size: 18
+
+  pbm -> shell: "{doc}/edit {addLink, time: 2.0,\nonBegin question → start poll}" { style.font-size: 18 }
+  shell -> kernel: "Pre-checked edit" { style.font-size: 18 }
+  kernel -> shell: "edit/result {scheduled}\n+ NextDue (+2 s)" { style.font-size: 18 }
+  shell -> kernel: "2 s later: ExpireNext()" { style.font-size: 18 }
+  kernel -> shell: "Splice Link; edit/result {applied}" { style.font-size: 18 }
+}
+
+fire: "3. Cue fires (onEnd stop Link added the same way)" {
+  shape: edge-group
+  style.fill: "#f8fafc"
+  style.stroke: "#cbd5e1"
+  style.font-size: 18
+
+  kernel -> kernel: "question starts →\ninjected Link starts poll" { style.font-size: 18 }
+  kernel -> player: "poll prepare & start Commands\n(via Shell & MQTT)" { style.font-size: 18 }
+}

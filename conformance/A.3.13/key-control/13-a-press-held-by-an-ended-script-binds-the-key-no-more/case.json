@@ -1,0 +1,24 @@
+{
+  "behaviour": "A press held by a script that has since ended binds the key no more",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER on an NCLua object in Focus gives it key control; currentKeyMaster names it, and BACK returns control; ADR per-node-topics reads how presses and releases reach the master"
+    },
+    {
+      "clause": "D.5.3",
+      "page": "385",
+      "assertion": "A script receives key events as press and release while it holds key control"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}},
+    {"input": {"key": "CURSOR_LEFT", "type": "press"}},
+    {"input": {"stop": "lua"}},
+    {"input": {"start": "lua"}, "focus": {"path": "box", "state": "focused"}},
+    {"input": {"key": "CURSOR_LEFT", "type": "press"}, "focus": {"path": "lua", "state": "focused"}}
+  ]
+}

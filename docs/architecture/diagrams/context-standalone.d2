@@ -1,0 +1,73 @@
+...@_theme
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 0
+  }
+}
+
+direction: down
+
+author: "Author or viewer\nPicks apps, watches,\nkeys & gestures" {
+  class: person
+  style.font-size: 20
+}
+
+harness: "Scenario harness  [e2e/]\nDrives Scenarios via\nChrome, HTTP & MQTT" {
+  class: platform
+  style.font-size: 20
+}
+
+mm: "Multimodal component\n«Interaction Modules»\nReports Recognitions" {
+  class: player
+  style.font-size: 20
+}
+
+ginga: "Ginga-NCL  [This repository]\nEngine + Player:\nruns NCL 4.0 apps (unchanged)" {
+  class: kernel_core
+  style.font-size: 20
+}
+
+launcher: "Launcher  [ncl-launch]\n«AoP & PBM stand-in»\nServes App bundles; publishes\ncurrentApp, path & edits" {
+  class: platform
+  style.font-size: 20
+}
+
+broker: "MQTT broker\nLocal Mosquitto\n(same topics as AoP)" {
+  class: broker
+  style.font-size: 20
+}
+
+author -> mm: "camera,\nmic" {
+  class: e_in
+}
+author -> ginga: "watches,\nkeys" {
+  class: e_in
+}
+author -> launcher: "ncl-launch\nor web UI" {
+  class: e_http
+}
+
+harness -> ginga: "Chrome:\nkeys & stage" {
+  class: e_in
+}
+harness -> launcher: "HTTP:\nlaunch & edits" {
+  class: e_http
+}
+harness <-> broker: "doc state & Metrics;\nRecognitions" {
+  class: e_mqtt
+}
+
+ginga -> launcher: "HTTP:\nbundle & media" {
+  class: e_http
+}
+ginga <-> broker: "currentApp, path;\ndoc topics, keys,\ndisplay, edits, metrics" {
+  class: e_mqtt
+}
+launcher -> broker: "retains currentApp, path;\ndocument-scoped edits" {
+  class: e_mqtt
+}
+mm -> broker: "Recognitions" {
+  class: e_mqtt
+}

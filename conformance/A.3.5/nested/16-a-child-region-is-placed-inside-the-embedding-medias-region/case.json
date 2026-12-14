@@ -1,0 +1,18 @@
+{
+  "behaviour": "A Nested document's media is placed through its own regions, inside the embedding media's region and that region's parents",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "A <media> of type application/x-ginga-NCL presents a whole NCL document; the project reads the media's region as the child's screen, so the child's regions are laid out inside it (ADR nested-ncl-documents)"
+    },
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "A region's position and size are relative to its parent region"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "outputs": {"document/childBody/video": {"properties": {"left": "35%", "top": "25%", "width": "20%", "height": "10%"}}}}
+  ]
+}

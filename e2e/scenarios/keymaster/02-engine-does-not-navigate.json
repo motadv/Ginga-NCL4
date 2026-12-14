@@ -1,0 +1,15 @@
+{
+  "bundle": "keymaster",
+  "title": "While a script holds key control the Engine moves no Focus",
+  "tests": "While a script holds key control the Engine moves no Focus (A.3.13 p.141, ADR per-node-topics).",
+  "steps": [
+    { "expect": {"e2eKeyMaster/luaKeys/focus": "focused"}, "see": "IMAGE 2 (blue) is top right without an outline. The top left stays empty." },
+    { "key": "ENTER", "see": "IMAGE 2 (blue) stays top right without an outline. The top left stays empty." },
+    { "expect": {"e2eKeyMaster/luaKeys/focus": "selected"}, "see": "IMAGE 2 (blue) stays top right without an outline. The top left stays empty." },
+    { "key": "CURSOR_RIGHT", "see": "IMAGE 2 (blue) stays top right without an outline. The top left stays empty." },
+    { "expect": {"e2eKeyMaster/settings/application.currentKeyMaster/attributionEvent/value": "luaKeys"}, "see": "IMAGE 2 (blue) stays top right without an outline. The top left stays empty." },
+    { "never": {"e2eKeyMaster/luaKeys/focus": null}, "within": [0, 1000], "see": "IMAGE 2 (blue) stays top right without an outline. The top left stays empty." },
+    { "expect": {"stage": {"luaKeys": null, "blue": {"highlight": null}}}, "see": "IMAGE 2 (blue) is still top right without an outline." },
+    { "capture": true, "see": "IMAGE 2 (blue) stays top right without an outline. The top left stays empty." }
+  ]
+}

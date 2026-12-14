@@ -1,0 +1,26 @@
+{
+  "behaviour": "A set sends only the values it changed on screen; a right under an authored left and width changes nothing",
+  "norm": [
+    {
+      "clause": "A.3.4",
+      "page": "110",
+      "assertion": "Of left, right and width, a set of one changes the derived one"
+    },
+    {
+      "clause": "A.4.2.6",
+      "page": "182",
+      "assertion": "A start instruction for an attribution event sets the property"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"input": {"set": "v", "interface": "soundLevel", "value": "50%"}, "outputs": {"v": {"action": null, "properties": {"soundLevel": 0.5}}}},
+    {"input": {"set": "v", "interface": "visible", "value": "true"}, "outputs": {"v": {"properties": {"visible": true}}}},
+    {"input": {"set": "v", "interface": "right", "value": "1%"}, "outputs": {"v": null}},
+    {"input": {"set": "v", "interface": "left", "value": "0"}, "outputs": {"v": {"properties": {"left": "0", "top": null, "width": null, "height": null}}}},
+    {"input": {"start": "folded"}},
+    {"input": {"set": "folded", "interface": "right", "value": "20%"}, "outputs": {"folded": {"properties": {"left": "30%", "top": null, "width": null, "height": null}}}},
+    {"input": {"start": "bare"}},
+    {"input": {"set": "bare", "interface": "left", "value": "25%"}, "outputs": {"bare": {"properties": {"left": "25%", "top": null, "width": "75%", "height": null}}}}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "behaviour": "A set with duration keeps its attribution event occurring for the duration and ends it when the change completes",
+  "norm": [
+    {"clause": "A.3.14", "page": "141", "assertion": "A change of a property value can occur over a period declared by the duration attribute"},
+    {"clause": "A.4.2.6", "page": "182", "assertion": "Assigning a value moves the attribution event to occurring and, after the attribution is completed, back to sleeping"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/307",
+  "steps": [
+    {"input": {"start": "go"}, "state": {"box": {"events": {"attribution:transparency": "occurring"}}}},
+    {"at": 1, "state": {"box": {"events": {"attribution:transparency": "occurring"}, "occurrences": {"attribution:transparency": 0}}}},
+    {"at": 2, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "occurrences": {"attribution:transparency": 1}, "properties": {"transparency": "1"}}}}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "bundle": "edit",
+  "title": "After a restart the broker's document-scoped edit stays and the script's presentation-scoped edit is gone",
+  "tests": "After a restart the broker's document-scoped edit stays and the script's presentation-scoped edit is gone (A.3.22.2 p.171 Table A.38, ABNT NBR 25608 D.5.6 p.386, ADR editing).",
+  "steps": [
+    {"expect": {"e2eEdit/luaEditor/presentationEvent/state": "occurring", "e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left, and nothing else is on the stage."},
+    {"edit": {"command": "setPropertyValue", "id": "e2e-edit-15", "nodeId": "red", "propertyId": "top", "value": "55%"}, "see": "After the service's edit, IMAGE 1 (red) jumps down to the bottom left, and IMAGE 2 (blue) appears top right."},
+    {"expect": {"e2eEdit/red/top/attributionEvent/value": {"fraction": 0.55, "px": 0}}, "see": "After the service's edit, IMAGE 1 (red) jumps down to the bottom left, and IMAGE 2 (blue) appears top right."},
+    {"expect": {"editResults": {"e2e-edit-15": {"id": "e2e-edit-15", "scope": "document", "outcome": "applied"}}}, "see": "After the service's edit, IMAGE 1 (red) jumps down to the bottom left, and IMAGE 2 (blue) appears top right."},
+    {"expect": {"stage": {"red": {"geometry": {"left": "2%", "top": "55%"}}}}, "see": "After the service's edit, IMAGE 1 (red) jumps down to the bottom left, and IMAGE 2 (blue) appears top right."},
+    {"key": "3", "see": "After 3, IMAGE 1 (red) jumps right to the bottom right."},
+    {"expect": {"e2eEdit/red/left/attributionEvent/value": {"fraction": 0.76, "px": 0}}, "see": "After 3, IMAGE 1 (red) jumps right to the bottom right."},
+    {"expect": {"stage": {"red": {"geometry": {"left": "76%", "top": "55%"}}}}, "see": "After 3, IMAGE 1 (red) jumps right to the bottom right."},
+    {"edit": {"command": "stopDocument", "id": "e2e-edit-15-stopDocument"}, "see": "After stopDocument, IMAGE 1 (red) and IMAGE 2 (blue) go, leaving the stage black."},
+    {"expect": {"e2eEdit/red/presentationEvent/state": "sleeping"}, "see": "After stopDocument, IMAGE 1 (red) and IMAGE 2 (blue) go, leaving the stage black."},
+    {"expect": {"editResults": {"e2e-edit-15-stopDocument": {"id": "e2e-edit-15-stopDocument", "outcome": "applied"}}}, "see": "After stopDocument, IMAGE 1 (red) and IMAGE 2 (blue) go, leaving the stage black."},
+    {"expect": {"stage": {"*": null}}, "see": "After stopDocument, IMAGE 1 (red) and IMAGE 2 (blue) go, leaving the stage black."},
+    {"edit": {"command": "startDocument", "id": "e2e-edit-15-startDocument"}, "see": "After startDocument, IMAGE 1 (red) returns bottom left, not bottom right, and IMAGE 2 (blue) stays away."},
+    {"expect": {"e2eEdit/red/presentationEvent/state": "occurring", "e2eEdit/red/top/attributionEvent/value": {"fraction": 0.55, "px": 0}}, "see": "After startDocument, IMAGE 1 (red) returns bottom left, not bottom right, and IMAGE 2 (blue) stays away."},
+    {"expect": {"editResults": {"e2e-edit-15-startDocument": {"id": "e2e-edit-15-startDocument", "outcome": "applied"}}}, "see": "After startDocument, IMAGE 1 (red) returns bottom left, not bottom right, and IMAGE 2 (blue) stays away."},
+    {"expect": {"stage": {"red": {"geometry": {"left": "2%", "top": "55%"}}, "blue": null}}, "see": "After startDocument, IMAGE 1 (red) returns bottom left, not bottom right, and IMAGE 2 (blue) stays away."},
+    {"capture": true, "see": "After startDocument, IMAGE 1 (red) returns bottom left, not bottom right, and IMAGE 2 (blue) stays away."}
+  ]
+}

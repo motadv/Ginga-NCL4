@@ -1,0 +1,27 @@
+{
+  "behaviour": "Pausing a context holds a sleeping descendant's running repeatDelay; resuming the context or ending its pause by derivation resumes the remaining delay; stopping or aborting the context drops it",
+  "norm": [
+    {"clause": "A.4.3.6", "page": "186", "assertion": "Pausing a context suspends its occurring children and evaluations until a resume, stop, or abort; the project reads that a sleeping descendant's running repeatDelay is held with the context"},
+    {"clause": "A.4.3.7", "page": "186", "assertion": "Resuming a paused context resumes what its pause held, running the remaining repeatDelay"},
+    {"clause": "A.4.3.4", "page": "186", "assertion": "Stopping a context applies stop to its children, cancelling any pending repeatDelay"},
+    {"clause": "A.4.3.5", "page": "186", "assertion": "Aborting a context applies abort to its children, cancelling any pending repeatDelay"}
+  ],
+  "steps": [
+    {"input": {"start": "ctxResume"}},
+    {"input": {"start": "ctxDerive"}},
+    {"input": {"start": "ctxStop"}},
+    {"input": {"start": "ctxAbort"}},
+    {"at": 1, "state": {"ctxResume/loopResume": {"state": "sleeping"}, "ctxDerive/loopDerive": {"state": "sleeping"}, "ctxStop/loopStop": {"state": "sleeping"}, "ctxAbort/loopAbort": {"state": "sleeping"}}},
+    {"at": 2, "input": {"pause": "ctxResume"}},
+    {"at": 2, "input": {"pause": "ctxDerive"}},
+    {"at": 2, "input": {"pause": "ctxStop"}},
+    {"at": 2, "input": {"pause": "ctxAbort"}},
+    {"at": 3, "input": {"stop": "ctxStop"}},
+    {"at": 3, "input": {"abort": "ctxAbort"}},
+    {"at": 6, "state": {"ctxResume/loopResume": {"state": "sleeping"}, "ctxDerive/loopDerive": {"state": "sleeping"}}},
+    {"at": 7, "input": {"resume": "ctxResume"}},
+    {"at": 7, "input": {"resume": "ctxDerive/holderDerive"}},
+    {"at": 9.9, "state": {"ctxResume/loopResume": {"state": "sleeping"}, "ctxDerive/loopDerive": {"state": "sleeping"}}},
+    {"at": 10, "state": {"ctxResume/loopResume": {"state": "occurring"}, "ctxDerive/loopDerive": {"state": "occurring"}, "ctxStop/loopStop": {"state": "sleeping", "occurrences": {"presentation": 1}}, "ctxAbort/loopAbort": {"state": "sleeping", "occurrences": {"presentation": 1}}}}
+  ]
+}

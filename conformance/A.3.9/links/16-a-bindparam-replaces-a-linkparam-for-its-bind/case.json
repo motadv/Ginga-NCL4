@@ -1,0 +1,13 @@
+{
+  "behaviour": "A bindParam gives its parameter's value for its own bind in place of the linkParam of the same name, which gives it for every other bind: the delay is replaced, not added to",
+  "norm": [
+    {"clause": "A.3.8", "page": "124", "assertion": "bindParam and linkParam both assign a value to a connector parameter; the project reads that a bindParam replaces a linkParam of the same name for its bind"},
+    {"clause": "A.3.9", "page": "134", "assertion": "An attribute written as the parameter's name preceded by $ receives the parameter's value"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"linkValue": {"properties": {"level": "5"}}, "bindValue": {"properties": {"level": "9"}}, "byLink": {"state": "sleeping"}, "byBind": {"state": "sleeping"}}},
+    {"at": 1, "state": {"byLink": {"state": "occurring"}, "byBind": {"state": "sleeping"}}},
+    {"at": 2.9, "state": {"byBind": {"state": "sleeping"}}},
+    {"at": 3, "state": {"byBind": {"state": "occurring"}}}
+  ]
+}

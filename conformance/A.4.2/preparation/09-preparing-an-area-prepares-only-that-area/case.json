@@ -1,0 +1,9 @@
+{
+  "behaviour": "A startPreparation on a temporal area runs that area's preparation event only, not the whole media's",
+  "norm": [
+    {"clause": "A.4.2.10", "page": "183", "assertion": "Unlike a presentation event, starting the preparation event of a temporal anchor transitions only that anchor's preparation event, not the whole media's"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"v": {"state": "sleeping", "occurrences": {"preparation:a": 1, "preparation": 0}}, "aPrepared": {"state": "occurring"}, "vPrepared": {"state": "sleeping"}}, "outputs": {"v": {"preparation": "prepare", "anchor": "a"}}}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "behaviour": "A copy of an imported <context>, <body> or <switch> reacts with the Imported document's connectors and rules",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "137–138",
+      "assertion": "An imported element keeps the meaning it has in the Imported document; the project brings an imported link into the host only through a copy of its composition"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "panel"}, "outputs": {"panel/button": {"action": "start"}, "panel/hint": {"action": "start"}, "icon": null}},
+    {"input": {"start": "whole"}, "outputs": {"whole/icon": {"action": "start"}, "whole/label": {"action": "start"}, "panel/button": null}},
+    {"input": {"start": "pick"}, "outputs": {"pick/en": {"action": "start"}, "pick/pt": null}}
+  ]
+}

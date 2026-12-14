@@ -1,0 +1,27 @@
+{
+  "behaviour": "While repetitions is above zero, each stops, at the natural end or by a stop, decrements it and starts the event again after repeatDelay; an abort sets it to zero",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "After stops, a repetitions above zero is decremented and the event restarts"},
+    {"clause": "A.3.9", "page": "133", "assertion": "repeat sets the event's repetitions; repeatDelay is the wait before each repeat"},
+    {"clause": "A.4.2.2", "page": "180", "assertion": "A stop with repetitions above zero decrements it and restarts the main event after the delay between repetitions"},
+    {"clause": "A.4.2.3", "page": "181", "assertion": "An abort sets repetitions to zero and the presentation is not restarted"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"loop": {"state": "occurring", "occurrences": {"presentation": 0}}}},
+    {"at": 1, "input": {}, "state": {"loop": {"state": "occurring", "occurrences": {"presentation": 1}}}, "outputs": {"loop": {"action": "restart"}}},
+    {"at": 2, "input": {}, "state": {"loop": {"state": "occurring", "occurrences": {"presentation": 2}}}, "outputs": {"loop": {"action": "restart"}}},
+    {"at": 3, "input": {}, "state": {"loop": {"state": "sleeping", "occurrences": {"presentation": 3}}}},
+    {"at": 4, "input": {}, "state": {"loop": {"state": "sleeping", "occurrences": {"presentation": 3}}}},
+    {"input": {"start": "goStopped"}},
+    {"at": 4.5, "input": {"stop": "stopped"}, "state": {"stopped": {"state": "occurring", "occurrences": {"presentation": 1}}}, "outputs": {"stopped": {"action": "restart"}}},
+    {"input": {"start": "goAborted"}},
+    {"at": 5, "input": {"abort": "aborted"}, "state": {"aborted": {"state": "sleeping", "occurrences": {"presentation": 0}}}},
+    {"at": 6.5, "input": {}, "state": {"aborted": {"state": "sleeping", "occurrences": {"presentation": 0}}}},
+    {"input": {"start": "goLater"}},
+    {"at": 7.5, "input": {}, "state": {"later": {"state": "sleeping", "occurrences": {"presentation": 1}}}},
+    {"at": 7.9, "input": {}, "state": {"later": {"state": "sleeping"}}},
+    {"at": 8, "input": {}, "state": {"later": {"state": "occurring", "occurrences": {"presentation": 1}}}, "outputs": {"later": {"action": "start"}}},
+    {"at": 9, "input": {}, "state": {"later": {"state": "sleeping", "occurrences": {"presentation": 2}}}},
+    {"at": 10, "input": {}, "state": {"later": {"state": "sleeping", "occurrences": {"presentation": 2}}}}
+  ]
+}

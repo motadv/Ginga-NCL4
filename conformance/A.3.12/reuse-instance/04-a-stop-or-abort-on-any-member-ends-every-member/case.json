@@ -1,0 +1,27 @@
+{
+  "behaviour": "A stop or an abort on any member ends the shared instance for every presented member, sending one stop or abort for the object",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.4.2.2",
+      "page": "180",
+      "assertion": "A stop ends the presentation of the object"
+    },
+    {
+      "clause": "A.4.2.3",
+      "page": "181",
+      "assertion": "An abort ends the presentation of the object with aborts"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "inA/a"}},
+    {"input": {"start": "gradA/ga"}},
+    {"input": {"stop": "gradA/ga"}, "state": {"show": {"state": "sleeping"}, "inA/a": {"state": "sleeping", "occurrences": {"presentation": 1}}, "gradA/ga": {"state": "sleeping"}}, "outputs": {"show": {"action": "stop"}, "inA/a": null, "gradA/ga": null}},
+    {"input": {"start": "show"}},
+    {"input": {"abort": "inA/a"}, "state": {"show": {"state": "sleeping", "occurrences": {"presentation": 1}}, "inA/a": {"state": "sleeping", "occurrences": {"presentation": 1}}}, "outputs": {"show": {"action": "abort"}, "inA/a": null}}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "behaviour": "A media whose descriptor freezes keeps its last frame once its presentation ends on its own",
+  "norm": [
+    {"clause": "A.3.11", "page": "136", "assertion": "freeze says what happens to an object at the end of its presentation; with freeze true the last frame stays"},
+    {"clause": "A.3.7", "page": "121", "assertion": "A media with freeze holds its last frame after its natural end"}
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"at": 0.1, "state": {"m": {"state": "sleeping", "occurrences": {"presentation": 1}}, "keep": {"state": "occurring"}}, "outputs": {"m": {"action": "freeze"}}}
+  ]
+}

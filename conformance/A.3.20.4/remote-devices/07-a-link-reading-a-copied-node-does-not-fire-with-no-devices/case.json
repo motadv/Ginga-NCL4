@@ -1,0 +1,16 @@
+{
+  "behaviour": "With no devices registered, the Link that reads a placed node's property is held, so it does not fire on the Base-device node",
+  "norm": [
+    {"clause": "A.3.20.4", "page": "161", "assertion": "A Link that reads a node placed on a device class is held while its Placement is a class, so the authored Link fires only when the node is on the Base device (ADR multi-device)"},
+    {"clause": "A.3.20.4", "page": "160", "assertion": "With no devices there are no copies, and no copied Link to read the property"}
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"start": "intro"}},
+    {"input": {"start": "m"}},
+    {"input": {"stop": "intro"}, "state": {
+      "m": {"properties": {"left": "0"}},
+      "mRD00": {"properties": {"device": ""}}
+    }}
+  ]
+}

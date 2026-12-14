@@ -1,0 +1,15 @@
+{
+  "behaviour": "A stop on a context stops every child's presentation, occurring or paused, down through nested contexts; each counts an occurrence, and the context stops by derivation",
+  "norm": [
+    {"clause": "A.4.3.4", "page": "186", "assertion": "A stop on a context or body is applied to every child node's presentation event"},
+    {"clause": "A.4.2.2", "page": "180", "assertion": "A stop moves the main event, occurring or paused, to sleeping and notifies its stops; that a stops from paused counts an occurrence is the reading ncl-semantics.md takes, since Table A.22 names both stops"},
+    {"clause": "A.4.4", "page": "186", "assertion": "When every child sleeps, the composite sleeps"}
+  ],
+  "steps": [
+    {"input": {"start": "scene"}},
+    {"input": {"start": "scene/b"}},
+    {"input": {"pause": "scene/b"}},
+    {"input": {"stop": "scene"}, "state": {"scene": {"state": "sleeping", "occurrences": {"presentation": 1}}, "scene/a": {"state": "sleeping", "occurrences": {"presentation": 1}}, "scene/b": {"state": "sleeping", "occurrences": {"presentation": 1}}, "scene/nested/c": {"state": "sleeping", "occurrences": {"presentation": 1}}, "scene/idle": {"occurrences": {"presentation": 0}}, "sceneEnded": {"state": "occurring"}, "sceneAborted": {"state": "sleeping"}}, "outputs": {"scene/a": {"action": "stop"}, "scene/b": {"action": "stop"}, "scene/nested/c": {"action": "stop"}, "scene/idle": null}},
+    {"input": {"stop": "scene"}, "outputs": {"scene/a": null}}
+  ]
+}

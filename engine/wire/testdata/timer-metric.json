@@ -1,0 +1,17 @@
+{
+  "app": "app-video-01",
+  "kind": "reaction",
+  "ref": {
+    "timer": "link-delay",
+    "owner": "menu/l3"
+  },
+  "now": 1767225602000,
+  "startedAt": 1767225602002,
+  "steppedAt": 1767225602003,
+  "endedAt": 1767225602005,
+  "messages": 1,
+  "linksChecked": 0,
+  "linksFired": 0,
+  "transitions": 1,
+  "followUps": 0
+}

@@ -1,0 +1,10 @@
+{
+ "behaviour":"A removal aborts its Referent and presented Referrers, then their written references reach Void (ADR Void, #591)",
+ "norm":[{"clause":"A.3.22.2","page":"174","assertion":"removeNode removes only the named node; ADR Void aborts its presented Referrers first"},{"clause":"A.3.12","page":"139","assertion":"Referrers reuse the Referent's data structure"}],
+ "steps":[
+ {"input":{"run":true},"state":{"box":{"state":"occurring"},"ctx/reuser":{"state":"occurring"}}},
+ {"input":{"edit":{"command":"removeNode","nodeId":"box"}},"outputs":{"box":{"action":"abort"},"ctx/reuser":{"action":"abort"}},"editResults":[{"command":"removeNode","outcome":"applied","voided":{"links":["lLevel"],"ports":["pBox","ctx/pCopy"]}}]},
+ {"input":{"edit":{"command":"addNode","xmlNode":"<media id=\"box\" src=\"box.png\"><property name=\"level\" value=\"1\"/></media>"}},"editResults":[{"outcome":"applied"}]},
+ {"input":{"start":"ctx/reuser"},"state":{"ctx/reuser":{"state":"occurring"}}}
+ ]
+}

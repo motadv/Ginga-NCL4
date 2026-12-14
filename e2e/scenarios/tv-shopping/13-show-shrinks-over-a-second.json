@@ -1,0 +1,19 @@
+{
+  "bundle": "tv-shopping",
+  "title": "A viewer opens and closes the shop, and the show shrinks into the corner and grows back over the sets' 1 s duration",
+  "disabled": "a set with duration assigns its value at once (#307)",
+  "tests": "A viewer opens and closes the shop, and the show shrinks into the corner and grows back over the sets' 1 s duration (A.3.14 pp.141-142, A.3.9 p.133, A.3.6 p.119, A.3.13 p.141, A.4.3.4 p.186).",
+  "steps": [
+    {"expect": {"tvShopping/offer/presentationEvent/state": "occurring"}, "within": [0, 4000], "see": "About 2 s in, the show puts SNEAKERS on screen and PRESS RED TO SHOP (red) appears bottom right."},
+    {"key": "RED", "see": "After RED, the show shrinks smoothly into the top right corner over about 1 s, still playing, as the shop opens with a white Focus border on the carousel."},
+    {"expect": {"stage": {"show": {"box": {"width": {"between": [500, 1100]}}}}}, "see": "After RED, the show shrinks smoothly into the top right corner over about 1 s, still playing, as the shop opens with a white Focus border on the carousel."},
+    {"expect": {"tvShopping/shop/carousel/focus": "focused"}, "see": "After RED, the show shrinks smoothly into the top right corner over about 1 s, still playing, as the shop opens with a white Focus border on the carousel."},
+    {"expect": {"stage": {"show": {"box": {"x": {"between": [895, 897]}, "width": {"between": [351, 353]}}, "play": {"paused": false}}}}, "see": "After RED, the show shrinks smoothly into the top right corner over about 1 s, still playing, as the shop opens with a white Focus border on the carousel."},
+    {"capture": true, "see": "After RED, the show shrinks smoothly into the top right corner over about 1 s, still playing, as the shop opens with a white Focus border on the carousel."},
+    {"key": "BACK", "see": "After BACK, the panel and the carousel go, and the show grows smoothly back to full screen over about 1 s, still playing."},
+    {"expect": {"stage": {"show": {"box": {"width": {"between": [500, 1100]}}}}}, "see": "After BACK, the panel and the carousel go, and the show grows smoothly back to full screen over about 1 s, still playing."},
+    {"expect": {"tvShopping/shop/carousel/presentationEvent/state": "sleeping"}, "see": "After BACK, the panel and the carousel go, and the show grows smoothly back to full screen over about 1 s, still playing."},
+    {"expect": {"stage": {"show": {"box": {"x": {"between": [-1, 1]}, "width": {"between": [1279, 1281]}}, "play": {"paused": false}}}}, "see": "After BACK, the panel and the carousel go, and the show grows smoothly back to full screen over about 1 s, still playing."},
+    {"capture": true, "see": "After BACK, the panel and the carousel go, and the show grows smoothly back to full screen over about 1 s, still playing."}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "behaviour": "A Referrer whose instance is instSame is the same Presentation instance as its Referent, so a start through it reaches the one Lua state",
+  "norm": [
+    {
+      "clause": "D.3.2",
+      "page": "361",
+      "assertion": "The initialization code runs only once for each instance; the project reads it as one Lua state per Presentation instance, living while the object is not sleeping"
+    },
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "An instSame Referrer shares its Referent's presentation"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}, "state": {"lua": {"properties": {"heard": "1"}}}},
+    {"input": {"start": "ctx/same", "interface": "menu"}, "state": {"lua": {"properties": {"heard": "2"}}, "ctx/same": {"properties": {"heard": "2"}}}}
+  ]
+}

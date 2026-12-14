@@ -1,0 +1,13 @@
+{
+  "behaviour": "A media's <property> wins over its descriptor's <descriptorParam>, which wins over the descriptor's region",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "123",
+      "assertion": "A <property> overrides a <descriptorParam>, which overrides the region's attribute"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "v"}, "outputs": {"v": {"action": "start", "properties": {"left": "5%", "top": "20px", "width": "50%", "height": "40%", "zIndex": 7, "visible": false, "transparency": 0.3, "soundLevel": 0.25}}}}
+  ]
+}

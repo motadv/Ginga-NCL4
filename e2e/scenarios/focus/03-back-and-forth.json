@@ -1,0 +1,23 @@
+{
+  "bundle": "focus",
+  "title": "Arrow keys move the focus outline between images",
+  "tests": "The cursor keys follow the authored moveRight, moveLeft, moveDown and moveUp destinations. The outline stays when a direction has no destination (A.3.13 p.140).",
+  "steps": [
+    { "expect": {"stage": {"red": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "The white outline starts around IMAGE 1 (red), top left." },
+    { "key": "CURSOR_RIGHT", "see": "The white outline moves to IMAGE 2 (blue), top right." },
+    { "expect": {"stage": {"blue": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "The white outline moves to IMAGE 2 (blue), top right." },
+    { "key": "CURSOR_LEFT", "see": "The white outline moves to IMAGE 1 (red), top left." },
+    { "expect": {"stage": {"red": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "The white outline moves to IMAGE 1 (red), top left." },
+    { "key": "CURSOR_RIGHT", "see": "The white outline moves to IMAGE 2 (blue), top right." },
+    { "expect": {"stage": {"blue": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "The white outline moves to IMAGE 2 (blue), top right." },
+    { "key": "CURSOR_LEFT", "see": "The white outline moves to IMAGE 1 (red), top left." },
+    { "expect": {"stage": {"red": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "The white outline moves to IMAGE 1 (red), top left." },
+    { "key": "CURSOR_UP", "see": "The white outline stays around IMAGE 1 (red), top left for the next second." },
+    { "never": {"stage": {"red": {"highlight": null}}}, "within": [0, 1000], "see": "The white outline stays around IMAGE 1 (red), top left for the next second." },
+    { "key": "CURSOR_DOWN", "see": "The white outline moves to IMAGE 3 (green), bottom left." },
+    { "expect": {"stage": {"green": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "The white outline moves to IMAGE 3 (green), bottom left." },
+    { "key": "CURSOR_UP", "see": "The white outline moves to IMAGE 1 (red), top left." },
+    { "expect": {"stage": {"red": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "The white outline moves to IMAGE 1 (red), top left." },
+    { "capture": true, "see": "The white outline is back around IMAGE 1 (red), top left." }
+  ]
+}

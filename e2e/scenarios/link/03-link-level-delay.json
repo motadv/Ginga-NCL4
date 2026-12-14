@@ -1,0 +1,11 @@
+{
+  "bundle": "link",
+  "title": "A Link-level delay from a linkParam holds the action that long",
+  "tests": "A Link-level delay from a linkParam holds the action that long (A.3.8 p.124, A.3.9 pp.133-134).",
+  "steps": [
+    { "expect": {"e2eLink/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "BLUE", "see": "About 2 s after BLUE, IMAGE 4 (purple) appears top right." },
+    { "expect": {"e2eLink/purple/presentationEvent/state": "occurring"}, "within": [2000, 2100], "see": "About 2 s after BLUE, IMAGE 4 (purple) appears top right." },
+    { "capture": true, "see": "About 2 s after BLUE, IMAGE 4 (purple) appears top right." }
+  ]
+}

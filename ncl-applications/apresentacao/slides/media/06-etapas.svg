@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1728 238" width="1728" height="238" font-family="Noto Sans, Arial, sans-serif">
+<rect width="1728" height="238" fill="white" />
+<rect x="4" y="4" width="290" height="230" rx="10" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<circle cx="44" cy="46" r="22" fill="#0b5fa5" />
+<text x="44" y="54" font-size="22" text-anchor="middle" fill="white" font-weight="bold">1</text>
+<text x="78" y="55" font-size="24" text-anchor="start" fill="#1f1f1f" font-weight="bold">Sintaxe</text>
+<text x="28" y="120" font-size="22" text-anchor="start" fill="#4a4a4a">XML bem formado</text>
+<path d="M313.0 101.0 L335.0 119.0 L313.0 137.0" fill="none" stroke="#0b5fa5" stroke-width="5" stroke-linejoin="round" />
+<rect x="356" y="4" width="290" height="230" rx="10" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<circle cx="396" cy="46" r="22" fill="#0b5fa5" />
+<text x="396" y="54" font-size="22" text-anchor="middle" fill="white" font-weight="bold">2</text>
+<text x="430" y="55" font-size="24" text-anchor="start" fill="#1f1f1f" font-weight="bold">Gramática</text>
+<text x="380" y="120" font-size="22" text-anchor="start" fill="#4a4a4a">uma tabela de dados,</text>
+<text x="380" y="154" font-size="22" text-anchor="start" fill="#4a4a4a">uma linha por elemento</text>
+<path d="M665.0 101.0 L687.0 119.0 L665.0 137.0" fill="none" stroke="#0b5fa5" stroke-width="5" stroke-linejoin="round" />
+<rect x="708" y="4" width="290" height="230" rx="10" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<circle cx="748" cy="46" r="22" fill="#0b5fa5" />
+<text x="748" y="54" font-size="22" text-anchor="middle" fill="white" font-weight="bold">3</text>
+<text x="782" y="55" font-size="24" text-anchor="start" fill="#1f1f1f" font-weight="bold">Árvore</text>
+<text x="732" y="120" font-size="22" text-anchor="start" fill="#4a4a4a">ids únicos,</text>
+<text x="732" y="154" font-size="22" text-anchor="start" fill="#4a4a4a">estrutura válida</text>
+<path d="M1017.0 101.0 L1039.0 119.0 L1017.0 137.0" fill="none" stroke="#0b5fa5" stroke-width="5" stroke-linejoin="round" />
+<rect x="1060" y="4" width="290" height="230" rx="10" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<circle cx="1100" cy="46" r="22" fill="#0b5fa5" />
+<text x="1100" y="54" font-size="22" text-anchor="middle" fill="white" font-weight="bold">4</text>
+<text x="1134" y="55" font-size="24" text-anchor="start" fill="#1f1f1f" font-weight="bold">Vinculação</text>
+<text x="1084" y="120" font-size="22" text-anchor="start" fill="#4a4a4a">ids viram ligações,</text>
+<text x="1084" y="154" font-size="22" text-anchor="start" fill="#4a4a4a">regras entre elas</text>
+<path d="M1369.0 101.0 L1391.0 119.0 L1369.0 137.0" fill="none" stroke="#0b5fa5" stroke-width="5" stroke-linejoin="round" />
+<rect x="1412" y="4" width="290" height="230" rx="10" fill="#e3edf8" stroke="#0b5fa5" stroke-width="3" />
+<circle cx="1452" cy="46" r="22" fill="#0b5fa5" />
+<text x="1452" y="54" font-size="22" text-anchor="middle" fill="white" font-weight="bold">✓</text>
+<text x="1486" y="55" font-size="22" text-anchor="start" fill="#0b5fa5" font-weight="bold">Vinculado</text>
+<text x="1436" y="120" font-size="22" text-anchor="start" fill="#4a4a4a">documento tipado,</text>
+<text x="1436" y="154" font-size="22" text-anchor="start" fill="#4a4a4a">pronto para o Kernel</text>
+</svg>

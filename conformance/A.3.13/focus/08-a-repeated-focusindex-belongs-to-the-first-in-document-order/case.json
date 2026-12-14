@@ -1,0 +1,22 @@
+{
+  "behaviour": "A repeated focusIndex belongs to the first presented media in document order; the others cannot take Focus while it is presented",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus goes to the presented media with the lowest focusIndex"
+    },
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "A repeated focusIndex belongs to the first presented media in document order that can take Focus (wire-contract.md)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": {"path": "twin", "state": "focused"}},
+    {"input": {"start": "first"}, "focus": {"path": "first", "state": "focused"}},
+    {"input": {"key": "CURSOR_RIGHT"}},
+    {"input": {"key": "CURSOR_LEFT"}, "focus": {"path": "first", "state": "focused"}},
+    {"input": {"stop": "first"}, "focus": {"path": "twin", "state": "focused"}}
+  ]
+}

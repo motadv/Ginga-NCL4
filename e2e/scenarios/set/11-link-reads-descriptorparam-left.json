@@ -1,0 +1,12 @@
+{
+  "bundle": "set",
+  "title": "A link reads a <descriptorParam> value over the region's, and the media is drawn there",
+  "tests": "A link reads a <descriptorParam> value over the region's, and the media is drawn there (A.3.7 p.123, A.3.6 p.119).",
+  "steps": [
+    { "expect": {"e2eSet/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "6", "see": "After 6, IMAGE 4 (purple) appears in the bottom half, a little right of the left edge (26%), not at the left edge." },
+    { "expect": {"e2eSet/purple/presentationEvent/state": "occurring", "e2eSet/purple/left/attributionEvent/value": {"fraction": 0.26, "px": 0}}, "see": "After 6, IMAGE 4 (purple) appears in the bottom half, a little right of the left edge (26%), not at the left edge." },
+    { "expect": {"stage": {"purple": {"geometry": {"left": "26%", "top": "55%"}, "visible": true}}}, "see": "After 6, IMAGE 4 (purple) appears in the bottom half, a little right of the left edge (26%), not at the left edge." },
+    { "capture": true, "see": "After 6, IMAGE 4 (purple) appears in the bottom half, a little right of the left edge (26%), not at the left edge." }
+  ]
+}

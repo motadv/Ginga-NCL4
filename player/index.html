@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCL Player</title>
+    <style>
+        /* No @font-face: Noto Sans is the device's resident font (ABNT NBR 25608 10.8 Table 12), the face an NCLua canvas falls back to. */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background-color: #000;
+            color: #eee;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Barebones shell: the stage is the whole screen. This is what ships to
+           a TV — no debug chrome, no letterboxing frame. */
+        #stage {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+            overflow: hidden;
+        }
+
+        .ncl-media {
+            position: absolute;
+            object-fit: contain;
+        }
+
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.5s ease;
+        }
+
+        #overlay h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        #overlay p { font-size: 1.2em; color: #aaa; }
+
+        #overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stage"></div>
+
+    <div id="overlay">
+        <h1>▶ Iniciar Apresentação</h1>
+        <p>Clique em qualquer lugar para habilitar o áudio e conectar</p>
+    </div>
+
+    <script src="player.js"></script>
+</body>
+</html>

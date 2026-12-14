@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# bench — run the Kernel Benchmarks and compare them with the Baseline (see engine/bench/README.md).
+# Usage: scripts/bench [--save-baseline] [--shape <name>]... [go test flags, e.g. -count 10 -benchtime 2s]
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+[ "${NCL4_CONTAINER:-}" = dev ] || exec "$root/scripts/in-container" dev "$root/scripts/bench" "$@"
+baseline="$root/engine/bench/baseline.txt"
+# Pinned, so every host compares with the same benchstat.
+benchstat=(go run golang.org/x/perf/cmd/benchstat@v0.0.0-20261117185222-4febdb082b2c)
+
+save=false
+chosenShapes=()
+flags=()
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--save-baseline) save=true ;;
+	--shape)
+		[ $# -ge 2 ] || { echo "bench: --shape needs a shape's name" >&2; exit 2; }
+		chosenShapes+=("$2")
+		shift
+		;;
+	--shape=*) chosenShapes+=("${1#--shape=}") ;;
+	*) flags+=("$1") ;;
+	esac
+	shift
+done
+# A Baseline names one commit for every shape, so it is only ever saved whole.
+if $save && [ ${#chosenShapes[@]} -gt 0 ]; then
+	echo "bench: --save-baseline runs every shape; drop --shape" >&2
+	exit 2
+fi
+
+# Two runs at once would overwrite each other's bench.txt; the lock refuses the second.
+mkdir -p "$root/engine/bench/runs"
+exec 9>"$root/engine/bench/runs/.lock"
+if ! flock -n 9; then
+	echo "bench: another bench is running; wait for it to finish" >&2
+	exit 2
+fi
+
+# A full run owns latest/; a shape run owns latest-<shape>/, so neither clobbers the other.
+if [ ${#chosenShapes[@]} -gt 0 ]; then
+	out="$root/engine/bench/runs/latest-$(IFS=-; printf '%s' "${chosenShapes[*]}")"
+else
+	out="$root/engine/bench/runs/latest"
+fi
+
+rm -rf "$out"
+mkdir -p "$out"
+cd "$root/engine"
+
+host="$(uname -n)"
+commit="$(git rev-parse --short HEAD)"
+dirty=false
+[ -z "$(git status --porcelain)" ] || dirty=true
+
+# One run, and one CPU profile, per shape, named as in engine/bench/shapes.go's Shapes.
+shapes="$(sed -n 's/^\t{"\([a-z-]*\)", [a-zA-Z]*},$/\1/p' bench/shapes.go)"
+[ -n "$shapes" ] || { echo "bench: no shapes found in engine/bench/shapes.go" >&2; exit 1; }
+if [ ${#chosenShapes[@]} -gt 0 ]; then
+	for shape in "${chosenShapes[@]}"; do
+		grep -qx -- "$shape" <<<"$shapes" || { echo "bench: no shape named $shape; the shapes are:" $shapes >&2; exit 2; }
+	done
+	shapes="$(printf '%s\n' "${chosenShapes[@]}")"
+fi
+{
+	echo "host: $host"
+	echo "commit: $commit"
+	echo "dirty: $dirty"
+	for shape in $shapes; do
+		go test ./bench -run '^$' -bench "^BenchmarkReaction/$shape/" -benchmem -count 6 \
+			-cpuprofile "$out/cpu-$shape.pprof" -o "$out/bench.test" "${flags[@]}"
+	done
+} | tee "$out/bench.txt"
+
+# Only the shapes run are compared, so the others don't read as removed.
+if [ ${#chosenShapes[@]} -gt 0 ] && [ -f "$baseline" ]; then
+	compared="$out/baseline.txt"
+	awk -v shapes="$shapes" 'BEGIN { n = split(shapes, s, "\n"); for (i = 1; i <= n; i++) run[s[i]] = 1 }
+		!/^Benchmark/ { print; next } { split($1, part, "/"); if (part[2] in run) print }' "$baseline" >"$compared"
+	baseline="$compared"
+fi
+
+echo
+if [ ! -f "$baseline" ]; then
+	echo "bench: no Baseline at engine/bench/baseline.txt; write one with --save-baseline"
+	"${benchstat[@]}" "latest=$out/bench.txt"
+elif [ "$(sed -n 's/^host: //p' "$baseline" | head -1)" != "$host" ]; then
+	echo "bench: warning: the Baseline was measured on $(sed -n 's/^host: //p' "$baseline" | head -1), not $host; timings not compared, allocations are"
+	"${benchstat[@]}" -ignore host,commit,dirty -filter '.unit:(B/op OR allocs/op)' "baseline=$baseline" "latest=$out/bench.txt"
+else
+	"${benchstat[@]}" -ignore host,commit,dirty "baseline=$baseline" "latest=$out/bench.txt"
+fi
+
+if $save; then
+	$dirty && echo "bench: warning: the working tree is dirty, so the Baseline names $commit with changes"
+	cp "$out/bench.txt" "$baseline"
+	echo "bench: wrote engine/bench/baseline.txt ($host, $commit); commit it to keep it"
+fi

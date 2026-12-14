@@ -1,0 +1,14 @@
+{
+  "behaviour": "A member joining an instance already presented adds no values: the shared content does not change",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer adds its own <property> elements to the Referent's; the project reads which starting members add them, the first in document order winning"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "inA/a"}},
+    {"input": {"start": "gradA/ga"}, "state": {"show": {"properties": {"soundLevel": "100%"}}, "inA/a": {"properties": {"soundLevel": "100%"}}, "inB/b": {"properties": {"soundLevel": "100%"}}, "gradA/ga": {"properties": {"soundLevel": "100%"}}, "gradB/gb": {"properties": {"soundLevel": "100%"}}}}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "bundle": "nclua",
+  "title": "Starting an NCLua object runs its script and fires onBegin",
+  "tests": "Starting an NCLua object runs its script and fires onBegin (A.4.5 p.188, ABNT NBR 25608 D.3.2 p.361, A.3.9 p.129 Table A.23, Conformance D.3/lua-state).",
+  "steps": [
+    { "expect": {"e2eNCLua/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "RED", "see": "After RED, IMAGE 2 (blue) appears beside it, and nothing appears for the script itself." },
+    { "expect": {"e2eNCLua/luaRuns/presentationEvent/state": "occurring"}, "see": "After RED, IMAGE 2 (blue) appears beside it, and nothing appears for the script itself." },
+    { "expect": {"e2eNCLua/blue/presentationEvent/state": "occurring"}, "see": "After RED, IMAGE 2 (blue) appears beside it, and nothing appears for the script itself." },
+    { "expect": {"e2eNCLua/luaRuns/presentationEvent/state": "occurring"}, "see": "After RED, IMAGE 2 (blue) appears beside it, and nothing appears for the script itself." },
+    { "expect": {"stage": {"blue": {}, "luaRuns": null}}, "see": "After RED, IMAGE 2 (blue) appears beside it, and nothing appears for the script itself." },
+    { "capture": true, "see": "After RED, IMAGE 2 (blue) appears beside it, and nothing appears for the script itself." }
+  ]
+}

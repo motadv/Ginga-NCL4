@@ -1,0 +1,14 @@
+{
+  "behaviour": "An error the script captures with pcall does not abort the object",
+  "norm": [
+    {
+      "clause": "D.3.2",
+      "page": "362",
+      "assertion": "An exception the script does not capture aborts its media object; the project applies it to any uncaught error"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}},
+    {"input": {"set": "lua", "interface": "score", "value": "1"}, "state": {"lua": {"state": "occurring", "properties": {"heard": "caught"}}, "aborted": {"state": "sleeping"}}}
+  ]
+}

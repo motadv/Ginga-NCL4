@@ -1,0 +1,20 @@
+{
+  "behaviour": "A hand pose bound to an area fires only while that area is occurring or paused, while the same pose bound to the media keeps firing whenever the media is presented",
+  "norm": [
+    {"clause": "A.3.9", "page": "125", "assertion": "A presentation event is defined by the presentation of a subset of a media object's information units, specified by the <area> element or by the media node itself"},
+    {"clause": "A.3.18", "page": "149", "assertion": "Table A.29: onHandPoseRecognition fires while the object associated with that role is being presented or in focus; #659 reads presented as its area's presentation event occurring or paused"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 1, "input": {"recognize": {"modality": "handPose", "key": "OPEN_PALM"}}, "state": {"v": {"events": {"presentation:a": "sleeping"}}, "areaHeard": {"state": "sleeping"}, "mediaHeard": {"state": "occurring"}}},
+    {"at": 2.5, "input": {"recognize": {"modality": "handPose", "key": "OPEN_PALM"}}, "state": {"v": {"events": {"presentation:a": "occurring"}}, "areaHeard": {"state": "occurring"}}},
+    {"at": 3, "input": {"stop": "areaHeard"}, "state": {"areaHeard": {"state": "sleeping"}}},
+    {"input": {"pause": "v"}, "state": {"v": {"state": "paused", "events": {"presentation:a": "paused"}}}},
+    {"at": 3.5, "input": {"stop": "mediaHeard"}, "state": {"mediaHeard": {"state": "sleeping"}}},
+    {"input": {"recognize": {"modality": "handPose", "key": "OPEN_PALM"}}, "state": {"areaHeard": {"state": "occurring"}, "mediaHeard": {"state": "occurring"}}},
+    {"at": 4, "input": {"resume": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:a": "occurring"}}}},
+    {"at": 5.1, "state": {"v": {"events": {"presentation:a": "sleeping"}}, "areaHeard": {"state": "sleeping"}}},
+    {"at": 5.2, "input": {"stop": "mediaHeard"}, "state": {"mediaHeard": {"state": "sleeping"}}},
+    {"input": {"recognize": {"modality": "handPose", "key": "OPEN_PALM"}}, "state": {"areaHeard": {"state": "sleeping"}, "mediaHeard": {"state": "occurring"}}}
+  ]
+}

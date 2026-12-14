@@ -1,0 +1,26 @@
+{
+  "behaviour": "Of two delayed edits due at the same instant, the document-scoped one applies first, whichever arrived first",
+  "norm": [
+    {
+      "clause": "A.4.1",
+      "page": "178",
+      "assertion": "Transport-system editing commands take priority: a document a script paused is resumed only by a transport resumeDocument"
+    },
+    {
+      "clause": "D.5.6",
+      "page": "387",
+      "assertion": "An edit may carry a time reference: a number of seconds to postpone it (ADR editing)"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "169",
+      "assertion": "Editing commands of the DTV service change the document; ADR editing orders those due at one instant before presentation-scoped ones"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "3", "scope": "presentation", "time": 2}}},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "2", "time": 2}}},
+    {"at": 2, "state": {"box": {"properties": {"level": "3"}}}, "editResults": [{"scope": "document", "outcome": "applied"}, {"scope": "presentation", "outcome": "applied"}]}
+  ]
+}

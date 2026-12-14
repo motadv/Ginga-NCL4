@@ -1,0 +1,13 @@
+{
+  "behaviour": "An area a seek lands inside goes to occurring without notifying starts, and its end is notified on the playhead from there",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "184", "assertion": "A currentTime assignment behaves as a stop then a start of the media's anchors, except that events that would remain occurring after the start do not transition"},
+    {"clause": "A.4.2.1", "page": "180", "assertion": "Monitored events in progress at the start point go to occurring without starts"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 1, "input": {"set": "v", "interface": "currentTime", "value": "7"}, "state": {"v": {"events": {"presentation:a": "occurring"}}, "aBegan": {"state": "sleeping"}}},
+    {"at": 3.9, "state": {"v": {"events": {"presentation:a": "occurring"}}}},
+    {"at": 4, "state": {"v": {"events": {"presentation:a": "sleeping"}, "occurrences": {"presentation:a": 1}}, "aBegan": {"state": "sleeping"}, "aEnded": {"state": "occurring"}}}
+  ]
+}

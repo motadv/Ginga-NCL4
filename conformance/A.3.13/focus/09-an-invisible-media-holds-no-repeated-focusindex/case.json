@@ -1,0 +1,18 @@
+{
+  "behaviour": "Only a media that can take Focus holds a repeated focusIndex: an invisible first in document order leaves it to the next",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "A repeated focusIndex belongs to the first presented media in document order that can take Focus (wire-contract.md)"
+    },
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus never goes to a media that is not presented or not visible"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": {"path": "twin", "state": "focused"}}
+  ]
+}

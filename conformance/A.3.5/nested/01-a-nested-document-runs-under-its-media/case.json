@@ -1,0 +1,26 @@
+{
+  "behaviour": "A Nested document runs under its embedding media's path, so starting the media starts the child body and its port",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "A <media> of type application/x-ginga-NCL is a whole NCL document presented as one node"
+    },
+    {
+      "clause": "A.4.3",
+      "page": "185",
+      "assertion": "Starting the media applies a start to the Nested document's body"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"start": "document"}, "state": {
+      "document": {"state": "occurring"},
+      "document/childBody/video": {"state": "occurring"}
+    }},
+    {"input": {"stop": "document"}, "state": {
+      "document": {"state": "sleeping"},
+      "document/childBody/video": {"state": "sleeping"}
+    }}
+  ]
+}

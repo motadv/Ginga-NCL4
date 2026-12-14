@@ -1,0 +1,20 @@
+{
+  "behaviour": "A gradSame member started on an area while the instance plays joins at the content time on its whole content: the content does not seek, and the area begins when the content reaches it",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.4.2.9",
+      "page": "182",
+      "assertion": "A start on an area plays only that area's range; the project ignores the anchor of a late join, so a late member never moves or ends content others present"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "show"}},
+    {"at": 4, "input": {"start": "gradB/gb", "interface": "late"}, "state": {"gradB/gb": {"state": "occurring", "events": {"presentation:late": "sleeping"}}, "gradB/gbLate": {"state": "sleeping"}}, "outputs": {"show": null}},
+    {"at": 8, "state": {"gradB/gb": {"events": {"presentation:late": "occurring"}}, "gradB/gbLate": {"state": "occurring"}}}
+  ]
+}

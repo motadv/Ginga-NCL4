@@ -1,0 +1,12 @@
+{
+  "bundle": "edit",
+  "title": "An addLink whose connector does not resolve is ignored with its reason and changes nothing",
+  "tests": "An addLink whose connector does not resolve is ignored with its reason and changes nothing (A.3.22.2 p.174 Table A.38, A.3.8 p.124, ADR editing).",
+  "steps": [
+    { "expect": {"e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) stays top left, and nothing else appears." },
+    { "edit": {"command": "addLink", "id": "e2e-edit-11", "xmlLink": "<link id=\"lNowhere\" xconnector=\"noSuchConnector\"><bind role=\"onBegin\" component=\"red\"/><bind role=\"start\" component=\"blue\"/></link>"}, "see": "IMAGE 1 (red) stays top left, and nothing else appears." },
+    { "expect": {"editResults": {"e2e-edit-11": {"id": "e2e-edit-11", "command": "addLink", "outcome": "ignored"}}}, "see": "IMAGE 1 (red) stays top left, and nothing else appears." },
+    { "never": {"e2eEdit/blue/presentationEvent/state": "occurring"}, "within": [0, 1000], "see": "IMAGE 1 (red) stays top left, and nothing else appears." },
+    { "expect": {"stage": {"red": {"geometry": {"left": "2%", "top": "10%"}}, "blue": null}}, "see": "IMAGE 1 (red) stays top left, and nothing else appears." }
+  ]
+}

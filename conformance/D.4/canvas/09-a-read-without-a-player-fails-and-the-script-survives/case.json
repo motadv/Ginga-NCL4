@@ -1,0 +1,23 @@
+{
+  "behaviour": "With no Player, a canvas read fails at once with nil and a message naming the missing Player, rather than waiting out the deadline, and a script that captures it with pcall keeps running",
+  "norm": [
+    {
+      "clause": "D.4.6",
+      "page": "381",
+      "assertion": "measureText measures a text in the canvas's font; the Player answers the read, which fails with nil and a message when no Player is present (ADR nclua)"
+    },
+    {
+      "clause": "D.3.2",
+      "page": "362",
+      "assertion": "A function with an error status return returns the error value followed by a message; only an exception the script does not capture aborts its media object"
+    }
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"run": true}},
+    {"input": {"shown": "lua"}, "state": {"lua": {"state": "occurring"}}},
+    {"input": {"leave": "player-1"}},
+    {"input": {"set": "lua", "interface": "probe", "value": "1"}, "state": {"lua": {"state": "occurring", "properties": {"read": "no Player to answer"}}}}
+  ]
+}

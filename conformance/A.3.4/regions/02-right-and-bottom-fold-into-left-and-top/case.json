@@ -1,0 +1,13 @@
+{
+  "behaviour": "right and bottom of a top-level region place the media from the screen's right and bottom edges",
+  "norm": [
+    {
+      "clause": "A.3.4",
+      "page": "109–110",
+      "assertion": "right and bottom are measured from the parent region's right and bottom edges"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "folded"}, "outputs": {"folded": {"action": "start", "properties": {"left": "40%", "top": "100%-130px", "width": "50%", "height": "100px", "zIndex": 0}}}}
+  ]
+}

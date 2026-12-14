@@ -1,0 +1,29 @@
+{
+  "behaviour": "Two NCLua objects with the same src, one in the parent and one in the child, keep separate Lua states and edits, so each counts its own sets and edits only its own document",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "An imperative code engine runs one Lua state per NCLua object presentation instance"
+    },
+    {
+      "clause": "D.5.6",
+      "page": "386",
+      "assertion": "An NCLua object's editing commands alter only the presentation of the document where it runs"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "A <media> of type application/x-ginga-NCL presents a whole NCL document"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "parentLua", "interface": "go", "value": "1"}, "state": {"target": {"properties": {"count": "1"}}}},
+    {"input": {"set": "parentLua", "interface": "go", "value": "2"}, "state": {"target": {"properties": {"count": "2"}}}},
+    {"input": {"set": "document/childBody/lua", "interface": "go", "value": "1"}, "state": {
+      "document/childBody/target": {"properties": {"count": "1"}},
+      "target": {"properties": {"count": "2"}}
+    }}
+  ]
+}

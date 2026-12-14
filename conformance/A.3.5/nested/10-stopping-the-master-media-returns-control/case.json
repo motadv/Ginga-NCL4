@@ -1,0 +1,39 @@
+{
+  "behaviour": "Stopping or aborting the NCL media that holds key control returns control to the main document, and the child's media stopping with it returns the child's own control too",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "Focus control returns to the NCL formatter when the media player no longer holds it"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "114",
+      "assertion": "application.currentKeyMaster names the media controlling the navigational keys while it is presented"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"settings": {"properties": {"application.currentKeyMaster": "document"}}}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"document/childBody/settings": {"properties": {"application.currentKeyMaster": "inner"}}}},
+    {"input": {"stop": "document"}, "state": {
+      "document": {"state": "sleeping"},
+      "document/childBody/inner/grandchildBody/first": {"state": "sleeping"},
+      "settings": {"properties": {"application.currentKeyMaster": ""}},
+      "document/childBody/settings": {"properties": {"application.currentKeyMaster": ""}}
+    }},
+    {"input": {"start": "document"}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"settings": {"properties": {"application.currentKeyMaster": "document"}}}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"document/childBody/settings": {"properties": {"application.currentKeyMaster": "inner"}}}},
+    {"input": {"abort": "document"}, "state": {
+      "document": {"state": "sleeping"},
+      "document/childBody/inner/grandchildBody/first": {"state": "sleeping"},
+      "settings": {"properties": {"application.currentKeyMaster": ""}},
+      "document/childBody/settings": {"properties": {"application.currentKeyMaster": ""}}
+    }}
+  ]
+}

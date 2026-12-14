@@ -1,0 +1,72 @@
+...@_theme
+
+direction: down
+
+host: "Host  [Docker Compose · default network]" {
+  class: box_neutral
+
+  ours: "Ginga-NCL  [same images as AoP mode]" {
+    class: box_system
+    grid-rows: 1
+    horizontal-gap: 48
+
+    player: "player  [nginx:alpine]\nHTTP :7855 · static build\nmounts standalone.json" {
+      class: player
+    }
+
+    engine: "engine  [ncl-engine]\nGo static image\npprof 127.0.0.1:7859" {
+      class: kernel
+    }
+
+    mm: "multimodal  [Python · opt-in]\nHand-pose component\n/dev/video0 (debug :7861)" {
+      class: player
+    }
+  }
+
+  infra: "Standalone infrastructure  [not started in AoP mode]" {
+    class: box_group
+    label.near: bottom-center
+    grid-rows: 1
+    horizontal-gap: 220
+
+    launcher: "launcher  [ncl-launch serve]\nHTTP :7858 · AoP stand-in\nmounts apps & e2e bundles :ro" {
+      class: platform
+    }
+
+    broker: "broker  [eclipse-mosquitto]\nMQTT/TCP :7856 · WS :7857\nmosquitto.conf" {
+      class: broker
+    }
+
+    launcher -> broker: "MQTT/TCP\ncurrentApp,\npath, edits" {
+      class: e_mqtt
+    }
+  }
+
+  ours.engine -> infra.launcher: "HTTP (Compose net)\nApp bundle at path" {
+    class: e_http
+  }
+  ours.engine <-> infra.broker: "MQTT/TCP\n:7856" {
+    class: e_mqtt
+  }
+  ours.mm -> infra.broker: "MQTT/TCP\nRecognitions" {
+    class: e_mqtt
+  }
+}
+
+browser: "Browser  [host machine]" {
+  class: box_neutral
+
+  page: "Player page\nBase device renderer\nplayer.js + config.json" {
+    class: player
+  }
+}
+
+browser.page -> host.ours.player: "HTTP :7855\npage & config.json" {
+  class: e_http
+}
+browser.page -> host.infra.launcher: "HTTP :7858\nmedia (bundle_origin)" {
+  class: e_http
+}
+browser.page <-> host.infra.broker: "MQTT/WS\n:7857" {
+  class: e_mqtt
+}

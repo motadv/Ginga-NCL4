@@ -1,0 +1,14 @@
+{
+  "bundle": "nclua",
+  "title": "A Link's set reaches the script, and its onEndAttribution fires once the script ends it",
+  "tests": "A Link's set reaches the script, and its onEndAttribution fires once the script ends it (A.4.2.6 p.183, A.4.5 p.187, ABNT NBR 25608 D.5.5 p.386, A.3.9 p.129 Table A.23, ADR nclua).",
+  "steps": [
+    {"expect": {"e2eNCLua/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left."},
+    {"key": "1", "see": "After 1, IMAGE 6 (teal) appears bottom, second from the left."},
+    {"expect": {"e2eNCLua/luaAreas/presentationEvent/state": "occurring", "e2eNCLua/teal/presentationEvent/state": "occurring"}, "see": "After 1, IMAGE 6 (teal) appears bottom, second from the left."},
+    {"key": "2", "see": "After 2, IMAGE 2 (blue) appears top, second from the left."},
+    {"expect": {"e2eNCLua/luaAreas/score/attributionEvent/value": 9, "e2eNCLua/luaAreas/score/attributionEvent/state": "sleeping", "e2eNCLua/luaAreas/score/attributionEvent/occurrences": 1, "e2eNCLua/blue/presentationEvent/state": "occurring"}, "see": "After 2, IMAGE 2 (blue) appears top, second from the left."},
+    {"expect": {"stage": {"blue": {}, "luaAreas": null}}, "see": "After 2, IMAGE 2 (blue) appears top, second from the left."},
+    {"capture": true, "see": "After 2, IMAGE 2 (blue) appears top, second from the left."}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "behaviour": "A child port's start is the embedding media's area anchor start, so the parent's Link on that area fires",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "A <media> of type application/x-ginga-NCL presents a whole NCL document"
+    },
+    {
+      "clause": "A.3.9",
+      "page": "129",
+      "assertion": "A Link's onBegin condition hears a transition on the area it binds"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {
+      "document": {"state": "occurring"},
+      "document/childBody/video": {"state": "occurring"},
+      "marker": {"state": "occurring"}
+    }}
+  ]
+}

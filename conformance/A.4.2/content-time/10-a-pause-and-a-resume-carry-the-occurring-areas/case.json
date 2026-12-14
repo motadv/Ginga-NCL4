@@ -1,0 +1,12 @@
+{
+  "behaviour": "A pause takes the main event and every occurring area to paused, notifying pauses, and a resume takes them back to occurring, notifying resumes; a sleeping area is left alone",
+  "norm": [
+    {"clause": "A.4.2.4", "page": "181", "assertion": "The main event and all monitored events in the occurring state go to paused and notify pauses"},
+    {"clause": "A.4.2.5", "page": "182", "assertion": "The main event and all monitored events in the paused state go to occurring and notify resumes"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 2, "input": {"pause": "v"}, "state": {"v": {"state": "paused", "events": {"presentation:a": "paused", "presentation:b": "sleeping"}}, "aPaused": {"state": "occurring"}, "bPaused": {"state": "sleeping"}}},
+    {"at": 3, "input": {"resume": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:a": "occurring", "presentation:b": "sleeping"}}, "aResumed": {"state": "occurring"}, "bResumed": {"state": "sleeping"}}}
+  ]
+}

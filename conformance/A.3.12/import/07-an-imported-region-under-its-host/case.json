@@ -1,0 +1,18 @@
+{
+  "behaviour": "A region an <importBase region> grafts under a host region is placed relative to that host",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "137",
+      "assertion": "An <importBase region> places the imported regions inside the named region"
+    },
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "A region's position and size are relative to its parent region"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "video"}, "outputs": {"video": {"properties": {"left": "55%", "top": "140px", "width": "25%", "height": "20px", "zIndex": 0}}}}
+  ]
+}

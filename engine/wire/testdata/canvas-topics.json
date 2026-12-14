@@ -1,0 +1,9 @@
+{
+  "service": "svc",
+  "app": "app",
+  "node": "menu/lua",
+  "path": "show/menu/lua",
+  "drawing": "aop/svc/app/doc/show/menu/lua/canvas",
+  "read": "aop/svc/app/doc/show/menu/lua/canvas/read",
+  "answer": "aop/svc/app/doc/show/menu/lua/canvas/answer"
+}

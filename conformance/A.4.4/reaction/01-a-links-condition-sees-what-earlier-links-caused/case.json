@@ -1,0 +1,10 @@
+{
+  "behaviour": "Links fired by one transition react depth-first: an earlier Link's action runs its whole reaction, its own Links included, before a later Link's condition is checked, so that condition sees the state and properties it changed",
+  "norm": [
+    {"clause": "A.3.9", "page": "128", "assertion": "When a causal connector's condition expression is satisfied, its action expression shall be executed; the norm gives no order between the Links one transition fires, and ADR one-ordered-reaction reads one depth-first reaction, so each Link's condition sees what earlier Links caused"},
+    {"clause": "A.3.9", "page": "134", "assertion": "An assessmentStatement compares the values its attributeAssessment reads, an event state or a node property"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"a": {"state": "occurring"}, "holder": {"properties": {"flag": "1"}}, "byFlag": {"state": "occurring"}, "byState": {"state": "occurring"}}}
+  ]
+}

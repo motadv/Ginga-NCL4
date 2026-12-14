@@ -1,0 +1,2 @@
+/* Keeps the line breaks and indents of a code excerpt. */
+div { padding: 18px; white-space: pre; line-height: 1.2; }

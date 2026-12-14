@@ -1,0 +1,14 @@
+{
+  "bundle": "nclua",
+  "title": "A set of a script's property made before it starts reaches the script once it runs",
+  "tests": "A set of a script's property made before it starts reaches the script once it runs (A.4.5 p.188, A.4.2.6 p.183, ABNT NBR 25608 D.5.5 p.386, ADR nclua).",
+  "steps": [
+    {"expect": {"e2eNCLua/red/presentationEvent/state": "occurring", "e2eNCLua/luaAreas/presentationEvent/state": null}, "see": "IMAGE 1 (red) is top left."},
+    {"key": "2", "see": "After 2, nothing else appears."},
+    {"expect": {"e2eNCLua/luaAreas/score/attributionEvent/value": 9, "e2eNCLua/luaAreas/score/attributionEvent/state": "occurring"}, "see": "After 2, nothing else appears."},
+    {"never": {"e2eNCLua/blue/presentationEvent/state": "occurring"}, "within": [0, 1000], "see": "After 2, nothing else appears."},
+    {"key": "1", "see": "After 1, IMAGE 6 (teal) appears bottom, second from the left, and IMAGE 2 (blue) top, second from the left."},
+    {"expect": {"e2eNCLua/luaAreas/score/attributionEvent/state": "sleeping", "e2eNCLua/luaAreas/score/attributionEvent/occurrences": 1, "e2eNCLua/blue/presentationEvent/state": "occurring", "e2eNCLua/teal/presentationEvent/state": "occurring"}, "see": "After 1, IMAGE 6 (teal) appears bottom, second from the left, and IMAGE 2 (blue) top, second from the left."},
+    {"capture": true, "see": "After 1, IMAGE 6 (teal) appears bottom, second from the left, and IMAGE 2 (blue) top, second from the left."}
+  ]
+}

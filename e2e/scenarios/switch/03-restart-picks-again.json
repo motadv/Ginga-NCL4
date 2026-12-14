@@ -1,0 +1,17 @@
+{
+  "bundle": "switch",
+  "title": "A switch started again picks the member the changed setting selects",
+  "tests": "A switch started again picks the member the changed setting selects (A.3.10 p.136).",
+  "steps": [
+    { "expect": {"e2eSwitch/green/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "expect": {"e2eSwitch/imageSwitch/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "RED", "see": "IMAGE 1 (red) is top left." },
+    { "key": "GREEN", "see": "After GREEN, IMAGE 1 (red) goes." },
+    { "expect": {"stage": {"imageSwitch/red": null, "imageSwitch/blue": null}}, "see": "The top-left slot is empty." },
+    { "key": "YELLOW", "see": "After YELLOW, IMAGE 2 (blue) appears top left, where red was." },
+    { "expect": {"e2eSwitch/imageSwitch/blue/presentationEvent/state": "occurring"}, "see": "After YELLOW, IMAGE 2 (blue) appears top left, where red was." },
+    { "expect": {"stage": {"imageSwitch/blue": {"geometry": {"left": "2%", "top": "10%"}}, "imageSwitch/red": null}}, "see": "After YELLOW, IMAGE 2 (blue) appears top left, where red was." },
+    { "never": {"stage": {"imageSwitch/red": {}}}, "within": [0, 1000], "see": "IMAGE 2 (blue) stays top left for 1 s, with no IMAGE 1 (red)." },
+    { "capture": true, "see": "After YELLOW, IMAGE 2 (blue) appears top left, where red was." }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "behaviour": "When a child's end starts a sibling through a Link, the context derives its state only after that Link, so it stays occurring with no end, no second begin and no occurrence counted",
+  "norm": [
+    {"clause": "A.4.4", "page": "186", "assertion": "When every child sleeps the composite sleeps; ADR one-ordered-reaction derives the parent last in a transition's reaction, after its Links, so onEnd of one child starting a sibling never sleeps the context"}
+  ],
+  "steps": [
+    {"input": {"start": "scene/b"}, "state": {"sceneBegan": {"state": "occurring"}}},
+    {"input": {"stop": "sceneBegan"}},
+    {"input": {"stop": "scene/b"}, "state": {"scene/c": {"state": "occurring"}, "scene": {"state": "occurring", "occurrences": {"presentation": 0}}, "sceneEnded": {"state": "sleeping"}, "sceneBegan": {"state": "sleeping"}}}
+  ]
+}

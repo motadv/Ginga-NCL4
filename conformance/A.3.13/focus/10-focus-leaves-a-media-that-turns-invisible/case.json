@@ -1,0 +1,14 @@
+{
+  "behaviour": "Focus leaves the media in Focus when it turns invisible, for the next one eligible",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus never goes to a media that is not presented or not visible"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": {"path": "m1", "state": "focused"}},
+    {"input": {"set": "m1", "interface": "visible", "value": "false"}, "focus": {"path": "m2", "state": "focused"}}
+  ]
+}

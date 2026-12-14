@@ -1,0 +1,15 @@
+{
+  "behaviour": "With a Player, the preparation occurs until the Player reports it loaded, and the presentation starts only after it stops, a display reported first included",
+  "norm": [
+    {"clause": "A.4.2.10", "page": "183", "assertion": "The preparation event occurs while the player loads the content, and the player notifies its stops when the buffer holds it"},
+    {"clause": "A.4.2.10", "page": "184", "assertion": "The implicit preparation's transitions come in the order preparation starts, preparation stops, presentation starts; ADR per-node-topics reads that a display reported before the stops applies the stops first"}
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}, "state": {"v": {"state": "sleeping", "events": {"preparation": "occurring"}}, "w": {"state": "sleeping", "events": {"preparation": "occurring"}}}, "outputs": {"v": {"preparation": "prepare", "action": "start"}}},
+    {"input": {"report": "v", "event": "preparation", "state": "sleeping"}, "state": {"v": {"state": "sleeping", "events": {"preparation": "sleeping"}, "occurrences": {"preparation": 1}}}},
+    {"input": {"shown": "v"}, "state": {"v": {"state": "occurring"}}},
+    {"input": {"shown": "w"}, "state": {"w": {"state": "occurring", "events": {"preparation": "sleeping"}, "occurrences": {"preparation": 1}}}}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "behaviour": "A pause, resume, stop or abort bound through a port acts on the media the port leads to, not on the composition, and ignores the anchor at the path's end: a stop through a port to a sleeping area stops the whole video",
+  "norm": [
+    {"clause": "A.4.2.2", "page": "180", "assertion": "A stop only needs to identify a media object, so the interface shall be ignored when the action is executed"},
+    {"clause": "A.4.2.3", "page": "181", "assertion": "An abort ignores the interface"},
+    {"clause": "A.4.2.4", "page": "181", "assertion": "A pause ignores the interface"},
+    {"clause": "A.4.2.5", "page": "181", "assertion": "A resume ignores the interface"},
+    {"clause": "A.3.6", "page": "118", "assertion": "A port points to an interface of a component; the project reads a bind's interface as a path of ports then one anchor, and the ignored interface as only that anchor"}
+  ],
+  "steps": [
+    {"input": {"start": "menu"}, "state": {"menu/video": {"state": "occurring"}, "menu/audio": {"state": "occurring"}}},
+    {"input": {"start": "tPause"}, "state": {"menu/video": {"state": "paused"}, "menu/audio": {"state": "occurring"}, "menu": {"state": "occurring"}}, "outputs": {"menu/video": {"action": "pause"}, "menu/audio": null}},
+    {"input": {"start": "tResume"}, "state": {"menu/video": {"state": "occurring"}}, "outputs": {"menu/video": {"action": "resume"}}},
+    {"input": {"start": "tStop"}, "state": {"menu/video": {"state": "sleeping", "occurrences": {"presentation": 1, "presentation:chapter": 0}}, "menu/audio": {"state": "occurring"}, "menu": {"state": "occurring"}}, "outputs": {"menu/video": {"action": "stop"}}},
+    {"input": {"start": "tAbort"}, "state": {"menu/audio": {"state": "sleeping", "occurrences": {"presentation": 0}}, "menu": {"state": "sleeping"}}, "outputs": {"menu/audio": {"action": "abort"}}}
+  ]
+}

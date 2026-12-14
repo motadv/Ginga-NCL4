@@ -1,0 +1,34 @@
+{
+  "behaviour": "Removing a media drops its preparation, repetitions and Offset-time, so a media added later at the same path starts fresh",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "removeNode removes a node from the document and addNode adds a new node in its place"
+    },
+    {
+      "clause": "A.4.2.10",
+      "page": "184",
+      "assertion": "A media that has not been prepared runs preparation implicitly when started"
+    },
+    {
+      "clause": "A.4.2.11",
+      "page": "184",
+      "assertion": "An Offset-time set on a sleeping media applies to that media's next start and suppresses its starts notification when nonzero"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"start": "repTrigger"}, "state": {"v": {"state": "occurring", "occurrences": {"preparation": 1}}, "marker": {"state": "occurring"}}},
+    {"input": {"stop": "v"}},
+    {"input": {"stop": "marker"}},
+    {"input": {"set": "v", "interface": "currentTime", "value": "4"}},
+    {"at": 1, "input": {"edit": {"command": "removeNode", "nodeId": "v"}}, "editResults": [{"command": "removeNode", "outcome": "applied"}]},
+    {"at": 1, "input": {"edit": {"command": "addNode", "xmlNode": "<media id=\"v\" src=\"v.mp4\"><area id=\"a\" begin=\"2s\" end=\"6s\"/><property name=\"explicitDur\" value=\"10s\"/></media>"}}, "editResults": [{"command": "addNode", "outcome": "applied"}]},
+    {"at": 6, "state": {"v": {"state": "sleeping"}}},
+    {"at": 6, "input": {"start": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:a": "sleeping"}, "occurrences": {"preparation": 1}}, "marker": {"state": "occurring"}}, "outputs": {"v": {"action": "start", "preparation": "prepare"}}},
+    {"at": 8, "state": {"v": {"events": {"presentation:a": "occurring"}}}},
+    {"at": 8, "input": {"stop": "v"}},
+    {"at": 14, "state": {"v": {"state": "sleeping"}}}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "behaviour": "A media placed on class(i) with no device i stays sleeping, and a start on it reaches nothing",
+  "norm": [
+    {"clause": "A.3.20.4", "page": "161", "assertion": "A media's device property may name class(i), the i-th device of that class in connection order"},
+    {"clause": "A.3.20.4", "page": "161", "assertion": "When RDM has fewer connected devices than the class index names, that media stays sleeping and link actions targeting it are ignored"}
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"devices": {"class": "class_id", "devices": ["class_id(1)"]}}},
+    {"input": {"start": "m"}, "state": {
+      "m": {"state": "sleeping"},
+      "mRD00": {"properties": {"device": ""}}
+    }}
+  ]
+}

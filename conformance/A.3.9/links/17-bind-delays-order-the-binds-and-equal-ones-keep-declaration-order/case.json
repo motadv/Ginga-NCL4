@@ -1,0 +1,12 @@
+{
+  "behaviour": "Each bind of a seq simpleAction waits its own Bind delay from when the action begins, so a shorter delay acts first, and binds with equal delays act in declaration order",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "Table A.27: a seq simpleAction acts in the order provided by the bind declarations; the project reads that order as the order its binds' waits begin, so a Bind delay can reorder them and equal ones keep declaration order"},
+    {"clause": "A.3.9", "page": "133", "assertion": "A simpleAction's delay specifies that the action shall wait for the specified time before performing the operation"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"reordered": {"properties": {"level": "0"}}, "tied": {"properties": {"level": "0"}}}},
+    {"at": 1, "state": {"reordered": {"properties": {"level": "2"}}, "tied": {"properties": {"level": "2"}}}},
+    {"at": 2, "state": {"reordered": {"properties": {"level": "1"}}}}
+  ]
+}

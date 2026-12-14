@@ -1,0 +1,20 @@
+{
+  "behaviour": "An and compositeRule holds when every child rule holds, an or one when any does, each comparing its settings variable",
+  "norm": [
+    {"clause": "A.3.10", "page": "135", "assertion": "A composite rule relates its child rules by its and or or operator"},
+    {"clause": "A.3.10", "page": "135", "assertion": "A simple rule compares a settings variable to its value by its comparator"}
+  ],
+  "steps": [
+    {"input": {"start": "sw"}, "state": {"sw/a": {"state": "occurring"}}},
+    {"input": {"stop": "sw/a"}},
+    {"input": {"set": "settings", "interface": "age", "value": "15"}},
+    {"input": {"start": "sw"}, "state": {"sw/a": {"state": "sleeping"}, "sw/b": {"state": "sleeping"}, "sw/c": {"state": "occurring"}}},
+    {"input": {"stop": "sw/c"}},
+    {"input": {"set": "settings", "interface": "age", "value": "8"}},
+    {"input": {"start": "sw"}, "state": {"sw/b": {"state": "occurring"}, "sw/c": {"state": "sleeping"}}},
+    {"input": {"stop": "sw/b"}},
+    {"input": {"set": "settings", "interface": "age", "value": "40"}},
+    {"input": {"set": "settings", "interface": "lang", "value": "pt"}},
+    {"input": {"start": "sw"}, "state": {"sw/a": {"state": "sleeping"}, "sw/b": {"state": "occurring"}}}
+  ]
+}

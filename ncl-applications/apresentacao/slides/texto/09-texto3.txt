@@ -1,0 +1,1 @@
+Rede, broker e navegador: a latência de ponta a ponta soma esses custos.

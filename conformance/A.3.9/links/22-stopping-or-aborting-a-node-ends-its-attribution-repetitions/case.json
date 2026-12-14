@@ -1,0 +1,15 @@
+{
+  "behaviour": "Stopping or aborting a node cancels any pending attribution repetitions on its properties",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "A simpleAction may define repeat and repeatDelay to repeat a set action; the project reads that stopping or aborting the node ends its pending attribution repetitions"},
+    {"clause": "A.4.2.2", "page": "180", "assertion": "Stopping a media ends its presentation"},
+    {"clause": "A.4.2.3", "page": "181", "assertion": "Aborting a media ends its presentation"}
+  ],
+  "steps": [
+    {"input": {"start": "mStop"}, "state": {"mStop": {"state": "occurring", "occurrences": {"attribution:p": 1}}}},
+    {"input": {"start": "mAbort"}, "state": {"mAbort": {"state": "occurring", "occurrences": {"attribution:p": 1}}}},
+    {"at": 1, "input": {"stop": "mStop"}},
+    {"at": 1, "input": {"abort": "mAbort"}},
+    {"at": 5, "state": {"mStop": {"state": "sleeping", "occurrences": {"attribution:p": 1}}, "mAbort": {"state": "sleeping", "occurrences": {"attribution:p": 1}}}}
+  ]
+}

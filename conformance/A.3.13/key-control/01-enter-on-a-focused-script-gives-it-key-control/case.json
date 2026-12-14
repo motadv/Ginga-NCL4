@@ -1,0 +1,23 @@
+{
+  "behaviour": "ENTER on a focused NCLua object gives it key control: the next key reaches its script as press and release, never the ENTER that gave control",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER on an NCLua object in Focus gives it key control; currentKeyMaster names it, and BACK returns control; ADR per-node-topics reads how presses and releases reach the master"
+    },
+    {
+      "clause": "D.5.3",
+      "page": "385",
+      "assertion": "A script receives key events as press and release while it holds key control"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {}, "focus": {"path": "lua", "state": "focused"}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"settings": {"properties": {"application.currentKeyMaster": "lua"}}}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "press"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "release"}, "state": {"lua": {"properties": {"heard": "press/CURSOR_RIGHT release/CURSOR_RIGHT"}}}, "focus": {"path": "lua", "state": "selected"}}
+  ]
+}

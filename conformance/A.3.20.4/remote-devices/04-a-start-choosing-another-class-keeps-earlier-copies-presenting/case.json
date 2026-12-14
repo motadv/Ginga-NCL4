@@ -1,0 +1,25 @@
+{
+  "behaviour": "A start that chooses another class makes its own copies while the earlier class's copy keeps presenting, and the earlier copy is dropped once it sleeps",
+  "norm": [
+    {"clause": "A.3.10", "page": "135", "assertion": "A descriptorSwitch chooses a descriptor again at each start, so a media can move from one remote class to another"},
+    {"clause": "A.3.20.4", "page": "160", "assertion": "Each start that resolves to a device class copies the media for every device of that class"},
+    {"clause": "A.3.20.4", "page": "161", "assertion": "A copy whose class is no longer the Placement takes no new start, keeps presenting, and is dropped once it is sleeping (ADR multi-device)"}
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"devices": {"class": "class_a", "devices": ["a1"]}}},
+    {"input": {"devices": {"class": "class_b", "devices": ["b1"]}}},
+    {"input": {"start": "m"}, "state": {
+      "mRD00": {"state": "occurring", "properties": {"device": "class_a(1)"}}
+    }},
+    {"input": {"set": "settings", "interface": "which", "value": "b"}},
+    {"input": {"start": "m"}, "outputs": {"mRD00": null}, "state": {
+      "mRD00": {"state": "occurring", "properties": {"device": "class_a(1)"}},
+      "mRD01": {"state": "occurring", "properties": {"device": "class_b(1)"}}
+    }},
+    {"input": {"stop": "m"}, "state": {
+      "mRD00": {"state": "sleeping", "properties": {"device": ""}},
+      "mRD01": {"state": "sleeping", "properties": {"device": "class_b(1)"}}
+    }}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "behaviour": "A display that never begins stops holding initial Focus after a backstop",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus goes to the presented media with the lowest focusIndex; a media is presented once the Player displays it (ADR main-player-timing)"
+    }
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"shown": "b2"}, "focus": null},
+    {"at": 5.1, "input": {}, "focus": {"path": "b1", "state": "focused"}}
+  ]
+}

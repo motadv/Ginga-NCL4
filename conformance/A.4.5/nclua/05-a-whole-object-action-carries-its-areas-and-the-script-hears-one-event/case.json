@@ -1,0 +1,22 @@
+{
+  "behaviour": "Pause, resume and stop of the whole object carry its occurring areas with it, and the script hears one event with the empty label",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "stop, pause, resume and abort bound to an imperative object's interface are not ignored (ADR nclua)"
+    },
+    {
+      "clause": "A.4.2.2",
+      "page": "180",
+      "assertion": "Stopping an object stops its occurring anchors"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua", "interface": "menu"}},
+    {"input": {"start": "lua", "interface": "game"}},
+    {"input": {"pause": "lua"}, "state": {"lua": {"events": {"presentation:menu": "paused", "presentation:game": "paused"}}}},
+    {"input": {"resume": "lua"}, "state": {"lua": {"events": {"presentation:menu": "occurring", "presentation:game": "occurring"}}}},
+    {"input": {"stop": "lua"}, "state": {"lua": {"state": "sleeping", "events": {"presentation:menu": "sleeping"}, "properties": {"heard": "attribution/start/score/1 presentation/start/menu/ presentation/start/game.play/ presentation/pause// presentation/resume//"}}, "menuEnded": {"state": "occurring"}}}
+  ]
+}

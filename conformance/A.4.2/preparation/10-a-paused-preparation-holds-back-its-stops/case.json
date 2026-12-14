@@ -1,0 +1,23 @@
+{
+  "behaviour": "A pausePreparation puts the preparation in paused, where neither the Player's stops nor time completes it; after resumePreparation the Player's stops does",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "Table A.22: occurring to paused is pauses, paused to occurring is resumes, and a paused event goes to sleeping only by stop or abort"},
+    {"clause": "A.3.9", "page": "132", "assertion": "pausePreparation and resumePreparation pause and resume the preparation event; ADR per-node-topics reads that the Engine ignores a stops while paused and holds its backstop"}
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"report": "go", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "go"}, "state": {"v": {"events": {"preparation": "occurring"}}}},
+    {"at": 1, "input": {"start": "pauser"}},
+    {"input": {"report": "pauser", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "pauser"}, "state": {"v": {"events": {"preparation": "paused"}}}, "outputs": {"v": {"preparation": "pause"}}},
+    {"input": {"report": "v", "event": "preparation", "state": "sleeping"}, "state": {"v": {"events": {"preparation": "paused"}, "occurrences": {"preparation": 0}}}},
+    {"at": 12, "state": {"v": {"events": {"preparation": "paused"}, "occurrences": {"preparation": 0}}}},
+    {"input": {"start": "resumer"}},
+    {"input": {"report": "resumer", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "resumer"}, "state": {"v": {"events": {"preparation": "occurring"}}}, "outputs": {"v": {"preparation": "resume"}}},
+    {"input": {"report": "v", "event": "preparation", "state": "sleeping"}, "state": {"v": {"events": {"preparation": "sleeping"}, "occurrences": {"preparation": 1}}}}
+  ]
+}

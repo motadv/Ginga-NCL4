@@ -1,0 +1,10 @@
+{
+  "bundle": "text",
+  "title": "An HTML page draws in the default fontColor and its style sheet",
+  "tests": "A text/html media is drawn with the fontColor the Engine defaults where the norm gives none, black, and with the style sheet its style locates (A.3.7 pp.121-123 Table A.21, ADR per-node-topics).",
+  "steps": [
+    { "expect": {"e2eText/page/presentationEvent/state": "occurring"}, "see": "Top right, a purple page with a black square at its top left and 'HTML PAGE' in black below it." },
+    { "pixels": {"716,122": "#000000", "1100,300": "#800080"}, "see": "The square is black and the page around it purple." },
+    { "capture": true, "see": "Top right, a purple page with a black square at its top left and 'HTML PAGE' in black below it." }
+  ]
+}

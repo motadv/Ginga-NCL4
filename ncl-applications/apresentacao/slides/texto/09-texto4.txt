@@ -1,0 +1,1 @@
+Go benchmarks, mediana de 6 amostras, i5-14400F.

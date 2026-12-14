@@ -1,0 +1,10 @@
+{
+  "behaviour": "One document imported under two Aliases is one document: a#video and b#video are one Referent, so their instSame Referrers share one Presentation instance",
+  "norm": [
+    {"clause": "A.3.12", "page": "139", "assertion": "instSame Referrers of one Referent are represented by the same presentation instance and start together"},
+    {"clause": "A.3.12", "page": "138", "assertion": "An importNCL names its document's elements as alias#id; the project identifies a document by its resolved URI, so two Aliases of it name the same elements"}
+  ],
+  "steps": [
+    {"input": {"start": "left/one"}, "state": {"left/one": {"state": "occurring"}, "right/two": {"state": "occurring"}}, "outputs": {"left/one": {"action": "start", "src": "lib/video.mp4"}, "right/two": null}}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+ "behaviour":"Removing a condition's node keeps the Link written; a document restart warns and never fires it until that id is added again (ADR Void, #591)",
+ "norm":[{"clause":"A.3.22.2","page":"174","assertion":"removeNode removes only the named node; ADR Void keeps references as Warn diagnostics"}],
+ "steps":[
+  {"input":{"edit":{"command":"removeNode","nodeId":"intro"}},"editResults":[{"outcome":"applied","voided":{"links":["kept"],"ports":["pIntro"]}}]},
+  {"input":{"edit":{"command":"stopDocument"}}},
+  {"input":{"edit":{"command":"startDocument"}},"state":{"a":{"state":"sleeping"},"b":{"state":"sleeping"}},"diagnostics":[{"code":"port-component","severity":"warn"},{"code":"bind-component","severity":"warn"}]},
+  {"input":{"edit":{"command":"addNode","xmlNode":"<media id=\"intro\" src=\"intro.png\"/>"}}},
+  {"input":{"start":"intro"},"state":{"a":{"state":"occurring"},"b":{"state":"occurring"}}}
+ ]
+}

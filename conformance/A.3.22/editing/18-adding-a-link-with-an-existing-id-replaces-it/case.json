@@ -1,0 +1,20 @@
+{
+  "behaviour": "addLink naming a link that exists updates it: the old link no longer fires",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "168",
+      "assertion": "An add command naming an element that already exists is an update"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "addNode, removeNode, addInterface, removeInterface, addLink and removeLink edit a composite of the document"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "addLink", "xmlLink": "<link id=\"lLevel\" xconnector=\"onAbortStart\"><bind role=\"onAbort\" component=\"marker\"/><bind role=\"start\" component=\"box\"/></link>"}}, "editResults": [{"command": "addLink", "outcome": "applied"}]},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "2"}}, "state": {"marker": {"state": "sleeping"}}}
+  ]
+}

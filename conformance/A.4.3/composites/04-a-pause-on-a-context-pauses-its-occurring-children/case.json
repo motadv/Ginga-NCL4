@@ -1,0 +1,12 @@
+{
+  "behaviour": "A pause on a context pauses every occurring child, down through nested contexts, and leaves sleeping children alone; the context is then paused by derivation",
+  "norm": [
+    {"clause": "A.4.3.6", "page": "186", "assertion": "A pause on a context or body is applied to every child node's presentation event in the occurring state"},
+    {"clause": "A.4.4", "page": "187", "assertion": "With no child occurring and at least one paused, the composite is paused"}
+  ],
+  "steps": [
+    {"input": {"start": "scene"}},
+    {"input": {"pause": "scene"}, "state": {"scene": {"state": "paused"}, "scene/a": {"state": "paused"}, "scene/nested": {"state": "paused"}, "scene/nested/c": {"state": "paused"}, "scene/b": {"state": "sleeping"}}, "outputs": {"scene/a": {"action": "pause"}, "scene/nested/c": {"action": "pause"}, "scene/b": null}},
+    {"input": {"pause": "scene"}, "outputs": {"scene/a": null, "scene/nested/c": null}}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "behaviour": "An and of triggers holds right after the last of them occurs, in any order, and starts over once it has held",
+  "norm": [
+    {"clause": "A.3.9", "page": "131", "assertion": "Table A.25: with the and qualifier the condition is true immediately after all associated simple conditions have occurred"},
+    {"clause": "A.3.9", "page": "131", "assertion": "A compound and condition relating more than one trigger condition is true immediately after all trigger conditions are satisfied"},
+    {"clause": "A.3.9", "page": "131", "assertion": "A trigger holds only at its instant; this case reads that an and counts its triggers again from none once it has held"}
+  ],
+  "steps": [
+    {"input": {"start": "a"}, "state": {"t": {"state": "sleeping"}}},
+    {"input": {"start": "b"}, "state": {"t": {"state": "occurring"}}},
+    {"input": {"stop": "t"}},
+    {"input": {"stop": "b"}},
+    {"input": {"start": "b"}, "state": {"t": {"state": "sleeping"}}},
+    {"input": {"stop": "a"}},
+    {"input": {"start": "a"}, "state": {"t": {"state": "occurring"}}},
+    {"input": {"start": "d"}},
+    {"input": {"start": "c"}, "state": {"u": {"state": "sleeping"}}},
+    {"input": {"stop": "d"}, "state": {"u": {"state": "occurring"}}},
+    {"input": {"stop": "u"}},
+    {"input": {"stop": "c"}},
+    {"input": {"start": "d"}},
+    {"input": {"stop": "d"}, "state": {"u": {"state": "sleeping"}}},
+    {"input": {"start": "c"}, "state": {"u": {"state": "occurring"}}}
+  ]
+}

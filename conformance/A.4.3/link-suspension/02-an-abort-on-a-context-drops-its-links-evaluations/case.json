@@ -1,0 +1,15 @@
+{
+  "behaviour": "An abort on a context suspends its Links: the aborts it causes trigger none of them, a delayed action they were waiting on never runs, and an and's progress is dropped, while a later start evaluates them afresh",
+  "norm": [
+    {"clause": "A.4.3.5", "page": "186", "assertion": "If the composition contains links being evaluated, these evaluations shall be suspended, and no further actions shall be triggered"}
+  ],
+  "steps": [
+    {"input": {"start": "scene/a"}},
+    {"at": 1, "input": {"abort": "scene"}, "state": {"scene/a": {"state": "sleeping"}, "scene": {"state": "sleeping", "properties": {"aborted": "0"}}}},
+    {"at": 3, "state": {"scene": {"properties": {"later": "0"}}}},
+    {"input": {"start": "scene/b"}, "state": {"scene": {"properties": {"both": "0"}}}},
+    {"at": 5, "state": {"scene": {"properties": {"later": "0"}}}},
+    {"input": {"start": "scene/a"}, "state": {"scene": {"properties": {"both": "1"}}}},
+    {"at": 7, "state": {"scene": {"properties": {"later": "1"}}}}
+  ]
+}

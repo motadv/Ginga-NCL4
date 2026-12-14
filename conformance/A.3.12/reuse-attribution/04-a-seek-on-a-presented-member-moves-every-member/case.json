@@ -1,0 +1,20 @@
+{
+  "behaviour": "A seek on a presented member moves the shared content, so every presented member's currentTime attribution is notified",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.4.2.11",
+      "page": "184",
+      "assertion": "A set of currentTime moves the content to that time"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "show"}},
+    {"input": {"start": "late/l"}},
+    {"input": {"set": "late/l", "interface": "currentTime", "value": "5"}, "state": {"showSeek": {"state": "occurring"}, "late/lSeek": {"state": "occurring"}}, "outputs": {"show": {"seek": 5}}}
+  ]
+}

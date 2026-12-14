@@ -1,0 +1,25 @@
+{
+  "behaviour": "While a script holds key control, keys move no Focus and select nothing",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER on an NCLua object in Focus gives it key control; currentKeyMaster names it, and BACK returns control; ADR per-node-topics reads how presses and releases reach the master"
+    },
+    {
+      "clause": "D.5.3",
+      "page": "385",
+      "assertion": "A script receives key events as press and release while it holds key control"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"card": {"state": "occurring"}}},
+    {"input": {"stop": "card"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "press"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "release"}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"card": {"state": "sleeping"}, "lua": {"properties": {"heard": "press/CURSOR_RIGHT release/CURSOR_RIGHT press/ENTER release/ENTER"}}}, "focus": {"path": "lua", "state": "selected"}}
+  ]
+}

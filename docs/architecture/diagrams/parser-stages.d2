@@ -1,0 +1,73 @@
+...@_theme
+
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme: 0
+  }
+}
+
+direction: down
+
+src: "XML text  —  from Bundle loader (or edit fragment)" {
+  class: platform
+}
+
+pipeline: "Parser pipeline  [engine/ncl/parser · pure, collects all diagnostics in one pass]" {
+  class: box_parser
+  grid-rows: 1
+  grid-gap: 20
+
+  syntax: "1. syntax\nGeneric syntax tree\nwith path:line:col" {
+    class: parser
+  }
+  grammar: "2. grammar\nDeclarative table\n(1 row / element)" {
+    class: parser
+  }
+  treerule: "3. treerule\nStructural rules\n(duplicate-id, …)" {
+    class: parser
+  }
+  bind: "4. bind\nid refs → typed\nGo pointers" {
+    class: parser
+  }
+  boundrule: "5. boundrule\nSemantic & Lua\nsyntax checks" {
+    class: parser
+  }
+
+  syntax -> grammar -> treerule -> bind -> boundrule
+}
+
+outputs: "" {
+  style.fill: transparent
+  style.stroke: transparent
+  grid-columns: 2
+  grid-gap: 40
+
+  diags: "Diagnostics\npath:line:col: severity: message\n[see docs/ncl-rules.md#entry]" {
+    class: diag
+  }
+  bound: "Bound document  (ncl/document)\nTyped, pointer-linked graph → to Kernel" {
+    class: kernel
+  }
+}
+
+src -> pipeline.syntax
+pipeline.boundrule -> outputs.bound: "if error-free" {
+  class: e_out
+}
+
+pipeline.syntax -> outputs.diags: "XML errors" {
+  class: e_diag
+}
+pipeline.grammar -> outputs.diags {
+  class: e_diag
+}
+pipeline.treerule -> outputs.diags {
+  class: e_diag
+}
+pipeline.bind -> outputs.diags {
+  class: e_diag
+}
+pipeline.boundrule -> outputs.diags {
+  class: e_diag
+}

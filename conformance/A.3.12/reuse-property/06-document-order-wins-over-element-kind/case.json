@@ -1,0 +1,13 @@
+{
+  "behaviour": "The first starting member in document order wins whatever the element kinds of it and its ancestors",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer adds its own <property> elements to the Referent's; the project reads which starting members add them, the first in document order winning"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "late"}, "state": {"home/show": {"properties": {"transparency": "0.5", "visible": "false"}}, "first/s": {"properties": {"transparency": "0.5", "visible": "false"}}, "early/e": {"properties": {"transparency": "0.5", "visible": "false"}}, "late": {"properties": {"transparency": "0.5", "visible": "false"}}}}
+  ]
+}

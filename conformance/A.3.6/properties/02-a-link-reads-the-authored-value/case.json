@@ -1,0 +1,14 @@
+{
+  "behaviour": "A property reads the value as set, not as resolved for the screen",
+  "norm": [
+    {
+      "clause": "A.3.6",
+      "page": "118",
+      "assertion": "A property's value is the one last assigned"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"input": {"set": "v", "interface": "transparency", "value": "30%"}, "state": {"v": {"properties": {"transparency": "30%"}}}}
+  ]
+}

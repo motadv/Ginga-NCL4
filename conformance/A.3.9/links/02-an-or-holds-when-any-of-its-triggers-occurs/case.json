@@ -1,0 +1,15 @@
+{
+  "behaviour": "An or holds whenever any one of its triggers occurs, whether it is a role bound many times with the or qualifier or a compoundCondition with the or operator",
+  "norm": [
+    {"clause": "A.3.9", "page": "131", "assertion": "Table A.25: with the or qualifier the condition is true whenever any associated simple condition occurs; or is the default qualifier"},
+    {"clause": "A.3.9", "page": "131", "assertion": "A compoundCondition's operator relates its children with the Boolean or"}
+  ],
+  "steps": [
+    {"input": {"start": "a"}, "state": {"t": {"state": "occurring"}}},
+    {"input": {"stop": "t"}},
+    {"input": {"start": "b"}, "state": {"t": {"state": "occurring"}}},
+    {"input": {"start": "c"}, "state": {"u": {"state": "occurring"}}},
+    {"input": {"stop": "u"}},
+    {"input": {"stop": "c"}, "state": {"u": {"state": "occurring"}}}
+  ]
+}

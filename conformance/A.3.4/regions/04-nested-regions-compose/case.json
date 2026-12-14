@@ -1,0 +1,16 @@
+{
+  "behaviour": "Each edge of a nested region composes across the region chain into a fraction of the screen plus pixels",
+  "norm": [
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "A region's position and size are relative to its parent region"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "mHalf"}, "outputs": {"mHalf": {"properties": {"left": "20%+10px", "top": "10%+20px", "width": "20%", "height": "150px", "zIndex": 0}}}},
+    {"input": {"start": "mDeep"}, "outputs": {"mDeep": {"properties": {"left": "5.2%+10px", "top": "10%+30px", "width": "3.6%", "height": "270px", "zIndex": 0}}}},
+    {"input": {"start": "mCorner"}, "outputs": {"mCorner": {"properties": {"left": "16%+10px", "top": "10%+210px", "width": "20%", "height": "60px", "zIndex": 0}}}},
+    {"input": {"start": "mFill"}, "outputs": {"mFill": {"properties": {"left": "10px", "top": "10%", "width": "40%", "height": "300px", "zIndex": 0}}}}
+  ]
+}

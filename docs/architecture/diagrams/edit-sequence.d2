@@ -1,0 +1,71 @@
+...@_theme
+
+shape: sequence-diagram
+
+pbm: "Private Base Mgr\n(Launcher)" {
+  class: platform
+}
+broker: "MQTT\nbroker" {
+  class: broker
+}
+ba: "Shell:\nBroker adapter" {
+  class: shell
+}
+pc: "Shell:\nEdit pre-check" {
+  class: shell
+}
+inbox: "Shell:\nInbox" {
+  class: shell_hub
+}
+kernel: "Kernel:\nEditing + Reaction" {
+  class: kernel
+}
+player: "Player" {
+  class: player
+}
+
+pbm -> broker: "{doc}/edit\n{addNode, id, XML}" { style.font-size: 18 }
+broker -> ba: "edit" { style.font-size: 18 }
+ba -> pc: "XML fragment" { style.font-size: 18 }
+pc -> pc: "syntax → grammar\n(context-free)" { style.font-size: 18 }
+
+invalid_grammar: "alt: Grammar invalid" {
+  shape: edge-group
+  style.fill: "#fff5f5"
+  style.stroke: "#e5a5a0"
+  style.font-size: 18
+  pc -> ba: "edit/result\n{id, ignored, reason}" { style.font-size: 18 }
+  ba -> broker: "publish edit/result" { style.font-size: 18 }
+}
+
+valid_grammar: "else: Grammar valid" {
+  shape: edge-group
+  style.fill: "#f8fafc"
+  style.stroke: "#cbd5e1"
+  style.font-size: 18
+  pc -> inbox: "edit input +\nsyntax tree" { style.font-size: 18 }
+  inbox -> kernel: "kernel.Handle\n(state, edit)" { style.font-size: 18 }
+  kernel -> kernel: "wait for delay if any\n(scheduled result first)" { style.font-size: 18 }
+  kernel -> kernel: "splice into copies of\nkept & presented docs" { style.font-size: 18 }
+  kernel -> kernel: "treerule → bind → boundrule\non whole document" { style.font-size: 18 }
+
+  err_branch: "alt: Validation error" {
+    shape: edge-group
+    style.fill: "#fff5f5"
+    style.stroke: "#e5a5a0"
+    style.font-size: 18
+    kernel -> ba: "edit/result {id, ignored}\n+ Diagnostics to Metric" { style.font-size: 18 }
+  }
+
+  ok_branch: "else: Edit valid" {
+    shape: edge-group
+    style.fill: "#f0fdf4"
+    style.stroke: "#86efac"
+    style.font-size: 18
+    kernel -> kernel: "commit new docs;\nLinks & Presentation react" { style.font-size: 18 }
+    kernel -> ba: "net change: doc/nodes,\npoll topics, edit/result {applied}" { style.font-size: 18 }
+  }
+
+  ba -> broker: "publish, wait PUBACKs,\nthen Metric" { style.font-size: 18 }
+  broker -> player: "doc/nodes &\npoll topics" { style.font-size: 18 }
+}

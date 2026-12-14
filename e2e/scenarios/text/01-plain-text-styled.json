@@ -1,0 +1,11 @@
+{
+  "bundle": "text",
+  "title": "A plain text draws in its Text properties, style sheet and background",
+  "tests": "A text/plain media draws in its fontFamily, a <fontBase> face, and its fontSize, fontStyle, fontVariant and fontColor, styled by its style sheet, over its background (A.3.7 pp.121-123 Table A.21, A.3.7 p.123).",
+  "steps": [
+    { "expect": {"e2eText/plain/presentationEvent/state": "occurring"}, "see": "Top left, 'PLAIN TEXT' in yellow serif small capitals, italic, on navy, with a yellow bar to its left." },
+    { "expect": {"stage": {"plain": {"text": "PLAIN TEXT", "font": {"family": "\"Bundle Serif\", serif, \"Noto Sans\"", "size": "48px", "style": "italic", "variant": "small-caps", "weight": "400", "color": "rgb(255, 255, 0)"}}}}, "see": "Top left, 'PLAIN TEXT' in yellow serif small capitals, italic, on navy, with a yellow bar to its left." },
+    { "pixels": {"55,95": "#ffff00", "300,300": "#000080"}, "see": "The bar left of the text is yellow, the box below the text navy." },
+    { "capture": true, "see": "Top left, 'PLAIN TEXT' in yellow serif small capitals, italic, on navy, with a yellow bar to its left." }
+  ]
+}

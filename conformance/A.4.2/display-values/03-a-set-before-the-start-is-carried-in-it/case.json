@@ -1,0 +1,16 @@
+{
+  "behaviour": "A set while the media sleeps, before its start, goes out with the start",
+  "norm": [
+    {
+      "clause": "A.4.2.6",
+      "page": "182",
+      "assertion": "A set while the media sleeps applies at its next start"
+    }
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "b", "interface": "left", "value": "30%"}, "outputs": {"b": null}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}, "outputs": {"b": {"action": "start", "properties": {"left": "30%"}}}}
+  ]
+}

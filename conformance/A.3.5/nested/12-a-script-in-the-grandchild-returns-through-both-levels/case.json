@@ -1,0 +1,51 @@
+{
+  "behaviour": "A script master in the grandchild hears its arrows, and each BACK returns one document level: the script's level first, then the child's media, then the main document's",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "Focus control passes to the selected media's player and returns to the NCL formatter on BACK"
+    },
+    {
+      "clause": "D.5.3",
+      "page": "385",
+      "assertion": "A script receives key events as press and release while it holds key control"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "114",
+      "assertion": "Each document has its own application.currentKeyMaster"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"settings": {"properties": {"application.currentKeyMaster": "document"}}}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"document/childBody/settings": {"properties": {"application.currentKeyMaster": "inner"}}}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"document/childBody/inner/grandchildBody/settings": {"properties": {"application.currentKeyMaster": "lua"}}}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "press"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "release"}, "state": {"document/childBody/inner/grandchildBody/lua": {"properties": {"heard": "press/CURSOR_RIGHT release/CURSOR_RIGHT"}}}},
+    {"input": {"key": "BACK", "type": "press"}},
+    {"input": {"key": "BACK", "type": "release"}, "state": {
+      "settings": {"properties": {"application.currentKeyMaster": "document"}},
+      "document/childBody/settings": {"properties": {"application.currentKeyMaster": "inner"}},
+      "document/childBody/inner/grandchildBody/settings": {"properties": {"application.currentKeyMaster": ""}},
+      "document/childBody/inner/grandchildBody/lua": {"properties": {"heard": "press/CURSOR_RIGHT release/CURSOR_RIGHT"}}
+    }},
+    {"input": {"key": "CURSOR_LEFT", "type": "press"}},
+    {"input": {"key": "CURSOR_LEFT", "type": "release"}, "state": {"document/childBody/inner/grandchildBody/lua": {"properties": {"heard": "press/CURSOR_RIGHT release/CURSOR_RIGHT"}}}},
+    {"input": {"key": "BACK", "type": "press"}},
+    {"input": {"key": "BACK", "type": "release"}, "state": {
+      "settings": {"properties": {"application.currentKeyMaster": "document"}},
+      "document/childBody/settings": {"properties": {"application.currentKeyMaster": ""}},
+      "document/childBody/inner/grandchildBody/settings": {"properties": {"application.currentKeyMaster": ""}}
+    }},
+    {"input": {"key": "BACK", "type": "press"}},
+    {"input": {"key": "BACK", "type": "release"}, "state": {
+      "settings": {"properties": {"application.currentKeyMaster": ""}},
+      "document/childBody/settings": {"properties": {"application.currentKeyMaster": ""}}
+    }}
+  ]
+}

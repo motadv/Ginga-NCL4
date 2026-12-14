@@ -1,0 +1,1 @@
+Coordena vídeos, áudios, imagens, textos, scripts Lua e até HTML5 no tempo e na tela.

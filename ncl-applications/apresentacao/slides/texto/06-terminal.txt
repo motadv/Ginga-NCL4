@@ -1,0 +1,3 @@
+main.ncl:18:39: error: "vidoe/mp4" is not a MIME type [docs/ncl-rules.md#media]     <- gramática
+main.ncl:18:12: error: id "intro" is already used at line 17 [#duplicate-id]         <- árvore
+main.ncl:22:13: error: role "begin" is not in connector "onEndStart" [#bind-role]    <- regra vinculada

@@ -1,0 +1,19 @@
+{
+  "behaviour": "A child body that ends stops the embedding media, folding the child's due time into the parent's",
+  "norm": [
+    {
+      "clause": "A.4.4",
+      "page": "187",
+      "assertion": "A composite sleeps when every child sleeps"
+    },
+    {
+      "clause": "A.4.2",
+      "page": "182",
+      "assertion": "explicitDur ends a media's presentation at its authored duration"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"document": {"state": "occurring"}, "document/childBody/video": {"state": "occurring"}}},
+    {"at": 1.1, "state": {"document": {"state": "sleeping"}, "document/childBody/video": {"state": "sleeping"}}}
+  ]
+}

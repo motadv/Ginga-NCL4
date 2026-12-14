@@ -1,0 +1,14 @@
+{
+  "behaviour": "A link's assessment of the object's property calls the Lua function of that name and compares its result",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "An assessment of an imperative object's <property> queries the code: an attribute's value, or a section of code's result (ADR nclua)"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}},
+    {"input": {"start": "trigger"}, "state": {"assessed": {"state": "occurring"}}}
+  ]
+}

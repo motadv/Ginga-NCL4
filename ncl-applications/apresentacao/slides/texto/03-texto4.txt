@@ -1,0 +1,1 @@
+Sincroniza TV com celular/tablet, reage a gestos e voz, e orquestra até HTML5 e Lua.

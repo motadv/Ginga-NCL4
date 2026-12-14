@@ -1,0 +1,58 @@
+# Multimodal component configuration, mirroring engine/config.yaml.
+#
+# Wire identity is deliberately absent: SERVICE_ID and the broker URL come from
+# the shared root .env, so this file cannot disagree with the engine
+# about which service it speaks for. There is no app_id here or anywhere in this
+# service — a recognizer is blind to the document.
+#
+# Every value below is also a CLI flag: `python -m handpose --dwell 0.8`.
+# Tweak on the day of the demo without a rebuild.
+
+broker:
+  # Overridden by BROKER_URL from the environment; falls back to the host port
+  # published in .env when running straight from a clone.
+  url: "tcp://localhost:7856"
+  client_id: "ncl_handpose"
+
+camera:
+  index: 0
+  width: 640
+  height: 480
+
+preview:
+  # Port for the --debug browser preview: the annotated camera feed served as an
+  # MJPEG stream. Open http://localhost:<port>/. Map this port in the compose
+  # multimodal-debug service to reach it from the host.
+  port: 7861
+
+recognizer:
+  # Seconds a pose must be the frame-level winner *continuously* to be
+  # confirmed. Also the transition-smear filter: fist -> palm sweeps through
+  # TWO/THREE/FOUR and none of them survive this.
+  dwell: 0.8
+  # Floor on the gap between publishes.
+  cooldown: 0.6
+  # Wrist-to-knuckle distance over frame height. The defence against passers-by:
+  # someone three metres back never clears it. Raise it if the demo space is
+  # busy; lower it if the viewer stands well back.
+  min_palm_span: 0.10
+  # How much bigger a challenger must be to take the main-hand role.
+  challenger_margin: 1.20
+  # Frames the main hand may be missing before the role is vacated.
+  lost_frames: 8
+  # How far the main hand may move between frames and still be recognized as
+  # itself, as a fraction of frame height. Bounds the nearest-centroid
+  # re-identification: without it the *closest* hand always inherits the role,
+  # so a stranger standing near where the viewer was would take over silently,
+  # mid-dwell, and a handover would read as a held pose. Raise it if the viewer
+  # moves fast or the frame rate is low; lower it in a crowded room.
+  same_hand_radius: 0.25
+  # Detect several hands and select ourselves rather than letting MediaPipe cap
+  # at one and possibly pick a background hand.
+  max_hands: 4
+  detection_confidence: 0.75
+  tracking_confidence: 0.5
+  # Optional two-handed intent gate: one hand holds this pose to enable the
+  # other hand's publishes. Off by default; here for the day the size floor
+  # proves leaky.
+  trigger_pose: null

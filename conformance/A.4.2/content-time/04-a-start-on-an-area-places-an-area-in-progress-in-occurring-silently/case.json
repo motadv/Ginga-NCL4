@@ -1,0 +1,10 @@
+{
+  "behaviour": "A start on an area places an area already in progress at its begin in occurring without notifying starts, and that area's end is notified",
+  "norm": [
+    {"clause": "A.4.2.1", "page": "180", "assertion": "Monitored events with start times before the main event's start time and end times after it are placed in occurring, and their starts transitions are not notified"}
+  ],
+  "steps": [
+    {"input": {"start": "v", "interface": "m"}, "state": {"v": {"events": {"presentation:inside": "occurring"}}, "insideBegan": {"state": "sleeping"}}},
+    {"at": 2, "state": {"v": {"events": {"presentation:inside": "sleeping"}, "occurrences": {"presentation:inside": 1}}, "insideBegan": {"state": "sleeping"}, "insideEnded": {"state": "occurring"}}}
+  ]
+}

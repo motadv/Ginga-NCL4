@@ -1,0 +1,11 @@
+{
+  "bundle": "anchor",
+  "title": "An anchor's end stops the media its link names",
+  "tests": "An anchor's end stops the media its link names (A.3.6 pp.117-118, A.3.9 p.129 Table A.23).",
+  "steps": [
+    { "expect": {"e2eAnchor/videoA/presentationEvent/state": "occurring"}, "see": "VIDEO A (blue) plays top left, its burned-in time running." },
+    { "expect": {"e2eAnchor/red/presentationEvent/state": "occurring"}, "within": [0, 2600], "see": "IMAGE 1 (red) appears top right as VIDEO A's burned-in time reaches 00:00:02, and goes at 00:00:04, IMAGE 5 (orange) taking its place, while VIDEO A plays on." },
+    { "expect": {"e2eAnchor/red/presentationEvent/state": "sleeping"}, "within": [1900, 2100], "see": "IMAGE 1 (red) appears top right as VIDEO A's burned-in time reaches 00:00:02, and goes at 00:00:04, IMAGE 5 (orange) taking its place, while VIDEO A plays on." },
+    { "expect": {"stage": {"red": null, "videoA": {"play": {"paused": false, "currentTime": {"between": [3.9, 4.1]}}}}}, "see": "IMAGE 1 (red) appears top right as VIDEO A's burned-in time reaches 00:00:02, and goes at 00:00:04, IMAGE 5 (orange) taking its place, while VIDEO A plays on." }
+  ]
+}

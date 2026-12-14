@@ -1,0 +1,13 @@
+{
+  "behaviour": "Focus is set to the presented media with the lowest focusIndex, whatever order they started in",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus goes to the presented media with the lowest focusIndex"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": {"path": "b1", "state": "focused"}}
+  ]
+}

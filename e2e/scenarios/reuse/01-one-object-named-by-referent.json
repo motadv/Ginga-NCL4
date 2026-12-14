@@ -1,0 +1,11 @@
+{
+  "bundle": "reuse",
+  "title": "An instSame Referrer is presented as its Referent's one object",
+  "tests": "An instSame Referrer is presented as its Referent's one object (A.3.12 p.139, Conformance A.3.12/reuse-instance).",
+  "steps": [
+    { "expect": {"e2eReuse/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) appears top left, once." },
+    { "never": {"stage": {"redAgain/reusedRed": {}}}, "within": [0, 1000], "see": "IMAGE 1 (red) appears top left, once." },
+    { "expect": {"stage": {"red": {"src": "/apps/reuse/shared/image-1.png", "geometry": {"left": "2%", "top": "10%"}}, "redAgain/reusedRed": null}}, "see": "IMAGE 1 (red) appears top left, once." },
+    { "capture": true, "see": "IMAGE 1 (red) appears top left, once." }
+  ]
+}

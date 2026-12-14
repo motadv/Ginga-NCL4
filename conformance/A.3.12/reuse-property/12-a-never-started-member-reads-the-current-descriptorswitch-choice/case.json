@@ -1,0 +1,19 @@
+{
+  "behaviour": "Before the instance's first start, a member reads the Referent's values under the descriptorSwitch choice its next start would make, not the choice when the instance was first touched",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer adds its own <property> elements to the Referent's; the project reads which starting members add them, the first in document order winning"
+    },
+    {
+      "clause": "A.3.10",
+      "page": "136",
+      "assertion": "A descriptorSwitch is resolved only while its media's presentation is occurring or paused; before that it follows the rules as they hold now"
+    }
+  ],
+  "steps": [
+    {"input": {}, "state": {"inB/b": {"properties": {"left": "10%"}}}},
+    {"input": {"set": "settings", "interface": "lang", "value": "pt"}, "state": {"inB/b": {"properties": {"left": "60%"}}}}
+  ]
+}

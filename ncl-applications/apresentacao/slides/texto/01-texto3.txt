@@ -1,0 +1,1 @@
+A norma define Ginga-HTML5 e Ginga-NCL (NCL 4.0, Anexo A) sobre o núcleo comum.

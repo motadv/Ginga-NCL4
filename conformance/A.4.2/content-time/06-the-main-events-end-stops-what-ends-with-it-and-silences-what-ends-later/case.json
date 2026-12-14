@@ -1,0 +1,11 @@
+{
+  "behaviour": "When the main event ends, a monitored area ending at the same time stops notified, and an area ending later goes to sleeping with no stops and no occurrence",
+  "norm": [
+    {"clause": "A.4.2.9", "page": "182", "assertion": "At the natural end, monitored events with the main event's end time go to sleeping and notify stops; those with later end times go to sleeping without stops and without incrementing occurrences"}
+  ],
+  "steps": [
+    {"input": {"start": "v", "interface": "a"}},
+    {"at": 2, "state": {"v": {"events": {"presentation:same": "occurring", "presentation:later": "occurring"}}}},
+    {"at": 3, "state": {"v": {"state": "sleeping", "occurrences": {"presentation:a": 1, "presentation:same": 1, "presentation:later": 0}, "events": {"presentation:same": "sleeping", "presentation:later": "sleeping"}}, "sameEnded": {"state": "occurring"}, "laterEnded": {"state": "sleeping"}, "vEnded": {"state": "sleeping"}}}
+  ]
+}

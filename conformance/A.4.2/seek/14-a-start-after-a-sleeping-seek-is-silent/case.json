@@ -1,0 +1,12 @@
+{
+  "behaviour": "Setting currentTime on a sleeping media sets its Offset-time so the next start begins at that position without notifying onBegin",
+  "norm": [
+    {"clause": "A.4.2.1", "page": "179", "assertion": "If the offset-time is greater than zero, the media player shall set the main event to the occurring state, but the starts transition of the event cannot be notified"},
+    {"clause": "A.4.2.11", "page": "184", "assertion": "The currentTime property expresses the playback time of a media node; a set before presenting sets the offset-time the next start begins at"}
+  ],
+  "steps": [
+    {"input": {"set": "v", "interface": "currentTime", "value": "3"}, "state": {"v": {"state": "sleeping"}, "notified": {"state": "sleeping"}}},
+    {"at": 1, "input": {"start": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:seg": "sleeping"}, "properties": {"currentTime": "3"}}, "notified": {"state": "sleeping"}}},
+    {"at": 3, "state": {"v": {"state": "occurring", "events": {"presentation:seg": "occurring"}}, "notified": {"state": "sleeping"}}}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "bundle": "keymaster",
+  "title": "A link setting currentKeyMaster hands key control to the script",
+  "tests": "A link setting currentKeyMaster hands key control to the script (A.3.13 p.141, A.3.5 Table A.19, ADR per-node-topics).",
+  "steps": [
+    { "expect": {"e2eKeyMaster/luaKeys/focus": "focused"}, "see": "IMAGE 2 (blue) is top right, with no outline." },
+    { "key": "CURSOR_RIGHT", "see": "A white border appears round IMAGE 2 (blue), top right, after CURSOR_RIGHT." },
+    { "expect": {"e2eKeyMaster/blue/focus": "focused"}, "see": "A white border appears round IMAGE 2 (blue), top right, after CURSOR_RIGHT." },
+    { "key": "RED", "see": "After RED and CURSOR_LEFT, the white border stays on blue." },
+    { "key": "CURSOR_LEFT", "see": "After RED and CURSOR_LEFT, the white border stays on blue." },
+    { "expect": {"e2eKeyMaster/settings/application.currentKeyMaster/attributionEvent/value": "luaKeys"}, "see": "After RED and CURSOR_LEFT, the white border stays on blue." },
+    { "never": {"e2eKeyMaster/blue/focus": null}, "within": [0, 1000], "see": "After RED and CURSOR_LEFT, the white border stays on blue." },
+    { "expect": {"stage": {"luaKeys": null, "blue": {"highlight": {"color": "white"}}}}, "see": "The white outline remains around IMAGE 2 (blue), top right." },
+    { "capture": true, "see": "After RED and CURSOR_LEFT, the white border stays on blue." }
+  ]
+}

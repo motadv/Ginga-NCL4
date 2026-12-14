@@ -1,0 +1,15 @@
+{
+  "bundle": "preparation",
+  "title": "Content the Player cannot load aborts its preparation, and its start presents nothing",
+  "expectedErrors": ["shared/missing.png"],
+  "tests": "Content the Player cannot load aborts its preparation, and its start presents nothing (A.4.2.1 p.179, A.3.9 p.129 Table A.23; ADR per-node-topics).",
+  "steps": [
+    { "expect": {"e2ePreparation/teal/presentationEvent/state": "occurring"}, "see": "IMAGE 6 (teal) appears in the top-left slot." },
+    { "key": "YELLOW", "see": "The bottom-right slot left of IMAGE 2 stays empty." },
+    { "expect": {"e2ePreparation/missing/preparationEvent/state": "sleeping", "e2ePreparation/blue/presentationEvent/state": "occurring"}, "see": "The bottom-right slot left of IMAGE 2 stays empty." },
+    { "expect": {"e2ePreparation/blue/presentationEvent/state": "occurring"}, "see": "IMAGE 2 (blue) appears in the far bottom right corner." },
+    { "never": {"e2ePreparation/missing/presentationEvent/state": "occurring"}, "within": [0, 1000], "see": "IMAGE 2 (blue) appears in the far bottom right corner." },
+    { "expect": {"stage": {"blue": {}, "missing": null}}, "see": "IMAGE 2 (blue) appears in the far bottom right corner." },
+    { "never": {"stage": {"missing": {}}}, "within": [0, 500], "see": "The bottom-right slot left of IMAGE 2 stays empty." }
+  ]
+}

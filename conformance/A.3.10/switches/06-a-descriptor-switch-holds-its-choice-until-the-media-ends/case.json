@@ -1,0 +1,13 @@
+{
+  "behaviour": "A descriptorSwitch chooses its media's descriptor when the media starts and keeps it until the media's presentation ends; the next start chooses again",
+  "norm": [
+    {"clause": "A.3.10", "page": "136", "assertion": "A descriptorSwitch selects its descriptor by its bindRules, or its defaultDescriptor if none holds"},
+    {"clause": "A.3.10", "page": "136", "assertion": "From the moment a descriptorSwitch is evaluated it is considered resolved until the end of the presentation of its media"}
+  ],
+  "steps": [
+    {"input": {"start": "m"}, "state": {"m": {"properties": {"left": "10%"}}}, "outputs": {"m": {"action": "start", "properties": {"left": "10%"}}}},
+    {"input": {"set": "settings", "interface": "lang", "value": "pt"}, "state": {"m": {"properties": {"left": "10%"}}}, "outputs": {"m": null}},
+    {"input": {"stop": "m"}},
+    {"input": {"start": "m"}, "state": {"m": {"properties": {"left": "60%"}}}, "outputs": {"m": {"action": "start", "properties": {"left": "60%"}}}}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "behaviour": "An area's stop leaves the object occurring, so its Lua state and globals live on into the area's next start",
+  "norm": [
+    {
+      "clause": "D.3.2",
+      "page": "361",
+      "assertion": "The initialization code runs only once for each instance; the project reads it as one Lua state per Presentation instance, living while the object is not sleeping"
+    },
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "A start on a sleeping <area> runs its code even while another part executes"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua", "interface": "menu"}, "state": {"lua": {"properties": {"heard": "1"}}}},
+    {"input": {"stop": "lua", "interface": "menu"}, "state": {"lua": {"state": "occurring"}}},
+    {"input": {"start": "lua", "interface": "menu"}, "state": {"lua": {"properties": {"heard": "2"}}}}
+  ]
+}

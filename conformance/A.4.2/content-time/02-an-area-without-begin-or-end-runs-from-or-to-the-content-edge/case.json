@@ -1,0 +1,13 @@
+{
+  "behaviour": "An area with no begin starts with the content, and one with no end ends with it, both notified",
+  "norm": [
+    {"clause": "A.3.6", "page": "118", "assertion": "With begin and no end, the anchor ends at the end of the whole content; with end and no begin, it starts at the start of the whole content"},
+    {"clause": "A.4.2.1", "page": "180", "assertion": "With offset-time zero the main event starts notified"},
+    {"clause": "A.4.2.9", "page": "182", "assertion": "At the natural end, monitored events with the main event's end time go to sleeping and notify stops"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}, "state": {"v": {"events": {"presentation:early": "occurring", "presentation:late": "sleeping"}}, "earlyBegan": {"state": "occurring"}}},
+    {"at": 2, "state": {"v": {"events": {"presentation:early": "sleeping", "presentation:late": "occurring"}, "occurrences": {"presentation:early": 1}}, "lateBegan": {"state": "occurring"}}},
+    {"at": 4, "state": {"v": {"state": "sleeping", "events": {"presentation:late": "sleeping"}, "occurrences": {"presentation:late": 1}}, "lateEnded": {"state": "occurring"}}}
+  ]
+}

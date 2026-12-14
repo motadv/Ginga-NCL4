@@ -1,0 +1,24 @@
+{
+  "behaviour": "A descriptorSwitch that chooses a remote region copies the media per device, and a later start that chooses the Base device starts the authored node instead",
+  "norm": [
+    {"clause": "A.3.4", "page": "108", "assertion": "A media with no device property is placed where its descriptor's region is, and a regionBase device places that region on a remote device class"},
+    {"clause": "A.3.10", "page": "135", "assertion": "A descriptorSwitch chooses the descriptor of its first bindRule that holds, in document order, and its defaultDescriptor when none holds"},
+    {"clause": "A.3.20.4", "page": "160", "assertion": "A media placed on a device class is copied per registered device, with fresh ids and the Links that read it"},
+    {"clause": "A.3.20.4", "page": "160", "assertion": "The project resolves a descriptorSwitch's Placement at each start and holds it only while the authored node presents (ADR multi-device)"}
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"devices": {"class": "class_id", "devices": ["class_id(1)"]}}},
+    {"input": {"set": "settings", "interface": "lang", "value": "en"}},
+    {"input": {"start": "m"}, "state": {
+      "m": {"state": "sleeping"},
+      "mRD00": {"state": "occurring", "properties": {"device": "class_id(1)"}}
+    }},
+    {"input": {"stop": "m"}},
+    {"input": {"set": "settings", "interface": "lang", "value": "pt"}},
+    {"input": {"start": "m"}, "state": {
+      "m": {"state": "occurring"},
+      "mRD00": {"state": "sleeping", "properties": {"device": ""}}
+    }}
+  ]
+}

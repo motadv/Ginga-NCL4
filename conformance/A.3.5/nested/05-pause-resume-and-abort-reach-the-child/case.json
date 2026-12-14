@@ -1,0 +1,33 @@
+{
+  "behaviour": "Pause, resume and abort on an NCL media act on the Nested document it presents, not on a Player object",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "A <media> of type application/x-ginga-NCL presents a whole NCL document"
+    },
+    {
+      "clause": "A.3.9",
+      "page": "120",
+      "assertion": "Table A.22 gives each action's effect on an occurring media"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {
+      "document": {"state": "occurring"},
+      "document/childBody/video": {"state": "occurring"}
+    }},
+    {"input": {"pause": "document"}, "state": {
+      "document": {"state": "paused"},
+      "document/childBody/video": {"state": "paused"}
+    }},
+    {"input": {"resume": "document"}, "state": {
+      "document": {"state": "occurring"},
+      "document/childBody/video": {"state": "occurring"}
+    }},
+    {"input": {"abort": "document"}, "state": {
+      "document": {"state": "sleeping"},
+      "document/childBody/video": {"state": "sleeping"}
+    }}
+  ]
+}

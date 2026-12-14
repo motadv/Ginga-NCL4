@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1114 691" width="1114" height="691" font-family="Noto Sans, Arial, sans-serif">
+<rect width="1114" height="691" fill="white" />
+<rect x="262" y="12" width="22" height="22" rx="3" fill="#0b5fa5" stroke="#0b5fa5" stroke-width="2" />
+<text x="294" y="31" font-size="20" text-anchor="start" fill="#1f1f1f">N = 10 (aplicação típica)</text>
+<rect x="592" y="12" width="22" height="22" rx="3" fill="#c77d0a" stroke="#c77d0a" stroke-width="2" />
+<text x="624" y="31" font-size="20" text-anchor="start" fill="#1f1f1f">N = 200 (pior caso proposital)</text>
+<text x="262" y="64" font-size="18" text-anchor="start" fill="#6b6b6b">milissegundos por operação, Kernel local (mediana)</text>
+<text x="248" y="133" font-size="19" text-anchor="end" fill="#1f1f1f">um elo entre muitos</text>
+<rect x="262" y="106" width="11.5" height="18" fill="#0b5fa5" />
+<text x="282" y="120" font-size="15" text-anchor="start" fill="#1f1f1f">0,28</text>
+<rect x="262" y="128" width="37.8" height="18" fill="#c77d0a" />
+<text x="308" y="142" font-size="15" text-anchor="start" fill="#1f1f1f">0,92</text>
+<text x="248" y="191" font-size="19" text-anchor="end" fill="#1f1f1f">seek entre âncoras</text>
+<rect x="262" y="164" width="9.0" height="18" fill="#0b5fa5" />
+<text x="279" y="178" font-size="15" text-anchor="start" fill="#1f1f1f">0,22</text>
+<rect x="262" y="186" width="57.5" height="18" fill="#c77d0a" />
+<text x="328" y="200" font-size="15" text-anchor="start" fill="#1f1f1f">1,4</text>
+<text x="248" y="249" font-size="19" text-anchor="end" fill="#1f1f1f">contextos aninhados</text>
+<rect x="262" y="222" width="17.3" height="18" fill="#0b5fa5" />
+<text x="287" y="236" font-size="15" text-anchor="start" fill="#1f1f1f">0,42</text>
+<rect x="262" y="244" width="123.3" height="18" fill="#c77d0a" />
+<text x="393" y="258" font-size="15" text-anchor="start" fill="#1f1f1f">3,0</text>
+<text x="248" y="307" font-size="19" text-anchor="end" fill="#1f1f1f">mídias numa Reação</text>
+<rect x="262" y="280" width="41.1" height="18" fill="#0b5fa5" />
+<text x="311" y="294" font-size="15" text-anchor="start" fill="#1f1f1f">1,0</text>
+<rect x="262" y="302" width="374.0" height="18" fill="#c77d0a" />
+<text x="644" y="316" font-size="15" text-anchor="start" fill="#1f1f1f">9,1</text>
+<text x="248" y="365" font-size="19" text-anchor="end" fill="#1f1f1f">elos numa tecla</text>
+<rect x="262" y="338" width="41.1" height="18" fill="#0b5fa5" />
+<text x="311" y="352" font-size="15" text-anchor="start" fill="#1f1f1f">1,0</text>
+<rect x="262" y="360" width="435.7" height="18" fill="#c77d0a" />
+<text x="706" y="374" font-size="15" text-anchor="start" fill="#1f1f1f">10,6</text>
+<text x="248" y="423" font-size="19" text-anchor="end" fill="#1f1f1f">cadeia de elos</text>
+<rect x="262" y="396" width="37.4" height="18" fill="#0b5fa5" />
+<text x="307" y="410" font-size="15" text-anchor="start" fill="#1f1f1f">0,91</text>
+<rect x="262" y="418" width="448.0" height="18" fill="#c77d0a" />
+<text x="718" y="432" font-size="15" text-anchor="start" fill="#1f1f1f">10,9</text>
+<text x="248" y="481" font-size="19" text-anchor="end" fill="#1f1f1f">edição: novo elo</text>
+<rect x="262" y="454" width="49.3" height="18" fill="#0b5fa5" />
+<text x="319" y="468" font-size="15" text-anchor="start" fill="#1f1f1f">1,2</text>
+<rect x="262" y="476" width="554.9" height="18" fill="#c77d0a" />
+<text x="825" y="490" font-size="15" text-anchor="start" fill="#1f1f1f">13,5</text>
+<text x="248" y="539" font-size="19" text-anchor="end" fill="#1f1f1f">mídias em regiões</text>
+<rect x="262" y="512" width="41.1" height="18" fill="#0b5fa5" />
+<text x="311" y="526" font-size="15" text-anchor="start" fill="#1f1f1f">1,0</text>
+<rect x="262" y="534" width="559.0" height="18" fill="#c77d0a" />
+<text x="829" y="548" font-size="15" text-anchor="start" fill="#1f1f1f">13,6</text>
+<text x="248" y="597" font-size="19" text-anchor="end" fill="#1f1f1f">abrir a aplicação</text>
+<rect x="262" y="570" width="127.4" height="18" fill="#0b5fa5" />
+<text x="397" y="584" font-size="15" text-anchor="start" fill="#1f1f1f">3,1</text>
+<rect x="262" y="592" width="822.0" height="18" fill="#c77d0a" />
+<text x="1076" y="606" font-size="15" text-anchor="end" fill="white" font-weight="bold">64,4 ms →</text>
+<line x1="262" y1="634" x2="1084" y2="634" stroke="#8a95a3" stroke-width="2" />
+<line x1="262" y1="92" x2="262" y2="634" stroke="#8a95a3" stroke-width="2" />
+<line x1="262.0" y1="634" x2="262.0" y2="642" stroke="#8a95a3" stroke-width="2" />
+<text x="262" y="666" font-size="18" text-anchor="middle" fill="#4a4a4a">0</text>
+<line x1="467.5" y1="634" x2="467.5" y2="642" stroke="#8a95a3" stroke-width="2" />
+<text x="468" y="666" font-size="18" text-anchor="middle" fill="#4a4a4a">5</text>
+<line x1="673.0" y1="634" x2="673.0" y2="642" stroke="#8a95a3" stroke-width="2" />
+<text x="673" y="666" font-size="18" text-anchor="middle" fill="#4a4a4a">10</text>
+<line x1="878.5" y1="634" x2="878.5" y2="642" stroke="#8a95a3" stroke-width="2" />
+<text x="879" y="666" font-size="18" text-anchor="middle" fill="#4a4a4a">15</text>
+<line x1="1084.0" y1="634" x2="1084.0" y2="642" stroke="#8a95a3" stroke-width="2" />
+<text x="1084" y="666" font-size="18" text-anchor="middle" fill="#4a4a4a">20 ms</text>
+<line x1="948.4" y1="88" x2="948.4" y2="634" stroke="#c62828" stroke-width="3" stroke-dasharray="8 6" />
+<text x="940" y="94" font-size="18" text-anchor="end" fill="#c62828" font-weight="bold">1 quadro a 60 fps · 16,7 ms</text>
+</svg>

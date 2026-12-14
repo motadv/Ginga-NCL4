@@ -1,0 +1,14 @@
+{
+  "behaviour": "With a Player, a startPreparation on a Reuse member prepares the shared object with the values its starting members add, as the preparation before a start does",
+  "norm": [
+    {"clause": "A.3.12", "page": "139", "assertion": "A Referrer adds its own <property> elements to the Referent's; the project reads which starting members add them, the first in document order winning"},
+    {"clause": "A.4.2.10", "page": "183", "assertion": "A preparation readies the media for its next start; ADR main-player-timing reads the PREPARE as a forecast of the values that start gives"}
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"report": "go", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "go"}, "state": {"blueAgain/reusedBlue": {"events": {"preparation": "occurring"}}}, "outputs": {"blue": {"action": null, "preparation": "prepare", "properties": {"left": "51%", "top": "20%"}}}}
+  ]
+}

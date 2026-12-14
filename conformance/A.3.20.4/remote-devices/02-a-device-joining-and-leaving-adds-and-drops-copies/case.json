@@ -1,0 +1,34 @@
+{
+  "behaviour": "A device that joins gets a copy for the media's class, and a device that leaves aborts and drops its copy",
+  "norm": [
+    {"clause": "A.3.20.4", "page": "160", "assertion": "The RDM's device list decides which devices get a copy of a media placed on their class"},
+    {"clause": "A.3.20.4", "page": "161", "assertion": "A device that joins after the copy is made gets a copy of its own; the project adds it as a sleeping copy (ADR multi-device)"},
+    {"clause": "A.3.20.3", "page": "159", "assertion": "When a device leaves, its node is aborted and any later action on it is ignored (Table A.34)"},
+    {"clause": "A.3.20.4", "page": "161", "assertion": "A device that leaves has its copy dropped, and only the remaining copies take later actions (ADR multi-device)"}
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"devices": {"class": "class_id", "devices": ["class_id(1)"]}}},
+    {"input": {"start": "m"}, "state": {
+      "mRD00": {"state": "occurring", "properties": {"device": "class_id(1)"}}
+    }},
+    {"input": {"devices": {"class": "class_id", "devices": ["class_id(1)", "class_id(2)"]}}, "state": {
+      "mRD01": {"state": "sleeping", "properties": {"device": "class_id(2)"}}
+    }},
+    {"input": {"start": "m"}, "state": {
+      "mRD00": {"state": "occurring"},
+      "mRD01": {"state": "occurring"}
+    }},
+    {"input": {"set": "m", "interface": "left", "value": "10%"}, "state": {
+      "mRD00": {"properties": {"left": "10%"}},
+      "mRD01": {"properties": {"left": "10%"}}
+    }},
+    {"input": {"devices": {"class": "class_id", "devices": ["class_id(1)"]}}, "state": {
+      "mRD01": {"properties": {"device": ""}}
+    }},
+    {"input": {"set": "m", "interface": "left", "value": "20%"}, "state": {
+      "mRD00": {"properties": {"left": "20%"}},
+      "mRD01": {"properties": {"left": ""}}
+    }}
+  ]
+}

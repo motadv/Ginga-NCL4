@@ -1,0 +1,23 @@
+{
+  "behaviour": "Stop, pause, resume and abort on an area act on that area's event, leave the object occurring, and reach the script with the area's label",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "stop, pause, resume and abort bound to an imperative object's interface are not ignored (ADR nclua)"
+    },
+    {
+      "clause": "A.4.5",
+      "page": "187",
+      "assertion": "An external start, stop, pause, resume or abort of an <area> triggers the callback its label names"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua", "interface": "menu"}},
+    {"input": {"pause": "lua", "interface": "menu"}, "state": {"lua": {"state": "occurring", "events": {"presentation:menu": "paused"}}}},
+    {"input": {"resume": "lua", "interface": "menu"}, "state": {"lua": {"events": {"presentation:menu": "occurring"}}}},
+    {"input": {"stop": "lua", "interface": "menu"}, "state": {"lua": {"state": "occurring", "events": {"presentation:menu": "sleeping"}}, "menuEnded": {"state": "occurring"}}},
+    {"input": {"start": "lua", "interface": "menu"}},
+    {"input": {"abort": "lua", "interface": "menu"}, "state": {"lua": {"state": "occurring", "events": {"presentation:menu": "sleeping"}, "properties": {"heard": "attribution/start/score/1 presentation/start/menu/ presentation/pause/menu/ presentation/resume/menu/ presentation/stop/menu/ presentation/start/menu/ presentation/abort/menu/"}}}}
+  ]
+}

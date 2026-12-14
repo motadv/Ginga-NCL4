@@ -1,0 +1,11 @@
+{
+  "behaviour": "A startPreparation on a media whose presentation is occurring has no effect",
+  "norm": [
+    {"clause": "A.4.2.10", "page": "184", "assertion": "A start action on a preparation event for a media object whose presentation event is occurring has no effect"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/560",
+  "steps": [
+    {"input": {"start": "v"}, "state": {"v": {"occurrences": {"preparation": 1}}}},
+    {"input": {"start": "go"}, "state": {"v": {"state": "occurring", "events": {"preparation": "sleeping"}, "occurrences": {"preparation": 1}}, "prepBegan": {"state": "occurring", "occurrences": {"presentation": 0}}}, "outputs": {"v": null}}
+  ]
+}

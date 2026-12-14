@@ -1,0 +1,29 @@
+{
+  "behaviour": "Private base and application management, and an edit naming another document, are not the running document's to apply: each is ignored",
+  "norm": [
+    {
+      "clause": "A.3.22.1",
+      "page": "167",
+      "assertion": "Private bases and applications are managed by the Private Base Manager"
+    },
+    {
+      "clause": "D.5.6",
+      "page": "386",
+      "assertion": "Each edit is answered: scheduled, applied or ignored (ADR editing)"
+    },
+    {
+      "clause": "D.5.6",
+      "page": "387",
+      "assertion": "baseId and documentId default to the running document's"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "openBase"}}, "editResults": [{"command": "openBase", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "activateBase"}}, "editResults": [{"command": "activateBase", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "addDocument"}}, "editResults": [{"command": "addDocument", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "removeDocument"}}, "editResults": [{"command": "removeDocument", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "saveApplication"}}, "editResults": [{"command": "saveApplication", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "setPropertyValue", "documentId": "another", "nodeId": "box", "propertyId": "level", "value": "2"}}, "state": {"box": {"properties": {"level": "1"}}}, "editResults": [{"command": "setPropertyValue", "outcome": "ignored"}]}
+  ]
+}

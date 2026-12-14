@@ -1,0 +1,13 @@
+{
+  "bundle": "link",
+  "title": "An abort does not fire an onEnd link",
+  "tests": "An abort does not fire an onEnd link (A.3.9 p.129 Table A.23).",
+  "steps": [
+    { "expect": {"e2eLink/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "1", "see": "After 1, IMAGE 1 (red) goes, and IMAGE 3 (green) never appears." },
+    { "expect": {"e2eLink/red/presentationEvent/state": "sleeping"}, "see": "After 1, IMAGE 1 (red) goes, and IMAGE 3 (green) never appears." },
+    { "never": {"e2eLink/green/presentationEvent/state": "occurring"}, "within": [0, 1000], "see": "After 1, IMAGE 1 (red) goes, and IMAGE 3 (green) never appears." },
+    { "expect": {"stage": {"red": null, "green": null}}, "see": "After 1, IMAGE 1 (red) goes, and IMAGE 3 (green) never appears." },
+    { "capture": true, "see": "After 1, IMAGE 1 (red) goes, and IMAGE 3 (green) never appears." }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "bundle": "import",
+  "title": "A host link through a connector named by the Alias reacts to a key",
+  "tests": "A host link through a connector named by the Alias reacts to a key (A.3.12 p.138).",
+  "steps": [
+    { "expect": {"e2eImport/purple/presentationEvent/state": "occurring"}, "see": "IMAGE 4 (purple) is top left." },
+    { "key": "BLUE", "see": "After BLUE, IMAGE 1 (red) appears top right." },
+    { "expect": {"e2eImport/red/presentationEvent/state": "occurring"}, "see": "After BLUE, IMAGE 1 (red) appears top right." },
+    { "expect": {"stage": {"red": {"geometry": {"left": "75.5%", "top": "10%"}}}}, "see": "After BLUE, IMAGE 1 (red) appears top right." },
+    { "capture": true, "see": "After BLUE, IMAGE 1 (red) appears top right." }
+  ]
+}

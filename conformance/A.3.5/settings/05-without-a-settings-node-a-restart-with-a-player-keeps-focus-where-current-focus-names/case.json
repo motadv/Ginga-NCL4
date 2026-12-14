@@ -1,0 +1,27 @@
+{
+  "behaviour": "Without a settings node, a restart keeps the application group, so once the Player displays the restarted media Focus goes to the media application.currentFocus names, not the lowest focusIndex",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "The application group's variables persist until the application is finished; the project reads that the group exists whether or not a settings node declares it (ADR per-node-topics)"
+    },
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus is on the element identified by application.currentFocus; a media is presented once the Player displays it (ADR main-player-timing)"
+    }
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"shown": "b1"}},
+    {"input": {"shown": "b2"}, "focus": {"path": "b1", "state": "focused"}},
+    {"input": {"key": "CURSOR_RIGHT"}, "focus": {"path": "b2", "state": "focused"}},
+    {"input": {"edit": {"command": "stopDocument"}}, "focus": null},
+    {"input": {"edit": {"command": "startDocument"}}},
+    {"input": {"shown": "b1"}},
+    {"input": {"shown": "b2"}, "focus": {"path": "b2", "state": "focused"}}
+  ]
+}

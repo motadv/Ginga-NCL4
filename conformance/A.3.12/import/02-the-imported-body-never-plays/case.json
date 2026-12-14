@@ -1,0 +1,18 @@
+{
+  "behaviour": "An import is not an include: the imported <body> never plays and its links never fire, while a host link reacts to its Referrers",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "138",
+      "assertion": "Importing a document does not present its body; the project makes its nodes templates with no Events, whose links never fire"
+    },
+    {
+      "clause": "A.4.2.1",
+      "page": "179",
+      "assertion": "Only what a start instruction reaches is presented"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "main"}, "state": {"label": {"state": "sleeping"}, "whole/icon": {"state": "sleeping"}, "panel/button": {"state": "sleeping"}}, "outputs": {"icon": {"action": "start"}, "banner": {"action": "start"}, "label": null, "whole/icon": null, "whole/label": null, "panel/button": null}}
+  ]
+}

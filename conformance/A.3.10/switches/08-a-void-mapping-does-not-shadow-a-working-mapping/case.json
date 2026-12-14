@@ -1,0 +1,5 @@
+{
+ "behaviour":"A mapping at Void counts as not written, so a later mapping to a declared interface of the member still works (ADR Void, #591)",
+ "norm":[{"clause":"A.3.6","page":"120","assertion":"A switchPort maps the selected member to one of its interfaces; ADR Void ignores a mapping at Void"}],
+ "steps":[{"input":{"run":true},"state":{"s/ad":{"state":"occurring"}}}]
+}

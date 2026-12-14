@@ -1,0 +1,19 @@
+{
+  "behaviour": "An area start and stop the script posts move the area's event and fire its links, and the script never hears its own transitions back",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "187",
+      "assertion": "The imperative code drives its anchors' transitions, which act as link conditions"
+    },
+    {
+      "clause": "D.5.5",
+      "page": "385",
+      "assertion": "A script posts presentation transitions of its anchors by label"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}, "state": {"lua": {"events": {"presentation:menu": "occurring"}}, "menuBegan": {"state": "occurring"}}},
+    {"input": {"set": "lua", "interface": "score", "value": "2"}, "state": {"lua": {"events": {"presentation:menu": "sleeping"}, "properties": {"heard": "attribution/start/score/1 presentation/start// attribution/start/score/2"}}, "menuEnded": {"state": "occurring"}}}
+  ]
+}

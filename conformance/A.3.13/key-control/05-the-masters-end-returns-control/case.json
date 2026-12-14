@@ -1,0 +1,27 @@
+{
+  "behaviour": "The master's stop or abort returns control as BACK does",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER on an NCLua object in Focus gives it key control; currentKeyMaster names it, and BACK returns control; ADR per-node-topics reads how presses and releases reach the master"
+    },
+    {
+      "clause": "D.5.3",
+      "page": "385",
+      "assertion": "A script receives key events as press and release while it holds key control"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}},
+    {"input": {"stop": "lua"}, "state": {"settings": {"properties": {"application.currentKeyMaster": ""}}}, "focus": {"path": "box", "state": "focused"}},
+    {"input": {"start": "lua"}},
+    {"input": {"key": "CURSOR_LEFT", "type": "press"}},
+    {"input": {"key": "CURSOR_LEFT", "type": "release"}, "focus": {"path": "lua", "state": "focused"}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"settings": {"properties": {"application.currentKeyMaster": "lua"}}}},
+    {"input": {"abort": "lua"}, "state": {"settings": {"properties": {"application.currentKeyMaster": ""}}}, "focus": {"path": "box", "state": "focused"}}
+  ]
+}

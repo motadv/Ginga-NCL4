@@ -1,0 +1,12 @@
+{
+  "bundle": "edit",
+  "title": "An editing command the Engine does not apply is answered ignored with its reason",
+  "tests": "An editing command the Engine does not apply is answered ignored with its reason (A.3.22.2 p.172 Table A.38, ADR editing).",
+  "steps": [
+    { "expect": {"e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) stays top left, and nothing else appears." },
+    { "edit": {"command": "saveDocument", "id": "e2e-edit-03"}, "see": "IMAGE 1 (red) stays top left, and nothing else appears." },
+    { "expect": {"editResults": {"e2e-edit-03": {"id": "e2e-edit-03", "command": "saveDocument", "outcome": "ignored", "reason": "saveDocument is not supported yet"}}}, "see": "IMAGE 1 (red) stays top left, and nothing else appears." },
+    { "never": {"e2eEdit/blue/presentationEvent/state": "occurring"}, "within": [0, 1000], "see": "IMAGE 1 (red) stays top left, and nothing else appears." },
+    { "expect": {"stage": {"red": {"geometry": {"left": "2%", "top": "10%"}}, "blue": null}}, "see": "IMAGE 1 (red) stays top left, and nothing else appears." }
+  ]
+}

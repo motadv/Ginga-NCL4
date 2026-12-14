@@ -1,0 +1,20 @@
+{
+  "behaviour": "startDocument after a stopDocument starts the body again from its ports",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "171",
+      "assertion": "startDocument begins the document's presentation from the interface interfaceId names"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "171",
+      "assertion": "stopDocument halts every ongoing event of the document"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "stopDocument"}}, "state": {"box": {"state": "sleeping"}}},
+    {"input": {"edit": {"command": "startDocument"}}, "state": {"box": {"state": "occurring"}}, "outputs": {"box": {"action": "start"}}, "editResults": [{"command": "startDocument", "outcome": "applied"}]}
+  ]
+}

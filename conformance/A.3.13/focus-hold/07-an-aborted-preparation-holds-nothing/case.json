@@ -1,0 +1,17 @@
+{
+  "behaviour": "A start dropped by its aborted preparation holds initial Focus no more",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus goes to the presented media with the lowest focusIndex; a media is presented once the Player displays it (ADR main-player-timing)"
+    }
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"shown": "b2"}},
+    {"input": {"report": "b1", "event": "preparation", "state": "sleeping", "transition": "aborts"}, "focus": {"path": "b2", "state": "focused"}}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "behaviour": "A child resumed on its own inside a paused context ends the context's pause before the context's Links see its resumes, so they react to it",
+  "norm": [
+    {"clause": "A.4.3.6", "page": "186", "assertion": "A paused composition's link evaluations are suspended until a resume, stop, or abort action is issued"},
+    {"clause": "A.4.4", "page": "186", "assertion": "When a child's presentation event enters occurring, its composite's enters occurring too"},
+    {"clause": "A.4.4", "page": "187", "assertion": "A composite is paused only while no child is occurring and one is paused; ADR one-ordered-reaction ends the parent's pause before dispatching to Links when the transition will derive the parent out of paused"}
+  ],
+  "steps": [
+    {"input": {"start": "scene/a"}},
+    {"input": {"pause": "scene"}, "state": {"scene": {"state": "paused"}}},
+    {"input": {"resume": "scene/a"}, "state": {"scene": {"state": "occurring"}, "scene/b": {"state": "occurring"}}}
+  ]
+}

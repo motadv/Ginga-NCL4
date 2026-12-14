@@ -1,0 +1,14 @@
+{
+  "bundle": "anchor",
+  "title": "An anchor occurs again when its media plays again",
+  "tests": "An anchor occurs again when its media plays again (A.3.9 pp.126-127, A.4.2.1 p.179).",
+  "steps": [
+    { "expect": {"e2eAnchor/videoC/presentationEvent/state": "occurring", "e2eAnchor/videoC/presentationEvent/occurrences": 0}, "see": "VIDEO C (green) plays bottom left with its timecode running." },
+    { "expect": {"e2eAnchor/purple/presentationEvent/state": "occurring"}, "see": "IMAGE 4 (purple) appears bottom right at VIDEO C’s 00:00:01." },
+    { "expect": {"e2eAnchor/purple/presentationEvent/state": "sleeping"}, "see": "IMAGE 4 (purple) goes at VIDEO C’s 00:00:02." },
+    { "expect": {"e2eAnchor/videoC/presentationEvent/state": "occurring", "e2eAnchor/videoC/presentationEvent/occurrences": 1}, "see": "VIDEO C (green) starts again from 00:00:00 bottom left." },
+    { "expect": {"e2eAnchor/purple/presentationEvent/state": "occurring"}, "within": [0, 1600], "see": "IMAGE 4 (purple) appears again at 00:00:01 of VIDEO C's second play." },
+    { "expect": {"stage": {"purple": {}, "videoC": {"play": {"currentTime": {"between": [0.9, 1.1]}}}}}, "see": "IMAGE 4 (purple) appears again at 00:00:01 of VIDEO C's second play." },
+    { "capture": true, "see": "IMAGE 4 (purple) appears again at 00:00:01 of VIDEO C's second play." }
+  ]
+}

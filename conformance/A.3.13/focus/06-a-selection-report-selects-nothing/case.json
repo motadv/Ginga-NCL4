@@ -1,0 +1,14 @@
+{
+  "behaviour": "Keys enter only from the remote control: a Player's selection report selects nothing",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "A selection is a key pressed while the media is in Focus; keys enter only from the remote control (wire-contract.md)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"report": "b1", "event": "selection", "state": "occurring"}, "state": {"b1Selected": {"state": "sleeping"}, "b1": {"occurrences": {"selection[ENTER]": 0}}}}
+  ]
+}

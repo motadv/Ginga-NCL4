@@ -1,0 +1,42 @@
+...@_theme
+
+shape: sequence-diagram
+
+phone: "Phone\n(Remote device,\ndesigned around)" {
+  class: designed
+}
+ws: "TV 3.0 WebServices\nbridge\n(designed around)" {
+  class: designed
+}
+engine: "Engine\n(RDM port + Kernel)" {
+  class: kernel
+}
+player: "Player\n(Base device)" {
+  class: player
+}
+
+setup: "1. Register & replicate per phone" {
+  shape: edge-group
+  style.fill: "#f8fafc"
+  style.stroke: "#cbd5e1"
+  style.font-size: 18
+
+  phone -> ws: "Register in class \"phones\"\n(Annex C)" { style.font-size: 18 }
+  ws -> engine: "aop/devices/phones\n(retained device list)" { style.font-size: 18 }
+  engine -> engine: "Replicate question + Links per phone\n(and per user via Context Manager)" { style.font-size: 18 }
+  engine -> player: "{doc}/nodes (Player renders\nBase-device nodes only)" { style.font-size: 18 }
+  engine -> ws: "Copies' actionNotification" { style.font-size: 18 }
+  ws -> phone: "Table A.31: start question" { style.font-size: 18 }
+}
+
+answer: "2. Viewer answers on phone" {
+  shape: edge-group
+  style.fill: "#f8fafc"
+  style.stroke: "#cbd5e1"
+  style.font-size: 18
+
+  phone -> ws: "Table A.33: selection \"B\", user u1" { style.font-size: 18 }
+  ws -> engine: "questionA selection {user: u1}\n(RDM verifies phoneA owns copy)" { style.font-size: 18 }
+  engine -> engine: "Copy's Links update questionA score;\nBase-device Link adds to shared total" { style.font-size: 18 }
+  engine -> player: "Updated shared total value" { style.font-size: 18 }
+}

@@ -1,0 +1,17 @@
+{
+  "bundle": "keymaster",
+  "title": "BACK to a script holding control only returns control; BACK with the Engine holding it fires the links keyed on it",
+  "tests": "BACK to a script holding control only returns control; BACK with the Engine holding it fires the links keyed on it (A.3.13 p.141, A.3.18 Table A.29, ADR per-node-topics).",
+  "steps": [
+    {"expect": {"e2eKeyMaster/luaKeys/focus": "focused"}, "see": "IMAGE 2 (blue) is top right, with no outline; the rest of the stage is empty."},
+    {"key": "ENTER", "see": "After ENTER, nothing visible changes: the script that now holds the keys draws nothing."},
+    {"expect": {"e2eKeyMaster/settings/application.currentKeyMaster/attributionEvent/value": "luaKeys"}, "see": "After ENTER, nothing visible changes: the script that now holds the keys draws nothing."},
+    {"key": "BACK", "see": "After BACK, nothing visible changes: the keys are back with the Engine."},
+    {"expect": {"e2eKeyMaster/settings/application.currentKeyMaster/attributionEvent/value": "", "e2eKeyMaster/luaKeys/focus": "focused"}, "see": "After BACK, nothing visible changes: the keys are back with the Engine."},
+    {"never": {"e2eKeyMaster/red/presentationEvent/state": "occurring"}, "within": [0, 1000], "see": "After BACK, nothing visible changes: the keys are back with the Engine."},
+    {"key": "BACK", "see": "After a second BACK, IMAGE 1 (red) appears bottom centre."},
+    {"expect": {"e2eKeyMaster/red/presentationEvent/state": "occurring"}, "see": "After a second BACK, IMAGE 1 (red) appears bottom centre."},
+    {"expect": {"stage": {"red": {"geometry": {"left": "30%", "top": "55%"}}}}, "see": "After a second BACK, IMAGE 1 (red) appears bottom centre."},
+    {"capture": true, "see": "After a second BACK, IMAGE 1 (red) appears bottom centre."}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "behaviour": "setPropertyValue sets the property as a link's set would, and the links on its attribution fire",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "175",
+      "assertion": "setPropertyValue sets a value to a property of a node"
+    },
+    {
+      "clause": "D.5.6",
+      "page": "386",
+      "assertion": "Each edit is answered: scheduled, applied or ignored (ADR editing)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "2"}}, "state": {"box": {"properties": {"level": "2"}}, "marker": {"state": "occurring"}}, "editResults": [{"command": "setPropertyValue", "scope": "document", "outcome": "applied"}]}
+  ]
+}

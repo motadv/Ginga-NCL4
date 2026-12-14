@@ -1,0 +1,14 @@
+{
+  "behaviour": "An attribution on one member notifies that property's attribution on every presented member, and the shared object is set once",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "inA/a"}},
+    {"input": {"set": "inA/a", "interface": "soundLevel", "value": "0"}, "state": {"showSet": {"state": "occurring"}, "inA/aSet": {"state": "occurring"}, "gradA/gaSet": {"state": "sleeping"}, "gradB/gbSet": {"state": "sleeping"}}, "outputs": {"show": {"properties": {"soundLevel": 0}}}}
+  ]
+}

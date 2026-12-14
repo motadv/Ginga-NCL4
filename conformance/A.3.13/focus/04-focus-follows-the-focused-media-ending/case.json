@@ -1,0 +1,20 @@
+{
+  "behaviour": "When the media in Focus ends, Focus goes to the lowest focusIndex still presented, and to nothing once none is",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus goes to the presented media with the lowest focusIndex"
+    },
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus never goes to a media that is not presented or not visible"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"report": "b1", "state": "sleeping"}, "focus": {"path": "b3", "state": "focused"}},
+    {"input": {"stop": "b3"}, "focus": null}
+  ]
+}

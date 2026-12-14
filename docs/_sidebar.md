@@ -1,0 +1,46 @@
+- [Home](/README.md)
+
+- **Guides**
+  - [Commands Reference](/guides/commands.md)
+  - [Docker Pipeline](/guides/pipeline.md)
+  - [Testing & Verification](/guides/testing.md)
+  - [Hand Pose Vocabulary](/guides/hand-poses.md)
+  - [Coding Standards](/guides/coding-standards.md)
+
+- **Architecture (arc42)**
+  - [1. Overview & Stakeholders](/architecture/README.md)
+  - [Visual Overview (EN)](/architecture/overview.html ':ignore')
+  - [Visão Geral Visual (PT-BR)](/architecture/overview.pt-br.html ':ignore')
+  - [2. Constraints](/architecture/02-constraints.md)
+  - [3. Context](/architecture/03-context.md)
+  - [4. Solution Strategy](/architecture/04-solution-strategy.md)
+  - [5. Building Blocks](/architecture/05-building-blocks.md)
+  - [6. Runtime](/architecture/06-runtime.md)
+  - [7. Deployment](/architecture/07-deployment.md)
+  - [8. Concepts](/architecture/08-concepts.md)
+  - [9. Decisions Index](/architecture/09-decisions.md)
+  - [10. Quality](/architecture/10-quality.md)
+  - [11. Risks & Limitations](/architecture/11-risks.md)
+  - [Wire Contract](/architecture/wire-contract.md)
+  - [NCL Semantics](/architecture/ncl-semantics.md)
+  - [Measurement](/architecture/measurement.md)
+
+- **Decisions (ADRs)**
+  - [Diagnostics](/adr/diagnostics.md)
+  - [Editing](/adr/editing.md)
+  - [Engine & Peripherals](/adr/engine-and-peripherals.md)
+  - [Kernel & Shell](/adr/kernel-and-shell.md)
+  - [Main Player Timing](/adr/main-player-timing.md)
+  - [Multi-Device](/adr/multi-device.md)
+  - [NCLua](/adr/nclua.md)
+  - [Nested NCL Documents](/adr/nested-ncl-documents.md)
+  - [Offline Compose](/adr/offline-compose.md)
+  - [One Ordered Reaction](/adr/one-ordered-reaction.md)
+  - [Parser Pipeline](/adr/parser-pipeline.md)
+  - [Per-Node Topics](/adr/per-node-topics.md)
+  - [TV 3.0 App State](/adr/tv30-app-state.md)
+  - [Void](/adr/void.md)
+
+- **Reference**
+  - [NCL Validation Rules](/ncl-rules.md)
+  - [Glossary](/reference/glossary.md)

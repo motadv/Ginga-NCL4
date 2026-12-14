@@ -1,0 +1,21 @@
+{
+  "behaviour": "A composite is paused, notifying pauses, while no child occurs and at least one is paused; a child occurring again resumes it, and the last paused child stopping stops it",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "A composite's presentation event is paused when a child's is paused and every other child's is sleeping or paused"},
+    {"clause": "A.4.4", "page": "187", "assertion": "When every child is in a state other than occurring and at least one is paused, the composite is paused"},
+    {"clause": "A.3.9", "page": "127", "assertion": "Table A.22: paused to occurring is resumes, paused to sleeping by stop is stops"}
+  ],
+  "steps": [
+    {"input": {"start": "scene/a"}},
+    {"input": {"start": "scene/b"}},
+    {"input": {"pause": "scene/a"}, "state": {"scene": {"state": "occurring"}, "scenePaused": {"state": "sleeping"}}},
+    {"input": {"stop": "scene/b"}, "state": {"scene": {"state": "paused", "occurrences": {"presentation": 0}}, "scenePaused": {"state": "occurring"}, "sceneEnded": {"state": "sleeping"}}},
+    {"input": {"resume": "scene/a"}, "state": {"scene": {"state": "occurring"}, "sceneResumed": {"state": "occurring"}}},
+    {"input": {"stop": "scenePaused"}},
+    {"input": {"stop": "sceneResumed"}},
+    {"input": {"pause": "scene/a"}, "state": {"scene": {"state": "paused"}, "scenePaused": {"state": "occurring"}}},
+    {"input": {"start": "scene/b"}, "state": {"scene": {"state": "occurring"}, "sceneResumed": {"state": "occurring"}}},
+    {"input": {"stop": "scene/b"}, "state": {"scene": {"state": "paused"}}},
+    {"input": {"stop": "scene/a"}, "state": {"scene": {"state": "sleeping", "occurrences": {"presentation": 1}}, "sceneEnded": {"state": "occurring"}, "sceneAborted": {"state": "sleeping"}}}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "behaviour": "A set replaces the region's value together with its rule, whether the media occurs or sleeps",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "A property value breaking its rule in Table A.21 is not assigned; the project makes a set write the value under the media's rule, replacing the region's"
+    },
+    {
+      "clause": "A.4.2.6",
+      "page": "182",
+      "assertion": "A set while the media sleeps applies at its next start"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "m", "interface": "left", "value": "-10"}, "state": {"mLeft": {"state": "occurring"}, "m": {"properties": {"left": "-10"}}}, "outputs": {"m": {"properties": {"left": "-10px"}}}},
+    {"input": {"stop": "m"}},
+    {"input": {"set": "m", "interface": "left", "value": "-20"}},
+    {"input": {"start": "m"}, "outputs": {"m": {"action": "start", "properties": {"left": "-20px"}}}}
+  ]
+}

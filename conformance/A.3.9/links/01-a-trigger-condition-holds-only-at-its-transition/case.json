@@ -1,0 +1,15 @@
+{
+  "behaviour": "A trigger condition holds only at the instant of its transition: onBegin fires on starts and not while the event keeps occurring, and a keyed onSelection fires only on its key",
+  "norm": [
+    {"clause": "A.3.9", "page": "131", "assertion": "A trigger condition is satisfied only at an infinitesimal point in time, such as the end of a media object's presentation"},
+    {"clause": "A.3.9", "page": "129", "assertion": "onBegin is the starts transition of the presentation event; onSelection is the starts of the selection event, and its key attribute names the key it refers to"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}, "state": {"began": {"state": "occurring"}}, "outputs": {"began": {"action": "start"}}},
+    {"input": {"stop": "began"}},
+    {"at": 1, "input": {"set": "v", "interface": "level", "value": "3"}, "state": {"began": {"state": "sleeping"}}, "outputs": {"began": null}},
+    {"at": 2, "state": {"began": {"state": "sleeping"}}},
+    {"input": {"key": "GREEN"}, "state": {"red": {"state": "sleeping"}}},
+    {"input": {"key": "RED"}, "state": {"red": {"state": "occurring"}}}
+  ]
+}

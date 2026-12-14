@@ -1,0 +1,23 @@
+{
+  "behaviour": "A delayed action of the body's link waits while the document is paused, and runs the time left after it resumes",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "171",
+      "assertion": "pauseDocument pauses every ongoing event; resumeDocument resumes every event that pauseDocument paused"
+    },
+    {
+      "clause": "A.4.3",
+      "page": "186",
+      "assertion": "A paused composite's links are paused with it"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"at": 2, "input": {"edit": {"command": "pauseDocument"}}},
+    {"at": 10, "state": {"b": {"state": "sleeping"}}},
+    {"input": {"edit": {"command": "resumeDocument"}}},
+    {"at": 12.9, "state": {"b": {"state": "sleeping"}}},
+    {"at": 13, "state": {"b": {"state": "occurring"}}}
+  ]
+}

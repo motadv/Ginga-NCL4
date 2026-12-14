@@ -1,0 +1,19 @@
+{
+  "behaviour": "removeNode of an occurring context aborts its children before removing them",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "removeNode removes a node of the document; a node still occurring is aborted first and what binds it reaches Void (ADR Void, #591)"
+    },
+    {
+      "clause": "A.4.3.5",
+      "page": "186",
+      "assertion": "Aborting a composite aborts its occurring children"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"ctx/inner": {"state": "occurring"}}},
+    {"input": {"edit": {"command": "removeNode", "nodeId": "ctx"}}, "outputs": {"ctx/inner": {"action": "abort"}}, "editResults": [{"command": "removeNode", "outcome": "applied", "voided": {"ports": ["pCtx"]}}]}
+  ]
+}

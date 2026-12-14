@@ -1,0 +1,12 @@
+{
+  "behaviour": "When an area main event ends the media before the media's own end, the whole media's event goes to sleeping with no stops and no occurrence",
+  "norm": [
+    {"clause": "A.4.2.9", "page": "182", "assertion": "Events occurring with end times later than the main event's end time go to sleeping without stops and without incrementing occurrences"},
+    {"clause": "A.4.2.9", "page": "182", "assertion": "When the main event is a temporal anchor, the end of its presentation ends the whole media object's presentation"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/559",
+  "steps": [
+    {"input": {"start": "v", "interface": "a"}},
+    {"at": 3, "state": {"v": {"state": "sleeping", "occurrences": {"presentation": 0}}, "vEnded": {"state": "sleeping"}}}
+  ]
+}

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCL-TV30 Documentation</title>
+  <link rel="stylesheet" href="./_vendor/vue.css">
+  <style>
+    :root { --theme-color: #2479b5; }
+    .sidebar { padding-top: 12px; }
+    .markdown-section { max-width: 1020px; }
+    .mermaid { text-align: center; margin: 1.5rem 0; }
+    .diagram-figure {
+      margin: 1.6rem 0;
+      padding: 12px 14px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      text-align: center;
+    }
+    .diagram-figure img {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      max-height: 760px;
+      width: auto;
+      height: auto;
+      cursor: zoom-in;
+    }
+    .diagram-figure figcaption {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+    #diagram-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(2px);
+    }
+    #diagram-lightbox.open { display: flex; }
+    #diagram-lightbox .lb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      color: #f8fafc;
+      font-size: 0.9rem;
+      background: rgba(15, 23, 42, 0.7);
+    }
+    #diagram-lightbox .lb-controls { display: flex; gap: 8px; }
+    #diagram-lightbox .lb-controls button {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    #diagram-lightbox .lb-controls button:hover { background: rgba(255, 255, 255, 0.2); }
+    #diagram-lightbox .lb-stage {
+      flex: 1;
+      overflow: auto;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    #diagram-lightbox .lb-stage img {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      transform-origin: center center;
+      max-width: none;
+      cursor: zoom-out;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">Loading documentation...</div>
+  <div id="diagram-lightbox" role="dialog" aria-modal="true" aria-label="Diagram preview">
+    <div class="lb-bar">
+      <span id="lb-title"></span>
+      <div class="lb-controls">
+        <button type="button" data-zoom="-0.25">−</button>
+        <button type="button" data-zoom="reset">Fit</button>
+        <button type="button" data-zoom="0.25">+</button>
+        <button type="button" data-zoom="close">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="lb-stage" id="lb-stage">
+      <img id="lb-img" alt="">
+    </div>
+  </div>
+  <script>
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    (function setupLightbox() {
+      var box = document.getElementById('diagram-lightbox');
+      var img = document.getElementById('lb-img');
+      var title = document.getElementById('lb-title');
+      var stage = document.getElementById('lb-stage');
+      var scale = 1;
+
+      function applyScale() {
+        if (!img.naturalWidth) return;
+        img.style.width = Math.round(img.naturalWidth * scale) + 'px';
+        img.style.height = 'auto';
+      }
+      function fit() {
+        if (!img.naturalWidth) return;
+        var maxW = stage.clientWidth - 64;
+        var maxH = stage.clientHeight - 64;
+        scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1.5);
+        applyScale();
+      }
+      function close() { box.classList.remove('open'); }
+
+      window.__openDiagramLightbox = function (src, alt) {
+        title.textContent = alt || '';
+        img.alt = alt || '';
+        img.onload = fit;
+        img.src = src;
+        box.classList.add('open');
+      };
+
+      box.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-zoom]');
+        if (btn) {
+          var act = btn.dataset.zoom;
+          if (act === 'close') close();
+          else if (act === 'reset') fit();
+          else { scale = Math.max(0.25, Math.min(4, scale + parseFloat(act))); applyScale(); }
+          return;
+        }
+        if (e.target === stage || e.target === img) close();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && box.classList.contains('open')) close();
+      });
+    })();
+
+    window.$docsify = {
+      name: 'NCL-TV30',
+      loadSidebar: true,
+      auto2top: true,
+      subMaxLevel: 2,
+      relativePath: true,
+      alias: {
+        '/.*/_sidebar.md': '/_sidebar.md',
+        '/GLOSSARY.md': '/reference/glossary.md',
+        '/CODING_STANDARDS.md': '/guides/coding-standards.md'
+      },
+      search: {
+        paths: 'auto',
+        namespace: 'ncl4-docs-v2',
+        placeholder: 'Search docs...',
+        noData: 'No matches found.',
+        depth: 3
+      },
+      markdown: {
+        renderer: {
+          code: function (code, lang) {
+            if (lang === 'mermaid') {
+              return '<div class="mermaid">' + escapeHtml(code) + '</div>';
+            }
+            return this.origin.code.apply(this, arguments);
+          }
+        }
+      },
+      plugins: [
+        function (hook) {
+          hook.doneEach(function () {
+            if (window.mermaid) {
+              window.mermaid.initialize({ startOnLoad: false, securityLevel: 'loose' });
+              window.mermaid.run({ querySelector: '.mermaid' });
+            }
+            document.querySelectorAll('.markdown-section img[src$=".svg"]').forEach(function (el) {
+              if (el.closest('.diagram-figure')) return;
+              var fig = document.createElement('figure');
+              fig.className = 'diagram-figure';
+              el.parentNode.insertBefore(fig, el);
+              fig.appendChild(el);
+              if (el.alt) {
+                var cap = document.createElement('figcaption');
+                cap.textContent = el.alt + ' (click to zoom)';
+                fig.appendChild(cap);
+              }
+              el.addEventListener('click', function () {
+                window.__openDiagramLightbox(el.src, el.alt);
+              });
+            });
+          });
+        }
+      ]
+    };
+  </script>
+  <script src="./_vendor/docsify.min.js"></script>
+  <script src="./_vendor/search.min.js"></script>
+  <script src="./_vendor/mermaid.min.js"></script>
+</body>
+</html>

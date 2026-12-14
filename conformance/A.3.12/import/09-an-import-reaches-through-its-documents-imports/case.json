@@ -1,0 +1,10 @@
+{
+  "behaviour": "A connector base import reaches through to the connector bases its document imports, each URI resolved against the document that declares it: c#onBeginStart names a connector two documents down",
+  "norm": [
+    {"clause": "A.3.12", "page": "137", "assertion": "Importing a base is transitive: the bases the imported document imports are imported too, under the first Alias"},
+    {"clause": "A.3.5", "page": "111", "assertion": "A relative URI resolves against the current NCL document; the project resolves a documentURI against the document that declares it"}
+  ],
+  "steps": [
+    {"input": {"start": "video"}, "state": {"banner": {"state": "occurring"}}, "outputs": {"banner": {"action": "start"}}}
+  ]
+}

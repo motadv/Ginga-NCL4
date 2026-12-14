@@ -1,0 +1,11 @@
+{
+  "bundle": "focus",
+  "title": "A key-less link fires only on its own media's Selection",
+  "tests": "A key-less link fires only on its own media's Selection (A.3.13 p.141).",
+  "steps": [
+    { "expect": {"e2eFocus/red/focus": "focused"}, "see": "The white border is round IMAGE 1 (red), top left." },
+    { "key": "ENTER", "see": "After ENTER, IMAGE 5 (orange) never appears bottom right." },
+    { "expect": {"e2eFocus/red/focus": "selected"}, "see": "After ENTER, IMAGE 5 (orange) never appears bottom right." },
+    { "never": {"e2eFocus/orange/presentationEvent/state": "occurring"}, "within": [0, 1000], "see": "After ENTER, IMAGE 5 (orange) never appears bottom right." }
+  ]
+}

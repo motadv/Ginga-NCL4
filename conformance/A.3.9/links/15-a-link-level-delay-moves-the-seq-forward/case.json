@@ -1,0 +1,14 @@
+{
+  "behaviour": "In a seq, a nested compoundAction's delay moves every later action forward, so two nested compounds of one second each act at one and at two seconds",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "A compoundAction's delay specifies that it should be applied after the specified delay, and with the sequential operator actions shall be initiated in the specified order"},
+    {"clause": "A.3.9", "page": "133", "assertion": "The project reads a compoundAction's delay as a Link-level delay, which moves the seq forward"}
+  ],
+  "steps": [
+    {"input": {"start": "second"}},
+    {"input": {"start": "go"}, "state": {"first": {"state": "sleeping"}, "second": {"state": "occurring"}}},
+    {"at": 1, "state": {"first": {"state": "occurring"}, "second": {"state": "occurring"}}},
+    {"at": 1.9, "state": {"second": {"state": "occurring"}}},
+    {"at": 2, "state": {"second": {"state": "sleeping"}}}
+  ]
+}

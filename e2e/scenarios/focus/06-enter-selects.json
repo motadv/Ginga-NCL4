@@ -1,0 +1,15 @@
+{
+  "bundle": "focus",
+  "title": "ENTER selects the media in Focus",
+  "tests": "ENTER selects the media in Focus (A.3.13 p.141).",
+  "steps": [
+    { "expect": {"e2eFocus/red/focus": "focused"}, "see": "The white outline starts around IMAGE 1 (red), top left." },
+    { "key": "CURSOR_RIGHT", "see": "The white outline moves to IMAGE 2 (blue), top right." },
+    { "expect": {"e2eFocus/blue/focus": "focused"}, "see": "The white outline moves to IMAGE 2 (blue), top right." },
+    { "key": "ENTER", "see": "The outline around IMAGE 2 (blue) turns yellow." },
+    { "expect": {"e2eFocus/blue/focus": "selected"}, "see": "The outline around IMAGE 2 (blue) turns yellow." },
+    { "expect": {"e2eFocus/orange/presentationEvent/state": "occurring"}, "see": "IMAGE 5 (orange) appears bottom right while IMAGE 2 (blue) keeps its yellow outline." },
+    { "expect": {"stage": {"blue": {"highlight": {"color": "yellow"}}, "orange": {}}}, "see": "IMAGE 5 (orange) appears bottom right while IMAGE 2 (blue) keeps its yellow outline." },
+    { "capture": true, "see": "IMAGE 5 (orange) appears bottom right while IMAGE 2 (blue) keeps its yellow outline." }
+  ]
+}

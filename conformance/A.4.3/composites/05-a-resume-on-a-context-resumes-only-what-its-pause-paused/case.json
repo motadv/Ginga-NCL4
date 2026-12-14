@@ -1,0 +1,14 @@
+{
+  "behaviour": "A resume on a paused context resumes the children its pause paused, and leaves a child that was paused before it paused",
+  "norm": [
+    {"clause": "A.4.3.6", "page": "186", "assertion": "Children already paused when the composition is paused are identified, so its resume does not resume them"},
+    {"clause": "A.4.3.7", "page": "186", "assertion": "A resume on a context or body resumes every paused child, except those already paused before the composition was paused"}
+  ],
+  "steps": [
+    {"input": {"start": "scene"}},
+    {"input": {"start": "scene/b"}},
+    {"input": {"pause": "scene/b"}},
+    {"input": {"pause": "scene"}, "state": {"scene": {"state": "paused"}, "scene/a": {"state": "paused"}}, "outputs": {"scene/b": null}},
+    {"input": {"resume": "scene"}, "state": {"scene": {"state": "occurring"}, "scene/a": {"state": "occurring"}, "scene/nested/c": {"state": "occurring"}, "scene/b": {"state": "paused"}}, "outputs": {"scene/a": {"action": "resume"}, "scene/nested/c": {"action": "resume"}, "scene/b": null}}
+  ]
+}

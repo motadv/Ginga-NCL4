@@ -1,0 +1,14 @@
+{
+  "behaviour": "A set on a media follows the media's rule even where its region gave it a value beyond it",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "A property value breaking its rule in Table A.21 is not assigned; the project keeps a region's value under the region's rule, so the media reads 150% yet cannot be set to it"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "m", "interface": "width", "value": "150%"}, "state": {"mWidth": {"state": "sleeping"}, "m": {"properties": {"width": "150%"}}}}
+  ]
+}

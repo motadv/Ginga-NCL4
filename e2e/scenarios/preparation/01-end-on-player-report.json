@@ -1,0 +1,11 @@
+{
+  "bundle": "preparation",
+  "title": "onEndPreparation fires on the Player's report that the content is loaded",
+  "tests": "onEndPreparation fires on the Player's report that the content is loaded (A.4.2.10 p.183, A.3.9 p.129 Table A.23; ADR per-node-topics).",
+  "steps": [
+    { "expect": {"e2ePreparation/videoA/preparationEvent/state": "sleeping"}, "see": "IMAGE 6 (teal) appears in the top-left slot." },
+    { "expect": {"e2ePreparation/red/presentationEvent/state": "occurring"}, "within": [0, 300], "see": "IMAGE 1 (red) appears top right once VIDEO A is loaded." },
+    { "expect": {"stage": {"red": {}, "videoA": null}}, "see": "VIDEO A (blue) never appears." },
+    { "never": {"stage": {"videoA": {}}}, "within": [0, 500], "see": "IMAGE 1 (red) stays top right beside IMAGE 6 (teal). VIDEO A (blue) stays off the stage." }
+  ]
+}

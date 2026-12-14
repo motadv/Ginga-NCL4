@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# in-container dev|tools <command...> — runs a command in that toolchain's container, as the caller, in the caller's directory.
+# The repo is mounted at its host path, so paths inside it work unchanged; a file outside the repo isn't visible.
+set -euo pipefail
+service="${1:?usage: scripts/in-container dev|tools <command...>}"
+shift
+[ "${NCL4_CONTAINER:-}" = "$service" ] && exec "$@"
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+command -v docker >/dev/null || { echo "in-container: needs Docker with Compose v2 (https://docs.docker.com/engine/install/)" >&2; exit 1; }
+case "$PWD/" in "$root"/*) dir="$PWD" ;; *) dir="$root" ;; esac
+export NCL4_ROOT="$root" HOST_UID="$(id -u)" HOST_GID="$(id -g)" HOST_NAME="$(uname -n)"
+docker image inspect "ncl4-$service" >/dev/null 2>&1 || echo "in-container: building the $service image, once; this takes a few minutes" >&2
+exec docker compose -f "$root/docker-compose.yml" --progress quiet run --rm --build -w "$dir" "$service" "$@"

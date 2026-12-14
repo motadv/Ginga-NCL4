@@ -1,0 +1,24 @@
+{
+  "behaviour": "A set of application.currentFocus moves Focus to the media with that focusIndex",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "114",
+      "assertion": "application.currentFocus is the focusIndex of the <media> in Focus"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "The application group's variables are managed by the formatter, read and changed by the application through NCL commands"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "The application can change application.currentFocus through NCL commands, and the variable is the focusIndex of the media in Focus, so a set of it moves Focus (the project's reading of Tables A.17 and A.19)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": {"path": "b1", "state": "focused"}},
+    {"input": {"set": "settings", "interface": "application.currentFocus", "value": "3"}, "focus": {"path": "b3", "state": "focused"}}
+  ]
+}

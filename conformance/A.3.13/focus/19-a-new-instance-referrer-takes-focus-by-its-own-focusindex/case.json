@@ -1,0 +1,20 @@
+{
+  "behaviour": "A Referrer of instance new ignores its Referent's focusIndex but takes Focus by a focusIndex <property> of its own",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer of instance new is a new object"
+    },
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus goes to the presented media with the lowest focusIndex"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"start": "plain/p"}, "focus": null},
+    {"input": {"start": "own/o"}, "focus": {"path": "own/o", "state": "focused"}}
+  ]
+}

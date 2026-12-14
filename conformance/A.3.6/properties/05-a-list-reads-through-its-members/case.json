@@ -1,0 +1,15 @@
+{
+  "behaviour": "A member reads the value its list assigned, and the list reads its members joined in order",
+  "norm": [
+    {
+      "clause": "A.3.6",
+      "page": "119",
+      "assertion": "A list property assigns its members together"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "m", "interface": "bounds", "value": "10%, 20%, 30%, 40%"}, "state": {"m": {"properties": {"left": "10%", "height": "40%", "bounds": "10%,20%,30%,40%"}}}},
+    {"input": {"set": "m", "interface": "width", "value": "60%"}, "state": {"m": {"properties": {"size": "60%,40%"}}}}
+  ]
+}

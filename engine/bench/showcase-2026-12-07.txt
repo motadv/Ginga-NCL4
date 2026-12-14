@@ -1,0 +1,195 @@
+host: mota-desktop
+commit: b8b2fd0
+dirty: false
+goos: linux
+goarch: amd64
+pkg: ncl4/engine/bench
+cpu: Intel(R) Core(TM) i5-14400F
+BenchmarkReaction/links-on-one-key/N=10-16         	    1168	   1280493 ns/op	 1560105 B/op	   14917 allocs/op
+BenchmarkReaction/links-on-one-key/N=10-16         	    1026	   1574831 ns/op	 1560149 B/op	   14917 allocs/op
+BenchmarkReaction/links-on-one-key/N=10-16         	     632	   2281827 ns/op	 1560367 B/op	   14918 allocs/op
+BenchmarkReaction/links-on-one-key/N=10-16         	     624	   1998563 ns/op	 1560375 B/op	   14918 allocs/op
+BenchmarkReaction/links-on-one-key/N=10-16         	    1102	   2115845 ns/op	 1560094 B/op	   14917 allocs/op
+BenchmarkReaction/links-on-one-key/N=10-16         	     598	   1965457 ns/op	 1560388 B/op	   14919 allocs/op
+BenchmarkReaction/links-on-one-key/N=50-16         	     240	   5750985 ns/op	 7554249 B/op	   71351 allocs/op
+BenchmarkReaction/links-on-one-key/N=50-16         	     195	   6817733 ns/op	 7552598 B/op	   71357 allocs/op
+BenchmarkReaction/links-on-one-key/N=50-16         	     160	   6547071 ns/op	 7554170 B/op	   71365 allocs/op
+BenchmarkReaction/links-on-one-key/N=50-16         	     165	   7437465 ns/op	 7553918 B/op	   71364 allocs/op
+BenchmarkReaction/links-on-one-key/N=50-16         	     196	   6451717 ns/op	 7552555 B/op	   71357 allocs/op
+BenchmarkReaction/links-on-one-key/N=50-16         	     178	   7141962 ns/op	 7553305 B/op	   71361 allocs/op
+BenchmarkReaction/links-on-one-key/N=200-16        	      52	  20337989 ns/op	29907295 B/op	  283087 allocs/op
+BenchmarkReaction/links-on-one-key/N=200-16        	      49	  21083776 ns/op	29912609 B/op	  283116 allocs/op
+BenchmarkReaction/links-on-one-key/N=200-16        	      48	  21428230 ns/op	29914299 B/op	  283125 allocs/op
+BenchmarkReaction/links-on-one-key/N=200-16        	      52	  21100946 ns/op	29906867 B/op	  283086 allocs/op
+BenchmarkReaction/links-on-one-key/N=200-16        	      48	  21587672 ns/op	29914636 B/op	  283128 allocs/op
+BenchmarkReaction/links-on-one-key/N=200-16        	      50	  21465576 ns/op	29910572 B/op	  283105 allocs/op
+PASS
+ok  	ncl4/engine/bench	31.464s
+goos: linux
+goarch: amd64
+pkg: ncl4/engine/bench
+cpu: Intel(R) Core(TM) i5-14400F
+BenchmarkReaction/media-in-one-reaction/N=10-16         	     528	   2120203 ns/op	 1518180 B/op	   14446 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=10-16         	     854	   2035793 ns/op	 1517930 B/op	   14444 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=10-16         	     663	   1855249 ns/op	 1518045 B/op	   14445 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=10-16         	     720	   1962922 ns/op	 1518005 B/op	   14445 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=10-16         	     594	   1852148 ns/op	 1518101 B/op	   14445 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=10-16         	     570	   2034909 ns/op	 1517906 B/op	   14445 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=50-16         	     226	   6908444 ns/op	 7291290 B/op	   68753 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=50-16         	     242	   4925664 ns/op	 7291071 B/op	   68751 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=50-16         	     238	   5719568 ns/op	 7291053 B/op	   68751 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=50-16         	     224	   7140572 ns/op	 7291367 B/op	   68753 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=50-16         	     195	   5402792 ns/op	 7294555 B/op	   68757 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=50-16         	     222	   6767414 ns/op	 7291320 B/op	   68753 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=200-16        	      55	  19272365 ns/op	28834802 B/op	  272419 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=200-16        	      56	  19037907 ns/op	28833144 B/op	  272411 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=200-16        	      61	  17629746 ns/op	28827149 B/op	  272383 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=200-16        	      52	  20129522 ns/op	28838995 B/op	  272438 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=200-16        	      61	  20002129 ns/op	28837362 B/op	  272384 allocs/op
+BenchmarkReaction/media-in-one-reaction/N=200-16        	      58	  19392813 ns/op	28830554 B/op	  272399 allocs/op
+PASS
+ok  	ncl4/engine/bench	37.479s
+goos: linux
+goarch: amd64
+pkg: ncl4/engine/bench
+cpu: Intel(R) Core(TM) i5-14400F
+BenchmarkReaction/one-among-many/N=10-16         	    5860	    407766 ns/op	  271910 B/op	    2345 allocs/op
+BenchmarkReaction/one-among-many/N=10-16         	    2336	    468987 ns/op	  272001 B/op	    2346 allocs/op
+BenchmarkReaction/one-among-many/N=10-16         	    4653	    461251 ns/op	  271923 B/op	    2345 allocs/op
+BenchmarkReaction/one-among-many/N=10-16         	    2931	    353483 ns/op	  271969 B/op	    2346 allocs/op
+BenchmarkReaction/one-among-many/N=10-16         	    5949	    549477 ns/op	  271903 B/op	    2345 allocs/op
+BenchmarkReaction/one-among-many/N=10-16         	    3256	    451093 ns/op	  271956 B/op	    2346 allocs/op
+BenchmarkReaction/one-among-many/N=50-16         	    2367	    584833 ns/op	  444646 B/op	    3155 allocs/op
+BenchmarkReaction/one-among-many/N=50-16         	    3410	    493991 ns/op	  444196 B/op	    3154 allocs/op
+BenchmarkReaction/one-among-many/N=50-16         	    2312	    503232 ns/op	  444350 B/op	    3155 allocs/op
+BenchmarkReaction/one-among-many/N=50-16         	    2137	    476357 ns/op	  444389 B/op	    3155 allocs/op
+BenchmarkReaction/one-among-many/N=50-16         	    2751	    474769 ns/op	  444267 B/op	    3155 allocs/op
+BenchmarkReaction/one-among-many/N=50-16         	    2841	    485086 ns/op	  444259 B/op	    3155 allocs/op
+BenchmarkReaction/one-among-many/N=200-16        	    1302	    921192 ns/op	 1103558 B/op	    6174 allocs/op
+BenchmarkReaction/one-among-many/N=200-16        	    1201	    910197 ns/op	 1103813 B/op	    6176 allocs/op
+BenchmarkReaction/one-among-many/N=200-16        	    1334	    920995 ns/op	 1103488 B/op	    6174 allocs/op
+BenchmarkReaction/one-among-many/N=200-16        	    1328	    917889 ns/op	 1103901 B/op	    6174 allocs/op
+BenchmarkReaction/one-among-many/N=200-16        	    1316	    912728 ns/op	 1103528 B/op	    6174 allocs/op
+BenchmarkReaction/one-among-many/N=200-16        	    1256	    918679 ns/op	 1103669 B/op	    6175 allocs/op
+PASS
+ok  	ncl4/engine/bench	33.899s
+goos: linux
+goarch: amd64
+pkg: ncl4/engine/bench
+cpu: Intel(R) Core(TM) i5-14400F
+BenchmarkReaction/follow-up-chain/N=10-16         	     585	   1857242 ns/op	 1557706 B/op	   14837 allocs/op
+BenchmarkReaction/follow-up-chain/N=10-16         	     692	   2347259 ns/op	 1557625 B/op	   14836 allocs/op
+BenchmarkReaction/follow-up-chain/N=10-16         	     883	   2430325 ns/op	 1557474 B/op	   14835 allocs/op
+BenchmarkReaction/follow-up-chain/N=10-16         	     625	   2549689 ns/op	 1557671 B/op	   14836 allocs/op
+BenchmarkReaction/follow-up-chain/N=10-16         	     512	   2096183 ns/op	 1557801 B/op	   14837 allocs/op
+BenchmarkReaction/follow-up-chain/N=10-16         	     465	   2766213 ns/op	 1557859 B/op	   14838 allocs/op
+BenchmarkReaction/follow-up-chain/N=50-16         	     196	   7023105 ns/op	 7531033 B/op	   70873 allocs/op
+BenchmarkReaction/follow-up-chain/N=50-16         	     206	   7249379 ns/op	 7530605 B/op	   70871 allocs/op
+BenchmarkReaction/follow-up-chain/N=50-16         	     192	   6905241 ns/op	 7531127 B/op	   70873 allocs/op
+BenchmarkReaction/follow-up-chain/N=50-16         	     163	   7239042 ns/op	 7532467 B/op	   70880 allocs/op
+BenchmarkReaction/follow-up-chain/N=50-16         	     166	   6689803 ns/op	 7535748 B/op	   70879 allocs/op
+BenchmarkReaction/follow-up-chain/N=50-16         	     141	   7382945 ns/op	 7533571 B/op	   70886 allocs/op
+BenchmarkReaction/follow-up-chain/N=200-16        	      97	  10394706 ns/op	15613029 B/op	  144486 allocs/op
+BenchmarkReaction/follow-up-chain/N=200-16        	     110	  10603498 ns/op	15607727 B/op	  144459 allocs/op
+BenchmarkReaction/follow-up-chain/N=200-16        	     109	  10497743 ns/op	15608004 B/op	  144460 allocs/op
+BenchmarkReaction/follow-up-chain/N=200-16        	     114	  11110150 ns/op	15606447 B/op	  144452 allocs/op
+BenchmarkReaction/follow-up-chain/N=200-16        	     105	  10112182 ns/op	15615314 B/op	  144469 allocs/op
+BenchmarkReaction/follow-up-chain/N=200-16        	     105	  10738247 ns/op	15609486 B/op	  144468 allocs/op
+PASS
+ok  	ncl4/engine/bench	35.608s
+goos: linux
+goarch: amd64
+pkg: ncl4/engine/bench
+cpu: Intel(R) Core(TM) i5-14400F
+BenchmarkReaction/nested-composites/N=10-16         	     796	   1291211 ns/op	  612507 B/op	    4372 allocs/op
+BenchmarkReaction/nested-composites/N=10-16         	    1418	    901961 ns/op	  612394 B/op	    4372 allocs/op
+BenchmarkReaction/nested-composites/N=10-16         	    2266	   1139407 ns/op	  612330 B/op	    4371 allocs/op
+BenchmarkReaction/nested-composites/N=10-16         	    1039	   1177455 ns/op	  612435 B/op	    4372 allocs/op
+BenchmarkReaction/nested-composites/N=10-16         	    1616	   1037647 ns/op	  612372 B/op	    4372 allocs/op
+BenchmarkReaction/nested-composites/N=10-16         	    2744	   1267677 ns/op	  612512 B/op	    4371 allocs/op
+BenchmarkReaction/nested-composites/N=50-16         	     560	   2445011 ns/op	 2115049 B/op	   13127 allocs/op
+BenchmarkReaction/nested-composites/N=50-16         	     373	   2768406 ns/op	 2115310 B/op	   13129 allocs/op
+BenchmarkReaction/nested-composites/N=50-16         	     787	   2813302 ns/op	 2114866 B/op	   13126 allocs/op
+BenchmarkReaction/nested-composites/N=50-16         	     592	   3149090 ns/op	 2114994 B/op	   13127 allocs/op
+BenchmarkReaction/nested-composites/N=50-16         	     423	   3039170 ns/op	 2115220 B/op	   13128 allocs/op
+BenchmarkReaction/nested-composites/N=50-16         	     453	   2451529 ns/op	 2114909 B/op	   13128 allocs/op
+BenchmarkReaction/nested-composites/N=200-16        	     303	   5089392 ns/op	 4594075 B/op	   27315 allocs/op
+BenchmarkReaction/nested-composites/N=200-16        	     218	   4686063 ns/op	 4595183 B/op	   27320 allocs/op
+BenchmarkReaction/nested-composites/N=200-16        	     318	   3769428 ns/op	 4594077 B/op	   27315 allocs/op
+BenchmarkReaction/nested-composites/N=200-16        	     231	   4367528 ns/op	 4595039 B/op	   27319 allocs/op
+BenchmarkReaction/nested-composites/N=200-16        	     301	   3841827 ns/op	 4596010 B/op	   27316 allocs/op
+BenchmarkReaction/nested-composites/N=200-16        	     260	   5176334 ns/op	 4594337 B/op	   27317 allocs/op
+PASS
+ok  	ncl4/engine/bench	34.674s
+goos: linux
+goarch: amd64
+pkg: ncl4/engine/bench
+cpu: Intel(R) Core(TM) i5-14400F
+BenchmarkReaction/seek-across-areas/N=10-16         	    3615	    387668 ns/op	  206496 B/op	    1363 allocs/op
+BenchmarkReaction/seek-across-areas/N=10-16         	    6877	    367387 ns/op	  206466 B/op	    1363 allocs/op
+BenchmarkReaction/seek-across-areas/N=10-16         	    5030	    348156 ns/op	  206476 B/op	    1363 allocs/op
+BenchmarkReaction/seek-across-areas/N=10-16         	    5846	    373208 ns/op	  206469 B/op	    1363 allocs/op
+BenchmarkReaction/seek-across-areas/N=10-16         	    4920	    316780 ns/op	  206478 B/op	    1363 allocs/op
+BenchmarkReaction/seek-across-areas/N=10-16         	    3999	    379426 ns/op	  206485 B/op	    1363 allocs/op
+BenchmarkReaction/seek-across-areas/N=50-16         	    1299	    937295 ns/op	  617404 B/op	    3233 allocs/op
+BenchmarkReaction/seek-across-areas/N=50-16         	    1017	   1078199 ns/op	  617450 B/op	    3233 allocs/op
+BenchmarkReaction/seek-across-areas/N=50-16         	    1495	    901774 ns/op	  617370 B/op	    3233 allocs/op
+BenchmarkReaction/seek-across-areas/N=50-16         	    1387	    985974 ns/op	  617388 B/op	    3233 allocs/op
+BenchmarkReaction/seek-across-areas/N=50-16         	    1089	   1108466 ns/op	  617436 B/op	    3233 allocs/op
+BenchmarkReaction/seek-across-areas/N=50-16         	    3062	    858984 ns/op	  617282 B/op	    3232 allocs/op
+BenchmarkReaction/seek-across-areas/N=200-16        	     422	   2574887 ns/op	 1989781 B/op	   10167 allocs/op
+BenchmarkReaction/seek-across-areas/N=200-16        	     469	   2782421 ns/op	 1990832 B/op	   10166 allocs/op
+BenchmarkReaction/seek-across-areas/N=200-16        	     544	   2576913 ns/op	 1989284 B/op	   10164 allocs/op
+BenchmarkReaction/seek-across-areas/N=200-16        	    1004	   1834780 ns/op	 1988869 B/op	   10161 allocs/op
+BenchmarkReaction/seek-across-areas/N=200-16        	     716	   2407980 ns/op	 1989075 B/op	   10162 allocs/op
+BenchmarkReaction/seek-across-areas/N=200-16        	     501	   2709443 ns/op	 1989345 B/op	   10165 allocs/op
+PASS
+ok  	ncl4/engine/bench	41.841s
+goos: linux
+goarch: amd64
+pkg: ncl4/engine/bench
+cpu: Intel(R) Core(TM) i5-14400F
+BenchmarkReaction/loading-media/N=10-16         	     240	   4493845 ns/op	 2401029 B/op	   24099 allocs/op
+BenchmarkReaction/loading-media/N=10-16         	     216	   5424885 ns/op	 2403440 B/op	   24099 allocs/op
+BenchmarkReaction/loading-media/N=10-16         	     200	   5272878 ns/op	 2402149 B/op	   24099 allocs/op
+BenchmarkReaction/loading-media/N=10-16         	     273	   6080228 ns/op	 2400117 B/op	   24098 allocs/op
+BenchmarkReaction/loading-media/N=10-16         	     231	   5984774 ns/op	 2401824 B/op	   24099 allocs/op
+BenchmarkReaction/loading-media/N=10-16         	     274	   5495495 ns/op	 2401464 B/op	   24099 allocs/op
+BenchmarkReaction/loading-media/N=50-16         	      78	  16616195 ns/op	10629882 B/op	  107622 allocs/op
+BenchmarkReaction/loading-media/N=50-16         	      99	  15395370 ns/op	10623615 B/op	  107620 allocs/op
+BenchmarkReaction/loading-media/N=50-16         	      87	  14884598 ns/op	10626764 B/op	  107621 allocs/op
+BenchmarkReaction/loading-media/N=50-16         	      70	  15459221 ns/op	10623100 B/op	  107620 allocs/op
+BenchmarkReaction/loading-media/N=50-16         	      63	  17557058 ns/op	10628628 B/op	  107621 allocs/op
+BenchmarkReaction/loading-media/N=50-16         	      91	  15732411 ns/op	10625174 B/op	  107621 allocs/op
+BenchmarkReaction/loading-media/N=200-16        	      15	  73758911 ns/op	41778417 B/op	  420296 allocs/op
+BenchmarkReaction/loading-media/N=200-16        	      15	  72477245 ns/op	41763529 B/op	  420289 allocs/op
+BenchmarkReaction/loading-media/N=200-16        	      15	  74300845 ns/op	41756176 B/op	  420287 allocs/op
+BenchmarkReaction/loading-media/N=200-16        	      16	  71502933 ns/op	41767810 B/op	  420291 allocs/op
+BenchmarkReaction/loading-media/N=200-16        	      15	  72118721 ns/op	41763299 B/op	  420286 allocs/op
+BenchmarkReaction/loading-media/N=200-16        	      16	  71169939 ns/op	41765121 B/op	  420288 allocs/op
+PASS
+ok  	ncl4/engine/bench	40.734s
+goos: linux
+goarch: amd64
+pkg: ncl4/engine/bench
+cpu: Intel(R) Core(TM) i5-14400F
+BenchmarkReaction/adding-a-link/N=10-16         	     978	   1362637 ns/op	  768848 B/op	   10103 allocs/op
+BenchmarkReaction/adding-a-link/N=10-16         	    1002	   1570203 ns/op	  769447 B/op	   10102 allocs/op
+BenchmarkReaction/adding-a-link/N=10-16         	     663	   1800013 ns/op	  770037 B/op	   10106 allocs/op
+BenchmarkReaction/adding-a-link/N=10-16         	     721	   1759563 ns/op	  770039 B/op	   10105 allocs/op
+BenchmarkReaction/adding-a-link/N=10-16         	     770	   1788743 ns/op	  769945 B/op	   10105 allocs/op
+BenchmarkReaction/adding-a-link/N=10-16         	     972	   1847786 ns/op	  769742 B/op	   10103 allocs/op
+BenchmarkReaction/adding-a-link/N=50-16         	     330	   4671640 ns/op	 3200311 B/op	   42690 allocs/op
+BenchmarkReaction/adding-a-link/N=50-16         	     259	   4498211 ns/op	 3202324 B/op	   42715 allocs/op
+BenchmarkReaction/adding-a-link/N=50-16         	     298	   4346937 ns/op	 3198449 B/op	   42697 allocs/op
+BenchmarkReaction/adding-a-link/N=50-16         	     231	   4527151 ns/op	 3204664 B/op	   42729 allocs/op
+BenchmarkReaction/adding-a-link/N=50-16         	     295	   4459999 ns/op	 3198404 B/op	   42698 allocs/op
+BenchmarkReaction/adding-a-link/N=50-16         	     298	   4015184 ns/op	 3197873 B/op	   42696 allocs/op
+BenchmarkReaction/adding-a-link/N=200-16        	      87	  13681153 ns/op	12611159 B/op	  165165 allocs/op
+BenchmarkReaction/adding-a-link/N=200-16        	      79	  13705863 ns/op	12636578 B/op	  165309 allocs/op
+BenchmarkReaction/adding-a-link/N=200-16        	      78	  14044194 ns/op	12634059 B/op	  165326 allocs/op
+BenchmarkReaction/adding-a-link/N=200-16        	      79	  13851708 ns/op	12640961 B/op	  165309 allocs/op
+BenchmarkReaction/adding-a-link/N=200-16        	      76	  13753145 ns/op	12637921 B/op	  165366 allocs/op
+BenchmarkReaction/adding-a-link/N=200-16        	      76	  13522863 ns/op	12639706 B/op	  165367 allocs/op
+PASS
+ok  	ncl4/engine/bench	34.203s

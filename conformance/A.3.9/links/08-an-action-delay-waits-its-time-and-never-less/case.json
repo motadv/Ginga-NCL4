@@ -1,0 +1,11 @@
+{
+  "behaviour": "A simpleAction's delay holds its action back for exactly its time from when the Link's condition held",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "A simpleAction's delay specifies that the action in progress shall wait for the specified time before performing the operation"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"t": {"state": "sleeping"}}, "outputs": {"t": null}},
+    {"at": 1.9, "state": {"t": {"state": "sleeping"}}, "outputs": {"t": null}},
+    {"at": 2, "state": {"t": {"state": "occurring"}}, "outputs": {"t": {"action": "start"}}}
+  ]
+}

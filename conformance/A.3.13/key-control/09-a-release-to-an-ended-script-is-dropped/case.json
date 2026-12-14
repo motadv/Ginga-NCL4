@@ -1,0 +1,25 @@
+{
+  "behaviour": "A release whose press went to a script since ended reaches no one",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER on an NCLua object in Focus gives it key control; currentKeyMaster names it, and BACK returns control; ADR per-node-topics reads how presses and releases reach the master"
+    },
+    {
+      "clause": "D.5.3",
+      "page": "385",
+      "assertion": "A script receives key events as press and release while it holds key control"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}},
+    {"input": {"key": "CURSOR_UP", "type": "press"}, "state": {"lua": {"properties": {"heard": "press/CURSOR_UP"}}}},
+    {"input": {"stop": "lua"}},
+    {"input": {"start": "lua"}},
+    {"input": {"set": "settings", "interface": "application.currentKeyMaster", "value": "lua"}},
+    {"input": {"key": "CURSOR_UP", "type": "release"}, "state": {"lua": {"properties": {"heard": ""}}}}
+  ]
+}

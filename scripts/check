@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# check — the guardrail run by make check, the pre-commit hook and CI, in the dev container.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+[ "${NCL4_CONTAINER:-}" = dev ] || exec "$root/scripts/in-container" dev "$root/scripts/check" "$@"
+cd "$root"
+
+# install <dir>: npm ci when the lockfile changed since the last install, or there was none.
+install() { [ "$1/package-lock.json" -ot "$1/node_modules/.package-lock.json" ] || (cd "$1" && npm ci --silent --no-audit --no-fund); }
+gofmt_clean() { test -z "$(gofmt -l "$1")" || { gofmt -l "$1"; echo "gofmt: files above need formatting"; exit 1; }; }
+
+gofmt_clean engine
+(cd engine && go vet ./... && go test ./...)
+(cd engine && go test -count=1 ./structure)
+(cd engine && go test -count=1 ./conformance) # cases live outside the module, so the test cache misses their edits
+install player
+(cd player && npm test --silent && npm run -s build)
+gofmt_clean platform/launcher
+(cd platform/launcher && go vet ./... && go test ./...)
+install e2e
+scripts/e2e --check
+(cd e2e && npm test --silent)

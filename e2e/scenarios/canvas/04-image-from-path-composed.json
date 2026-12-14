@@ -1,0 +1,10 @@
+{
+  "bundle": "canvas",
+  "title": "canvas:new(path) loads an image relative to the script's src and the script composes it",
+  "tests": "canvas:new(path) loads an image relative to the script's src and the script composes it (ABNT NBR 25608 D.4.3 p.365, D.4.4 p.372, D.4.6 p.379, ADR nclua).",
+  "steps": [
+    { "expect": {"stage": {"luaImage": {"geometry": {"left": "50%", "top": "10%", "width": "400px", "height": "200px"}, "visible": true}}}, "see": "IMAGE 1 (red) is on the card at half size, 320 by 180 px, near its top left corner." },
+    { "pixels": {"660,90": "#808080", "701,100": "#be382a", "990,250": "#be382a", "1010,250": "#808080"}, "see": "IMAGE 1 (red) is on the card at half size, 320 by 180 px, near its top left corner." },
+    { "capture": true, "see": "IMAGE 1 (red) is on the card at half size, 320 by 180 px, near its top left corner." }
+  ]
+}

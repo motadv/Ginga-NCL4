@@ -1,0 +1,32 @@
+{
+  "behaviour": "BACK never reaches the master: control returns, currentKeyMaster is cleared and Focus goes back to the media whose focusIndex is currentFocus, which followed Focus onto the master",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER on an NCLua object in Focus gives it key control; currentKeyMaster names it, and BACK returns control; ADR per-node-topics reads how presses and releases reach the master"
+    },
+    {
+      "clause": "D.5.3",
+      "page": "385",
+      "assertion": "A script receives key events as press and release while it holds key control"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "114",
+      "assertion": "application.currentFocus is the focusIndex of the <media> in Focus, so it follows Focus onto the master; a set of it while the master holds control leaves Focus there, and BACK goes to it (A.3.13 p.141)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}},
+    {"input": {"key": "BACK", "type": "press"}},
+    {"input": {"key": "BACK", "type": "release"}, "state": {"settings": {"properties": {"application.currentKeyMaster": ""}}, "lua": {"properties": {"heard": ""}}}, "focus": {"path": "lua", "state": "focused"}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "focus": {"path": "lua", "state": "selected"}},
+    {"input": {"set": "settings", "interface": "application.currentFocus", "value": "2"}, "focus": {"path": "lua", "state": "selected"}},
+    {"input": {"key": "BACK", "type": "press"}},
+    {"input": {"key": "BACK", "type": "release"}, "focus": {"path": "box", "state": "focused"}, "state": {"settings": {"properties": {"application.currentFocus": "2"}}}}
+  ]
+}

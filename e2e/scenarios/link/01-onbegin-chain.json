@@ -1,0 +1,14 @@
+{
+  "bundle": "link",
+  "title": "An onBegin link fires on the start its own link caused, down a chain",
+  "tests": "An onBegin link fires on the start its own link caused, down a chain (A.3.8 p.124, A.3.9 p.129 Table A.23).",
+  "steps": [
+    { "expect": {"e2eLink/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "RED", "see": "After RED, IMAGE 2 (blue), IMAGE 3 (green) and IMAGE 4 (purple) appear along the top row, left to right, all at once to the eye." },
+    { "expect": {"e2eLink/blue/presentationEvent/state": "occurring"}, "see": "After RED, IMAGE 2 (blue), IMAGE 3 (green) and IMAGE 4 (purple) appear along the top row, left to right, all at once to the eye." },
+    { "expect": {"e2eLink/green/presentationEvent/state": "occurring"}, "within": [0, 100], "see": "After RED, IMAGE 2 (blue), IMAGE 3 (green) and IMAGE 4 (purple) appear along the top row, left to right, all at once to the eye." },
+    { "expect": {"e2eLink/purple/presentationEvent/state": "occurring"}, "within": [0, 100], "see": "After RED, IMAGE 2 (blue), IMAGE 3 (green) and IMAGE 4 (purple) appear along the top row, left to right, all at once to the eye." },
+    { "expect": {"stage": {"red": {}, "blue": {}, "green": {}, "purple": {}}}, "see": "After RED, IMAGE 2 (blue), IMAGE 3 (green) and IMAGE 4 (purple) appear along the top row, left to right, all at once to the eye." },
+    { "capture": true, "see": "After RED, IMAGE 2 (blue), IMAGE 3 (green) and IMAGE 4 (purple) appear along the top row, left to right, all at once to the eye." }
+  ]
+}

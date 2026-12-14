@@ -1,0 +1,20 @@
+{
+  "behaviour": "A presentation-scoped resumeDocument from the edit topic is ignored as a script's is: only the transport resumes a paused document",
+  "norm": [
+    {
+      "clause": "A.4.1",
+      "page": "178",
+      "assertion": "Transport-system editing commands take priority: a document a script paused is resumed only by a transport resumeDocument"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "171",
+      "assertion": "pauseDocument pauses every ongoing event; resumeDocument resumes every event that pauseDocument paused"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "pauseDocument"}}, "state": {"box": {"state": "paused"}}},
+    {"input": {"edit": {"command": "resumeDocument", "scope": "presentation"}}, "state": {"box": {"state": "paused"}}, "outputs": {"box": null}, "editResults": [{"command": "resumeDocument", "scope": "presentation", "outcome": "ignored"}]}
+  ]
+}

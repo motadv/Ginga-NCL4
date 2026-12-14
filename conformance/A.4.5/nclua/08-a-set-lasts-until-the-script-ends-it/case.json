@@ -1,0 +1,20 @@
+{
+  "behaviour": "A set on the object's property stores the value and leaves its attribution occurring until the script posts its stop; a later set still reaches the script",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "187",
+      "assertion": "A set on a <property> of an imperative object reaches the code, and the imperative player controls its attribution event (ADR nclua)"
+    },
+    {
+      "clause": "A.4.2.6",
+      "page": "182",
+      "assertion": "An attribution ends after the attribution is completed"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}},
+    {"input": {"set": "lua", "interface": "score", "value": "5"}, "state": {"lua": {"events": {"attribution:score": "occurring"}, "properties": {"score": "5"}}, "scored": {"state": "sleeping"}}},
+    {"input": {"set": "lua", "interface": "score", "value": "9"}, "state": {"lua": {"events": {"attribution:score": "sleeping"}, "properties": {"score": "9", "heard": "attribution/start/score/1 presentation/start// attribution/start/score/5 attribution/start/score/9"}}, "scored": {"state": "occurring"}}}
+  ]
+}

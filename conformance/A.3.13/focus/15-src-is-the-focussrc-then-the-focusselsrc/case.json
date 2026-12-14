@@ -1,0 +1,16 @@
+{
+  "behaviour": "The media in Focus shows its focusSrc, and its focusSelSrc once selected, if it has one",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140–141",
+      "assertion": "focusSrc is shown while in Focus and focusSelSrc while selected"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": {"path": "alt", "src": "media/on.png"}},
+    {"input": {"key": "ENTER"}, "focus": {"path": "alt", "src": "media/pressed.png"}},
+    {"input": {"key": "CURSOR_RIGHT"}, "focus": {"path": "focusOnly", "src": "media/lit.png"}},
+    {"input": {"key": "ENTER"}, "focus": {"path": "focusOnly", "src": "media/lit.png"}}
+  ]
+}

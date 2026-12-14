@@ -1,0 +1,52 @@
+{
+  "behaviour": "Key control is a chain with one level per document: an arrow reaches the grandchild's Focus, the first BACK returns control from the grandchild's formatter to the child (clearing the child's inner master), and the next BACK from the child to the main document, each press consumed",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "Focus control passes to the selected media's player and returns to the NCL formatter on BACK"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "114",
+      "assertion": "Each document has its own application.currentFocus and application.currentKeyMaster"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "A media of type application/x-ginga-NCL presents a whole NCL document"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {
+      "settings": {"properties": {"application.currentFocus": "1"}},
+      "document/childBody/settings": {"properties": {"application.currentFocus": "1"}},
+      "document/childBody/inner/grandchildBody/settings": {"properties": {"application.currentFocus": "1"}}
+    }},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"settings": {"properties": {"application.currentKeyMaster": "document"}}}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {
+      "settings": {"properties": {"application.currentKeyMaster": "document"}},
+      "document/childBody/settings": {"properties": {"application.currentKeyMaster": "inner"}}
+    }},
+    {"input": {"key": "CURSOR_RIGHT", "type": "press"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "release"}, "state": {
+      "settings": {"properties": {"application.currentKeyMaster": "document"}},
+      "document/childBody/settings": {"properties": {"application.currentKeyMaster": "inner"}},
+      "document/childBody/inner/grandchildBody/settings": {"properties": {"application.currentFocus": "2"}}
+    }},
+    {"input": {"key": "BACK", "type": "press"}},
+    {"input": {"key": "BACK", "type": "release"}, "state": {
+      "settings": {"properties": {"application.currentKeyMaster": "document"}},
+      "document/childBody/settings": {"properties": {"application.currentKeyMaster": ""}},
+      "document/childBody/inner/grandchildBody/settings": {"properties": {"application.currentFocus": "2"}}
+    }},
+    {"input": {"key": "BACK", "type": "press"}},
+    {"input": {"key": "BACK", "type": "release"}, "state": {
+      "settings": {"properties": {"application.currentKeyMaster": ""}},
+      "document/childBody/settings": {"properties": {"application.currentKeyMaster": ""}},
+      "document/childBody/inner/grandchildBody/settings": {"properties": {"application.currentFocus": "2"}}
+    }}
+  ]
+}

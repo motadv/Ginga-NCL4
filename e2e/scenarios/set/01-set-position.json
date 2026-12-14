@@ -1,0 +1,13 @@
+{
+  "bundle": "set",
+  "title": "A set on left and top moves the media there",
+  "tests": "A set on left and top moves the media there (A.3.9 p.132 Table A.26, A.3.7 p.122 Table A.21).",
+  "steps": [
+    { "expect": {"e2eSet/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "RED", "see": "After RED, IMAGE 1 (red) jumps to the bottom right quarter of the stage, its size unchanged." },
+    { "expect": {"e2eSet/red/left/attributionEvent/value": {"fraction": 0.51, "px": 0}}, "see": "After RED, IMAGE 1 (red) jumps to the bottom right quarter of the stage, its size unchanged." },
+    { "expect": {"e2eSet/red/top/attributionEvent/value": {"fraction": 0.55, "px": 0}}, "see": "After RED, IMAGE 1 (red) jumps to the bottom right quarter of the stage, its size unchanged." },
+    { "expect": {"stage": {"red": {"geometry": {"left": "51%", "top": "55%", "width": "22.5%", "height": "38%"}, "box": {"x": {"between": [652, 654]}, "y": {"between": [395, 397]}, "width": {"between": [287, 289]}}, "visible": true}}}, "see": "After RED, IMAGE 1 (red) jumps to the bottom right quarter of the stage, its size unchanged." },
+    { "capture": true, "see": "After RED, IMAGE 1 (red) jumps to the bottom right quarter of the stage, its size unchanged." }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "behaviour": "An invalid list is dropped whole: no member changes and nothing is sent",
+  "norm": [
+    {
+      "clause": "A.3.6",
+      "page": "119",
+      "assertion": "A list property assigns its members together"
+    },
+    {
+      "clause": "A.3.2.2",
+      "page": "107",
+      "assertion": "A list has a fixed number of members, each of its type"
+    },
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "A property value breaking its rule in Table A.21 is not assigned"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "m", "interface": "bounds", "value": "1%,2%,3%,4%"}},
+    {"input": {"set": "m", "interface": "bounds", "value": "10%,20%"}, "state": {"m": {"properties": {"bounds": "1%,2%,3%,4%"}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "size", "value": "50%,abc"}, "state": {"m": {"properties": {"bounds": "1%,2%,3%,4%"}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "size", "value": "-5,10"}, "state": {"m": {"properties": {"bounds": "1%,2%,3%,4%"}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "bounds", "value": "0,0,10,-1"}, "state": {"m": {"properties": {"bounds": "1%,2%,3%,4%"}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "location", "value": "1,2,3"}, "state": {"m": {"properties": {"bounds": "1%,2%,3%,4%"}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "location", "value": "-5%,0"}, "state": {"m": {"properties": {"bounds": "1%,2%,3%,4%"}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "size", "value": "150%,10%"}, "state": {"m": {"properties": {"bounds": "1%,2%,3%,4%"}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "size", "value": "1.5,10"}, "state": {"m": {"properties": {"bounds": "1%,2%,3%,4%"}}}, "outputs": {"m": null}}
+  ]
+}

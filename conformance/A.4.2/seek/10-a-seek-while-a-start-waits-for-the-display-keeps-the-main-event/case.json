@@ -1,0 +1,17 @@
+{
+  "behaviour": "A set on currentTime while a start on an area waits for the Player's display keeps that area as the main event, so the area's end, timed from the seek target, ends the media",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "184", "assertion": "A currentTime assignment repositions the presentation to the assigned moment, so the Player told to start it is told the new moment"},
+    {"clause": "A.4.2.9", "page": "182", "assertion": "When the main event is a temporal anchor, the end of its presentation ends the whole media object's presentation"},
+    {"clause": "A.4.2.1", "page": "179", "assertion": "The start instruction presents the main event; ADR main-player-timing reads that a commanded start waits for the Player's display"}
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}, "state": {"v": {"state": "sleeping"}}},
+    {"input": {"set": "v", "interface": "currentTime", "value": "4"}, "state": {"v": {"state": "sleeping"}}, "outputs": {"v": {"seek": 4}}},
+    {"at": 1, "input": {"shown": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:a": "occurring"}}}},
+    {"at": 2.9, "state": {"v": {"state": "occurring"}}},
+    {"at": 3, "state": {"v": {"state": "sleeping", "events": {"presentation:a": "sleeping"}, "occurrences": {"presentation:a": 1}}}}
+  ]
+}

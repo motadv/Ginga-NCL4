@@ -1,0 +1,14 @@
+{
+  "behaviour": "A reused imported media takes its descriptor from the Imported document, and its src from that document's folder",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "137–138",
+      "assertion": "An imported element keeps the meaning it has in the Imported document; the project reads a name, inherited ones included, in the document where it is written"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "icon"}, "outputs": {"icon": {"action": "start", "src": "menu/img/icon.png", "properties": {"left": "5%"}}}},
+    {"input": {"start": "panel"}, "outputs": {"panel/button": {"action": "start", "src": "menu/button.png", "properties": {"left": "5%"}}}}
+  ]
+}

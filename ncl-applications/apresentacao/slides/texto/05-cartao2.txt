@@ -1,0 +1,1 @@
+Tópicos retidos: quem conecta tarde ainda recebe o estado mais recente.

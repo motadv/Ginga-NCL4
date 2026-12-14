@@ -1,0 +1,13 @@
+{
+  "behaviour": "startDocument naming a port starts the document from that port alone",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "171",
+      "assertion": "startDocument begins the document's presentation from the interface interfaceId names"
+    }
+  ],
+  "steps": [
+    {"input": {"edit": {"command": "startDocument", "interfaceId": "pMarker"}}, "state": {"marker": {"state": "occurring"}, "box": {"state": "sleeping"}}, "editResults": [{"command": "startDocument", "outcome": "applied"}]}
+  ]
+}

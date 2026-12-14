@@ -1,0 +1,21 @@
+{
+  "behaviour": "A script's edit is applied as presentation-scoped whatever scope it names, so a restart of the presentation forgets it",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "169",
+      "assertion": "An editing command from the DTV service changes the document itself; one from an NCLua object or the WebServices changes only its presentation, the original document preserved (ADR editing)"
+    },
+    {
+      "clause": "D.5.6",
+      "page": "386",
+      "assertion": "An NCLua object posts editing commands as edit events"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "lua", "interface": "go", "value": "1"}, "state": {"box": {"properties": {"level": "2"}}, "marker": {"state": "occurring"}}, "editResults": [{"command": "setPropertyValue", "scope": "presentation", "outcome": "applied"}]},
+    {"input": {"edit": {"command": "stopDocument"}}},
+    {"input": {"edit": {"command": "startDocument"}}, "state": {"box": {"properties": {"level": "1"}}}}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "bundle": "set",
+  "title": "A set on width and height resizes the media in place",
+  "tests": "A set on width and height resizes the media in place (A.3.9 p.132 Table A.26, A.3.7 p.122 Table A.21).",
+  "steps": [
+    { "expect": {"e2eSet/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "GREEN", "see": "After GREEN, IMAGE 1 (red) grows from its top left corner to about half the stage's width and nearly its full height." },
+    { "expect": {"e2eSet/red/width/attributionEvent/value": {"fraction": 0.47, "px": 0}}, "see": "After GREEN, IMAGE 1 (red) grows from its top left corner to about half the stage's width and nearly its full height." },
+    { "expect": {"e2eSet/red/height/attributionEvent/value": {"fraction": 0.83, "px": 0}}, "see": "After GREEN, IMAGE 1 (red) grows from its top left corner to about half the stage's width and nearly its full height." },
+    { "expect": {"stage": {"red": {"geometry": {"left": "2%", "top": "10%", "width": "47%", "height": "83%"}, "box": {"x": {"between": [25, 27]}, "y": {"between": [71, 73]}, "width": {"between": [601, 603]}, "height": {"between": [597, 599]}}, "visible": true}}}, "see": "After GREEN, IMAGE 1 (red) grows from its top left corner to about half the stage's width and nearly its full height." },
+    { "capture": true, "see": "After GREEN, IMAGE 1 (red) grows from its top left corner to about half the stage's width and nearly its full height." }
+  ]
+}

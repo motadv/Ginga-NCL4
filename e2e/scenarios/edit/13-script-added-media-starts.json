@@ -1,0 +1,14 @@
+{
+  "bundle": "edit",
+  "title": "The script adds a media and a link from its own area, then starts the area and the media starts",
+  "tests": "The script adds a media and a link from its own area, then starts the area and the media starts (ABNT NBR 25608 D.5.6 p.386, A.3.22.2 p.174 Table A.38, A.3.9 p.129 Table A.23, ADR editing).",
+  "steps": [
+    {"expect": {"e2eEdit/luaEditor/presentationEvent/state": "occurring", "e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left, and nothing else is on the stage."},
+    {"key": "1", "see": "After 1, IMAGE 3 (green) appears in the lower middle of the stage."},
+    {"expect": {"nodes": [{"id": "e2eEdit"}, {"id": "red"}, {"id": "blue"}, {"id": "luaEditor"}, {"id": "green"}]}, "see": "After 1, IMAGE 3 (green) appears in the lower middle of the stage."},
+    {"expect": {"e2eEdit/luaEditor/extra/presentationEvent/state": "occurring"}, "see": "After 1, IMAGE 3 (green) appears in the lower middle of the stage."},
+    {"expect": {"e2eEdit/green/presentationEvent/state": "occurring"}, "within": [0, 100], "see": "After 1, IMAGE 3 (green) appears in the lower middle of the stage."},
+    {"expect": {"stage": {"green": {"geometry": {"left": "38%", "top": "55%"}}}}, "see": "After 1, IMAGE 3 (green) appears in the lower middle of the stage."},
+    {"capture": true, "see": "After 1, IMAGE 3 (green) appears in the lower middle of the stage."}
+  ]
+}

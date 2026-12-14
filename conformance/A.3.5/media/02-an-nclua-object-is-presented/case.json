@@ -1,0 +1,18 @@
+{
+  "behaviour": "An NCLua object has Events like any media and is started with its type",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "A media's type follows its src's extension, as application/x-ginga-NCLua for .lua"
+    },
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "The NCL player starts the NCLua object's script on its start instruction"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "outputs": {"lua": {"action": "start", "mime": "application/x-ginga-NCLua"}}}
+  ]
+}

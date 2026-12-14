@@ -1,0 +1,10 @@
+{
+  "bundle": "import",
+  "title": "A media reused from an Imported document is presented in that document's region",
+  "tests": "A media reused from an Imported document is presented in that document's region (A.3.12 pp.138–139).",
+  "steps": [
+    { "expect": {"e2eImport/purple/presentationEvent/state": "occurring"}, "see": "IMAGE 4 (purple) appears top left." },
+    { "expect": {"stage": {"purple": {"src": "/apps/import/shared/image-4.png", "geometry": {"left": "2%", "top": "10%"}}}}, "see": "IMAGE 4 (purple) appears top left." },
+    { "capture": true, "see": "IMAGE 4 (purple) appears top left." }
+  ]
+}

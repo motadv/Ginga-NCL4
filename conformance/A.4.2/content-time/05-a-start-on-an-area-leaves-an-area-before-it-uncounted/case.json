@@ -1,0 +1,11 @@
+{
+  "behaviour": "A start on an area leaves an area that ends before its begin sleeping, with no occurrence and no notification",
+  "norm": [
+    {"clause": "A.4.2.1", "page": "180", "assertion": "Monitored events ending after the main event's beginning-time but before beginning-time plus offset-time have their occurrences incremented; events with end times earlier than the start time of the main event do not need to be monitored"},
+    {"clause": "A.3.9", "page": "126", "assertion": "occurrences counts how many times the event goes from occurring to sleeping"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/558",
+  "steps": [
+    {"input": {"start": "v", "interface": "m"}, "state": {"v": {"events": {"presentation:past": "sleeping"}, "occurrences": {"presentation:past": 0}}, "pastEnded": {"state": "sleeping"}}}
+  ]
+}

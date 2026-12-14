@@ -1,0 +1,30 @@
+{
+  "behaviour": "An edit naming an unknown composite, connector, a duplicate id, a non-node, a missing link or a file outside the bundle is ignored, and the document runs on unchanged",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "addNode, removeNode, addInterface, removeInterface, addLink and removeLink edit a composite of the document"
+    },
+    {
+      "clause": "D.5.6",
+      "page": "386",
+      "assertion": "Each edit is answered: scheduled, applied or ignored (ADR editing)"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "An edit is checked whole before it is applied (ADR editing)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "addNode", "compositeId": "nowhere", "xmlNode": "<media id=\"extra\" src=\"extra.png\"/>"}}, "editResults": [{"command": "addNode", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "addLink", "xmlLink": "<link id=\"lBad\" xconnector=\"noSuch\"><bind role=\"onBegin\" component=\"box\"/><bind role=\"start\" component=\"marker\"/></link>"}}, "editResults": [{"command": "addLink", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "addNode", "xmlNode": "<media id=\"marker\" src=\"extra.png\"/>"}}, "editResults": [{"command": "addNode", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "addNode", "xmlNode": "<link id=\"x\"/>"}}, "editResults": [{"command": "addNode", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "removeLink", "linkId": "lNone"}}, "editResults": [{"command": "removeLink", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "addNode", "xmlNode": "<media id=\"extra\" src=\"extra.png\"/>", "URIList": ["../outside.png"]}}, "editResults": [{"command": "addNode", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "2"}}, "state": {"marker": {"state": "occurring"}}}
+  ]
+}

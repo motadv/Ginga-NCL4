@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1728 475" width="1728" height="475" font-family="Noto Sans, Arial, sans-serif">
+<rect width="1728" height="475" fill="white" />
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6878" /></marker></defs>
+<line x1="400" y1="310" x2="684" y2="310" stroke="#5a6878" stroke-width="3" marker-start="url(#a)" marker-end="url(#a)" />
+<line x1="1044" y1="310" x2="1248" y2="310" stroke="#5a6878" stroke-width="3" marker-start="url(#a)" marker-end="url(#a)" />
+<line x1="864" y1="90" x2="864" y2="230" stroke="#5a6878" stroke-width="3" marker-start="url(#a)" marker-end="url(#a)" />
+<text x="880" y="170" font-size="20" text-anchor="start" fill="#5a6878">currentApp · path</text>
+<path d="M220 210 C 220 60, 450 50, 714 50" fill="none" stroke="#5a6878" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#a)" />
+<path d="M1478 160 C 1478 60, 1250 50, 1014 50" fill="none" stroke="#5a6878" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#a)" />
+<text x="330" y="40" font-size="20" text-anchor="middle" fill="#5a6878">HTTP: mídias</text>
+<text x="1400" y="40" font-size="20" text-anchor="middle" fill="#5a6878">HTTP: main.ncl</text>
+<text x="542" y="296" font-size="20" text-anchor="middle" fill="#5a6878">MQTT</text>
+<text x="1146" y="296" font-size="20" text-anchor="middle" fill="#5a6878">MQTT</text>
+<rect x="714" y="10" width="300" height="80" rx="10" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2.5" />
+<text x="864" y="60" font-size="28" text-anchor="middle" fill="#1f1f1f" font-weight="bold">Launcher / AoP</text>
+<rect x="40" y="210" width="360" height="200" rx="10" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2.5" />
+<text x="220" y="254" font-size="28" text-anchor="middle" fill="#1f1f1f" font-weight="bold">Player</text>
+<text x="220" y="294" font-size="21" text-anchor="middle" fill="#4a4a4a">página web</text>
+<text x="220" y="324" font-size="21" text-anchor="middle" fill="#4a4a4a">só exibe e relata</text>
+<rect x="684" y="230" width="360" height="160" rx="10" fill="#0b5fa5" stroke="#0b5fa5" stroke-width="2.5" />
+<text x="864" y="274" font-size="28" text-anchor="middle" fill="white" font-weight="bold">Broker MQTT</text>
+<text x="864" y="314" font-size="21" text-anchor="middle" fill="white">tópicos com nome</text>
+<text x="864" y="344" font-size="21" text-anchor="middle" fill="white">ninguém fala direto</text>
+<rect x="1248" y="160" width="460" height="300" rx="10" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2.5" />
+<text x="1478" y="204" font-size="28" text-anchor="middle" fill="#1f1f1f" font-weight="bold">Engine (Go)</text>
+<text x="1478" y="244" font-size="21" text-anchor="middle" fill="#4a4a4a">Shell: rede, arquivos, relógio, Lua</text>
+<rect x="1278" y="300" width="400" height="130" rx="10" fill="#e3edf8" stroke="#0b5fa5" stroke-width="2.5" />
+<text x="1478" y="352" font-size="28" text-anchor="middle" fill="#0b5fa5" font-weight="bold">Kernel</text>
+<text x="1478" y="392" font-size="20" text-anchor="middle" fill="#4a4a4a">sem relógio · sem E/S · sem threads</text>
+</svg>

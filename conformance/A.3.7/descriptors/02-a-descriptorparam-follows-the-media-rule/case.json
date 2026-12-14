@@ -1,0 +1,18 @@
+{
+  "behaviour": "A <descriptorParam> over a region's value follows the media's rule, not the region's",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "123",
+      "assertion": "A <descriptorParam> overrides the region's attribute of the same name"
+    },
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "A property value breaking its rule in Table A.21 is not assigned; the project holds a descriptorParam to the media's rule, as the element that wrote it"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "param"}, "outputs": {"param": {"properties": {"left": "-10px"}}}}
+  ]
+}

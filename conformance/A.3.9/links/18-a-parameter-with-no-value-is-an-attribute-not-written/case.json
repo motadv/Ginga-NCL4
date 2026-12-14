@@ -1,0 +1,10 @@
+{
+  "behaviour": "An attribute whose parameter no bindParam or linkParam gives acts as not written: a delay is due at once, and a set value makes no assignment",
+  "norm": [
+    {"clause": "A.3.8", "page": "124", "assertion": "It is only recommended that bindParam or linkParam give a value to each connector parameter; the project reads a parameter with no value as an attribute not written"},
+    {"clause": "A.3.9", "page": "132", "assertion": "If the value to be assigned cannot be obtained, no assignment should be made"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"t": {"state": "occurring"}, "holder": {"properties": {"level": "0"}}}}
+  ]
+}

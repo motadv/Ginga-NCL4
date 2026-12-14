@@ -1,0 +1,15 @@
+{
+  "behaviour": "When the Player cannot load a media's content, its preparation aborts and the start waiting on it is dropped with no presentation transition",
+  "norm": [
+    {"clause": "A.4.2.1", "page": "179", "assertion": "If the content cannot be located or the player cannot handle its type, the player terminates the initiation process without performing any action"},
+    {"clause": "A.3.9", "page": "128", "assertion": "A preparation abruptly interrupted goes to sleeping by aborts, without incrementing its occurrences"}
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}, "outputs": {"v": {"preparation": "prepare", "action": "start"}}},
+    {"input": {"report": "v", "event": "preparation", "state": "sleeping", "transition": "aborts"}, "state": {"v": {"state": "sleeping", "occurrences": {"presentation": 0, "preparation": 0}, "events": {"preparation": "sleeping"}}, "vBegan": {"state": "sleeping"}}, "outputs": {"v": {"action": "abort"}}},
+    {"input": {"report": "loadFailed", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "loadFailed"}, "state": {"loadFailed": {"state": "occurring"}}}
+  ]
+}

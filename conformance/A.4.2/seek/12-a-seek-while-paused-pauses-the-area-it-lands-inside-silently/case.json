@@ -1,0 +1,14 @@
+{
+  "behaviour": "A seek while the media is paused moves an area it lands inside to paused without starts or pauses, and the resume takes it to occurring and notifies resumes",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "184", "assertion": "A currentTime assignment behaves as a stop then a start of the media's anchors; the project reads a seek on a paused media as landing the area inside in the main event's paused state, silently (#654)"},
+    {"clause": "A.4.2.7", "page": "182", "assertion": "A new event whose start is before the current time and whose end is after it is placed in the main event's state, occurring or paused, without notifying the transition; #654 reads a seek as placing it so"},
+    {"clause": "A.4.2.5", "page": "182", "assertion": "On a resume, the main event and all monitored events in the paused state go to occurring and notify resumes; the resume after a seek on a paused media moves the playhead again (#654)"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 2, "input": {"pause": "v"}, "state": {"v": {"state": "paused", "events": {"presentation:b": "sleeping"}}, "bBegan": {"state": "sleeping"}, "bPaused": {"state": "sleeping"}}},
+    {"at": 3, "input": {"set": "v", "interface": "currentTime", "value": "7"}, "state": {"v": {"state": "paused", "events": {"presentation:b": "paused"}, "properties": {"currentTime": "7"}}, "bBegan": {"state": "sleeping"}, "bPaused": {"state": "sleeping"}}},
+    {"at": 4, "input": {"resume": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:b": "occurring"}}, "bBegan": {"state": "sleeping"}, "bResumed": {"state": "occurring"}}}
+  ]
+}

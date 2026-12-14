@@ -1,0 +1,11 @@
+{
+  "behaviour": "An action along a path that ends nowhere raises a path-ends-nowhere Diagnostic, and a $ value read along one a value-unreadable Diagnostic, each placed on the switch and the switchPort",
+  "norm": [
+    {"clause": "A.3.10", "page": "135", "assertion": "A switchPort connects to anchors of the chosen component; the diagnostics ADR reports a path that reaches none as path-ends-nowhere"}
+  ],
+  "steps": [
+    {"input": {"start": "tNone"}, "diagnostics": [{"code": "path-ends-nowhere", "path": "none", "interface": "sp"}]},
+    {"input": {"start": "tUnmapped"}, "diagnostics": [{"code": "path-ends-nowhere", "path": "part", "interface": "onlyEn"}]},
+    {"input": {"start": "tRead"}, "diagnostics": [{"code": "value-unreadable", "path": "none", "interface": "spLevel"}]}
+  ]
+}

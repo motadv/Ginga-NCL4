@@ -1,0 +1,13 @@
+{
+  "behaviour": "An area occurring before a seek and not after it stops, notified and counted, whether the seek goes forward past its end or back before its begin",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "184", "assertion": "A currentTime assignment behaves as a stop then a start of the media's anchors, except that events that would remain occurring after the start do not transition"},
+    {"clause": "A.4.2.2", "page": "180", "assertion": "On a stop, monitored events occurring with end times by the main event's end go to sleeping and notify stops"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"input": {"start": "w"}},
+    {"at": 2, "input": {"set": "v", "interface": "currentTime", "value": "7"}, "state": {"v": {"state": "occurring", "events": {"presentation:a": "sleeping"}, "occurrences": {"presentation:a": 1}}, "aEnded": {"state": "occurring"}}},
+    {"at": 5, "input": {"set": "w", "interface": "currentTime", "value": "1"}, "state": {"w": {"state": "occurring", "events": {"presentation:b": "sleeping"}, "occurrences": {"presentation:b": 1}}, "bEnded": {"state": "occurring"}}}
+  ]
+}

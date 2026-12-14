@@ -1,0 +1,4 @@
+{
+  "service_id": "urn:tv30:service:ncl-demo",
+  "broker_ws_url": "ws://localhost:9001/mqtt"
+}

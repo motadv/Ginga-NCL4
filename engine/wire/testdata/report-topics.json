@@ -1,0 +1,10 @@
+{
+  "service": "tv-service-01",
+  "app": "demo",
+  "node": "show/menu/video1",
+  "end": "aop/tv-service-01/demo/doc/show/menu/video1/presentationEvent/eventNotification",
+  "preparation": "aop/tv-service-01/demo/doc/show/menu/video1/preparationEvent/eventNotification",
+  "display": "aop/tv-service-01/demo/doc/show/menu/video1/presentationEvent/displayNotification",
+  "key": "aop/tv-service-01/demo/doc/keyEvent/eventNotification",
+  "recognition": "aop/tv-service-01/multimodal/handPoseRecognitionEvent/eventNotification"
+}

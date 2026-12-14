@@ -1,0 +1,13 @@
+{
+  "behaviour": "A set on currentTime moves the content to that time and runs the currentTime attribution event, while the playhead's own progress runs no attribution",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "184", "assertion": "currentTime is the current playback time in seconds; an attribution on it repositions the presentation to that time"},
+    {"clause": "A.4.2.11", "page": "184", "assertion": "The natural progression of currentTime is not notified as occurrences of its attribution event"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 3, "state": {"v": {"properties": {"currentTime": "3"}, "occurrences": {"attribution:currentTime": 0}}, "seeked": {"state": "sleeping"}}},
+    {"input": {"set": "v", "interface": "currentTime", "value": "10"}, "state": {"v": {"properties": {"currentTime": "10"}, "occurrences": {"attribution:currentTime": 1}}, "seeked": {"state": "occurring"}}, "outputs": {"v": {"seek": 10}}},
+    {"at": 5, "state": {"v": {"properties": {"currentTime": "12"}, "occurrences": {"attribution:currentTime": 1}}}}
+  ]
+}

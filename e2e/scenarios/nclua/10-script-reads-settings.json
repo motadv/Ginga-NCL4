@@ -1,0 +1,14 @@
+{
+  "bundle": "nclua",
+  "title": "The script reads the settings value a link set",
+  "tests": "The script reads the settings value a link set (ABNT NBR 25608 D.6 p.416, D.5.5 p.386, A.3.9 pp.127-129 Table A.26, ADR nclua).",
+  "steps": [
+    {"expect": {"e2eNCLua/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left."},
+    {"key": "4", "see": "After 4, nothing changes on the stage."},
+    {"expect": {"e2eNCLua/settings/user.greeting/attributionEvent/value": "hello"}, "see": "After 4, nothing changes on the stage."},
+    {"key": "5", "see": "After 5, IMAGE 5 (orange) appears bottom left, and nothing appears for the script."},
+    {"expect": {"e2eNCLua/luaSettings/greeting/attributionEvent/value": "hello", "e2eNCLua/orange/presentationEvent/state": "occurring"}, "see": "After 5, IMAGE 5 (orange) appears bottom left, and nothing appears for the script."},
+    {"expect": {"stage": {"orange": {}, "luaSettings": null}}, "see": "After 5, IMAGE 5 (orange) appears bottom left, and nothing appears for the script."},
+    {"capture": true, "see": "After 5, IMAGE 5 (orange) appears bottom left, and nothing appears for the script."}
+  ]
+}

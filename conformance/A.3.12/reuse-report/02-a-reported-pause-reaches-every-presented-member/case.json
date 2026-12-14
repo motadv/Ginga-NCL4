@@ -1,0 +1,20 @@
+{
+  "behaviour": "A pause the Player reports for the shared object pauses every presented member, each notifying its own pause",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.4.2.4",
+      "page": "181",
+      "assertion": "A pause instruction pauses the presentation event"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "gradA/ga"}},
+    {"at": 1, "input": {}},
+    {"input": {"report": "show", "state": "paused"}, "state": {"show": {"state": "paused"}, "inA/a": {"state": "paused"}, "inB/b": {"state": "paused"}, "gradA/ga": {"state": "paused"}, "gradB/gb": {"state": "sleeping"}, "showPause": {"state": "occurring"}, "inA/aPause": {"state": "occurring"}, "inB/bPause": {"state": "occurring"}, "gradA/gaPause": {"state": "occurring"}, "gradB/gbPause": {"state": "sleeping"}}}
+  ]
+}

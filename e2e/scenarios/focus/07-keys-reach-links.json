@@ -1,0 +1,12 @@
+{
+  "bundle": "focus",
+  "title": "Keys reach links on Presented media, not only on the one in Focus",
+  "tests": "Keys reach links on Presented media, not only on the one in Focus (A.3.18 Table A.29).",
+  "steps": [
+    { "expect": {"e2eFocus/red/focus": "focused"}, "see": "The white outline starts around IMAGE 1 (red), top left." },
+    { "key": "RED", "see": "IMAGE 6 (teal) appears in the centre while the white outline stays around IMAGE 1 (red), top left." },
+    { "expect": {"e2eFocus/teal/presentationEvent/state": "occurring"}, "see": "IMAGE 6 (teal) appears in the centre while the white outline stays around IMAGE 1 (red), top left." },
+    { "never": {"e2eFocus/red/focus": null}, "within": [0, 1000], "see": "The white border stays round IMAGE 1 (red), top left." },
+    { "expect": {"stage": {"teal": {"zIndex": 2, "highlight": null}, "red": {"zIndex": 1, "highlight": {"color": "white"}}, "*": {"zIndex": 1, "highlight": null}}}, "see": "The white border stays round IMAGE 1 (red), top left." }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "behaviour": "An authored list gives the start its geometry instead of the region's; a member given a value alone in the same source wins over its slot",
+  "norm": [
+    {
+      "clause": "A.3.6",
+      "page": "119",
+      "assertion": "A list property assigns its members together"
+    },
+    {
+      "clause": "A.3.7",
+      "page": "123",
+      "assertion": "A <property> overrides a <descriptorParam>, which overrides the region's attribute"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "prop"}, "state": {"prop": {"properties": {"bounds": "10%,15%,30%,40%"}}}, "outputs": {"prop": {"properties": {"left": "10%", "top": "15%", "width": "30%", "height": "40%", "zIndex": 0}}}},
+    {"input": {"start": "param"}, "outputs": {"param": {"properties": {"left": "5%", "top": "20%", "width": "30%", "height": "40%", "zIndex": 0}}}},
+    {"input": {"start": "loc"}, "outputs": {"loc": {"properties": {"left": "50%", "top": "60%", "width": "30%", "height": "40%", "zIndex": 0}}}}
+  ]
+}

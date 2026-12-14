@@ -1,0 +1,12 @@
+{
+  "behaviour": "A frozen frame goes when the presentation of the composition that holds it ends",
+  "norm": [
+    {"clause": "A.3.11", "page": "136", "assertion": "The last frame stays until the object starts again or its parent composition's presentation ends"},
+    {"clause": "A.4.4", "page": "186", "assertion": "When every child node's presentation event is sleeping, the composite's is sleeping too"}
+  ],
+  "steps": [
+    {"input": {"start": "ctx"}, "state": {"ctx": {"state": "occurring"}, "ctx/m": {"state": "occurring"}, "ctx/keep": {"state": "occurring"}}},
+    {"at": 0.1, "state": {"ctx": {"state": "occurring"}, "ctx/m": {"state": "sleeping", "occurrences": {"presentation": 1}}, "ctx/keep": {"state": "occurring"}}, "outputs": {"ctx/m": {"action": "freeze"}}},
+    {"input": {"stop": "ctx"}, "state": {"ctx": {"state": "sleeping"}, "ctx/keep": {"state": "sleeping"}}, "outputs": {"ctx/m": {"action": "stop"}, "ctx/keep": {"action": "stop"}}}
+  ]
+}

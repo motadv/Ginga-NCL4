@@ -1,0 +1,14 @@
+{
+  "behaviour": "A <descriptorBase> import brings the rule base along, and an imported descriptor keeps its own region",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "137",
+      "assertion": "Importing a descriptor base also imports the region and rule bases it uses; the project reaches them through the descriptor base's Alias"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "banner"}, "outputs": {"banner": {"action": "start", "properties": {"left": "5%"}}}},
+    {"input": {"start": "own"}, "outputs": {"own/ownEn": {"action": "start"}, "own/ownPt": null}}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "behaviour": "With a Player, pausing one Reuse member's preparation neither pauses the shared object's load nor holds back the completion of another member still preparing",
+  "norm": [
+    {"clause": "A.3.9", "page": "132", "assertion": "pausePreparation pauses the preparation event of the bound component only"},
+    {"clause": "A.4.2.10", "page": "183", "assertion": "A preparation event goes back to sleeping when its content is ready"},
+    {"clause": "A.3.12", "page": "139", "assertion": "instSame Referrers share the Referent's presentation instance; the project reads them as one object with an Event per member"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/365",
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"report": "go", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "go"}, "state": {"inA/a": {"events": {"preparation": "occurring"}}, "inB/b": {"events": {"preparation": "occurring"}}}, "outputs": {"show": {"preparation": "prepare"}}},
+    {"at": 1, "input": {"start": "pauser"}},
+    {"input": {"report": "pauser", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "pauser"}, "state": {"inA/a": {"events": {"preparation": "paused"}}, "inB/b": {"events": {"preparation": "occurring"}}}, "outputs": {"show": null}},
+    {"input": {"report": "show", "event": "preparation", "state": "sleeping"}, "state": {"inA/a": {"events": {"preparation": "paused"}}, "inB/b": {"events": {"preparation": "sleeping"}, "occurrences": {"preparation": 1}}}}
+  ]
+}

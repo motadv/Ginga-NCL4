@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# docs-gen — regenerates 05-building-blocks.md (import rules + Reaction map), docs/ncl-rules.md, and D2 SVGs, in the dev container.
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+[ "${NCL4_CONTAINER:-}" = dev ] || exec "$root/scripts/in-container" dev "$root/scripts/docs-gen" "$@"
+
+(
+	cd "$root/engine"
+	go test -count=1 ./structure -run TestTheImportSectionIsCurrent -write
+	go test -count=1 ./kernel -run TestTheReactionMapIsCurrent -write
+	go test -count=1 ./ncl/parser -run TestTheRulesDocIsCurrent -write
+)
+
+for src in "$root"/docs/architecture/diagrams/*.d2; do
+	case "$(basename "$src")" in _*) continue ;; esac
+	d2 --pad=24 "$src" "${src%.d2}.svg"
+	chmod 644 "${src%.d2}.svg" # d2 writes 0600, which the docs server's own user can't read
+done

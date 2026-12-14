@@ -1,0 +1,20 @@
+{
+  "behaviour": "The result of an applied add or remove names, by id, the node, interface or link it applied to and the node holding it",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "addNode, removeNode, addInterface, removeInterface, addLink and removeLink edit a composite of the document; edit/result carries parentId and elementId (wire-contract)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "addNode", "compositeId": "ctx", "xmlNode": "<media id=\"poll\" src=\"poll.png\"/>"}}, "editResults": [{"command": "addNode", "outcome": "applied", "parentId": "ctx", "elementId": "poll"}]},
+    {"input": {"edit": {"command": "addInterface", "nodeId": "poll", "xmlInterface": "<property name=\"level\" value=\"1\"/>"}}, "editResults": [{"command": "addInterface", "outcome": "applied", "parentId": "poll", "elementId": "level"}]},
+    {"input": {"edit": {"command": "addLink", "compositeId": "ctx", "xmlLink": "<link id=\"lPoll\" xconnector=\"onBeginStart\"><bind role=\"onBegin\" component=\"inner\"/><bind role=\"start\" component=\"poll\"/></link>"}}, "editResults": [{"command": "addLink", "outcome": "applied", "parentId": "ctx", "elementId": "lPoll"}]},
+    {"input": {"edit": {"command": "removeLink", "compositeId": "ctx", "linkId": "lPoll"}}, "editResults": [{"command": "removeLink", "outcome": "applied", "parentId": "ctx", "elementId": "lPoll"}]},
+    {"input": {"edit": {"command": "removeInterface", "nodeId": "poll", "interfaceId": "level"}}, "editResults": [{"command": "removeInterface", "outcome": "applied", "parentId": "poll", "elementId": "level"}]},
+    {"input": {"edit": {"command": "removeNode", "compositeId": "ctx", "nodeId": "poll"}}, "editResults": [{"command": "removeNode", "outcome": "applied", "parentId": "ctx", "elementId": "poll"}]},
+    {"input": {"edit": {"command": "addNode", "xmlNode": "<media id=\"extra\" src=\"extra.png\"/>"}}, "editResults": [{"command": "addNode", "outcome": "applied", "parentId": "show", "elementId": "extra"}]}
+  ]
+}

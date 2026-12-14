@@ -1,0 +1,11 @@
+{
+  "behaviour": "A stop notifies stops for the main event and the occurring areas ending by its end, and puts an occurring area ending later to sleeping with no stops and no occurrence",
+  "norm": [
+    {"clause": "A.4.2.2", "page": "180", "assertion": "The main event and the monitored events occurring or paused with end times equal to or before the main event's go to sleeping and notify stops"},
+    {"clause": "A.4.2.2", "page": "180", "assertion": "Monitored events occurring or paused with end times later than the main event's go to sleeping without stops and without incrementing occurrences"}
+  ],
+  "steps": [
+    {"input": {"start": "v", "interface": "m"}},
+    {"at": 2, "input": {"stop": "v"}, "state": {"v": {"state": "sleeping", "occurrences": {"presentation:m": 1, "presentation:within": 1, "presentation:beyond": 0}}, "mEnded": {"state": "occurring"}, "withinEnded": {"state": "occurring"}, "beyondEnded": {"state": "sleeping"}}}
+  ]
+}

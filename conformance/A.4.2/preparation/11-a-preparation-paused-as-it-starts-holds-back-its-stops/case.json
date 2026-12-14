@@ -1,0 +1,15 @@
+{
+  "behaviour": "A preparation that an onBeginPreparation Link pauses as it starts stays paused: time does not complete it",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "Table A.22: a paused event goes to sleeping only by stop or abort"},
+    {"clause": "A.3.9", "page": "132", "assertion": "pausePreparation pauses the preparation event; ADR per-node-topics reads that nothing completes a paused preparation on its own and its backstop holds"}
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"report": "go", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "go"}, "state": {"v": {"events": {"preparation": "paused"}}}, "outputs": {"v": {"preparation": "pause"}}},
+    {"at": 10, "state": {"v": {"events": {"preparation": "paused"}, "occurrences": {"preparation": 0}}}}
+  ]
+}

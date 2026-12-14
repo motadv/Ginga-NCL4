@@ -1,0 +1,24 @@
+{
+  "behaviour": "A document with no settings node still has its application group, so ENTER on a focused script gives it key control and BACK returns it",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "The application group is managed by the formatter for the application in execution; ADR per-node-topics reads that it exists whether or not a settings node declares it"
+    },
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER on an NCLua object in Focus gives it key control; BACK returns control (ADR per-node-topics)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": {"path": "lua", "state": "focused"}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "press"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "release"}, "state": {"lua": {"properties": {"heard": "press/CURSOR_RIGHT release/CURSOR_RIGHT"}}}, "focus": {"path": "lua", "state": "selected"}},
+    {"input": {"key": "BACK", "type": "press"}},
+    {"input": {"key": "BACK", "type": "release"}, "focus": {"path": "lua", "state": "focused"}}
+  ]
+}

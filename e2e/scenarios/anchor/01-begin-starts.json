@@ -1,0 +1,11 @@
+{
+  "bundle": "anchor",
+  "title": "An anchor's begin starts the media its link names",
+  "tests": "An anchor's begin starts the media its link names (A.3.6 pp.117-118, A.3.9 p.129 Table A.23).",
+  "steps": [
+    { "expect": {"e2eAnchor/videoA/presentationEvent/state": "occurring"}, "see": "VIDEO A (blue) plays top left, its burned-in time running." },
+    { "expect": {"e2eAnchor/red/presentationEvent/state": "occurring"}, "within": [0, 2600], "see": "About 2 s in, IMAGE 1 (red) appears top right, as VIDEO A's burned-in time reaches 00:00:02." },
+    { "expect": {"stage": {"red": {}, "videoA": {"play": {"currentTime": {"between": [1.9, 2.1]}}}}}, "see": "About 2 s in, IMAGE 1 (red) appears top right, as VIDEO A's burned-in time reaches 00:00:02." },
+    { "capture": true, "see": "About 2 s in, IMAGE 1 (red) appears top right, as VIDEO A's burned-in time reaches 00:00:02." }
+  ]
+}

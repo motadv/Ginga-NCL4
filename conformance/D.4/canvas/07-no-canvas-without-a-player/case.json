@@ -1,0 +1,19 @@
+{
+  "behaviour": "With no Player, an NCLua object has no canvas",
+  "norm": [
+    {
+      "clause": "D.4.2",
+      "page": "364",
+      "assertion": "canvas is the region the NCLua object is placed in, nil where it has no place"
+    },
+    {
+      "clause": "D.4.2",
+      "page": "364",
+      "assertion": "canvas measures the region in the Player's pixels (ADR nclua)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {}, "state": {"lua": {"properties": {"seen": "nil"}}}}
+  ]
+}

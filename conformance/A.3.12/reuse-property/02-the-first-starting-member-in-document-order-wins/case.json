@@ -1,0 +1,13 @@
+{
+  "behaviour": "When two starting members add the same name, the first in document order wins, whichever the start applies to",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer adds its own <property> elements to the Referent's; the project reads which starting members add them, the first in document order winning"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "inB/b"}, "state": {"show": {"properties": {"transparency": "0.5"}}, "inA/a": {"properties": {"transparency": "0.5"}}, "inB/b": {"properties": {"transparency": "0.5"}}, "gradA/ga": {"properties": {"transparency": "0.5"}}, "gradB/gb": {"properties": {"transparency": "0.5"}}}}
+  ]
+}

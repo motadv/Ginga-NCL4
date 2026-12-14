@@ -1,0 +1,11 @@
+{
+  "bundle": "reuse",
+  "title": "A new Referrer is presented alone, leaving its Referent unstarted",
+  "tests": "A new Referrer is presented alone, leaving its Referent unstarted (A.3.12 p.139).",
+  "steps": [
+    { "expect": {"e2eReuse/greenAgain/reusedGreen/presentationEvent/state": "occurring"}, "see": "IMAGE 3 (green) appears bottom left, once." },
+    { "never": {"e2eReuse/green/presentationEvent/state": "occurring"}, "within": [0, 1000], "see": "IMAGE 3 (green) appears bottom left, once." },
+    { "expect": {"stage": {"greenAgain/reusedGreen": {"src": "/apps/reuse/shared/image-3.png", "geometry": {"left": "2%", "top": "55%"}}, "green": null}}, "see": "IMAGE 3 (green) appears bottom left, once." },
+    { "capture": true, "see": "IMAGE 3 (green) appears bottom left, once." }
+  ]
+}

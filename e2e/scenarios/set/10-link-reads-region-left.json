@@ -1,0 +1,12 @@
+{
+  "bundle": "set",
+  "title": "A link reads a property's value from the media's region",
+  "tests": "A link reads a property's value from the media's region (A.3.6 p.119, A.3.9 pp.127-128).",
+  "steps": [
+    { "expect": {"e2eSet/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "5", "see": "After 5, IMAGE 3 (green) appears bottom left, below red." },
+    { "expect": {"e2eSet/green/presentationEvent/state": "occurring"}, "see": "After 5, IMAGE 3 (green) appears bottom left, below red." },
+    { "expect": {"stage": {"green": {"geometry": {"left": "2%", "top": "55%"}, "visible": true}}}, "see": "After 5, IMAGE 3 (green) appears bottom left, below red." },
+    { "capture": true, "see": "After 5, IMAGE 3 (green) appears bottom left, below red." }
+  ]
+}

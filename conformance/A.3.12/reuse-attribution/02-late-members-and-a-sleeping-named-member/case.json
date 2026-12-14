@@ -1,0 +1,20 @@
+{
+  "behaviour": "A late-joined member is notified as well, and an attribution named on a member not presented notifies it and the presented members",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.4.2.6",
+      "page": "182",
+      "assertion": "A start instruction for an attribution event sets the property"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "inA/a"}},
+    {"input": {"start": "gradA/ga"}},
+    {"input": {"set": "gradB/gb", "interface": "soundLevel", "value": "0"}, "state": {"showSet": {"state": "occurring"}, "inA/aSet": {"state": "occurring"}, "gradA/gaSet": {"state": "occurring"}, "gradB/gbSet": {"state": "occurring"}}, "outputs": {"show": {"properties": {"soundLevel": 0}}}}
+  ]
+}

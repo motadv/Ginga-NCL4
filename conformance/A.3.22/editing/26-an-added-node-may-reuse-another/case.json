@@ -1,0 +1,13 @@
+{
+  "behaviour": "addNode adds a media that reuses another with refer, and the added Referrer joins the Referent's Reuse group: starting it starts the shared instance",
+  "norm": [
+    {"clause": "A.3.22.2", "page": "174", "assertion": "addNode adds a node to a composite of the document"},
+    {"clause": "A.3.12", "page": "139", "assertion": "instSame Referrers share the Referent's presentation instance; the project reads how its members share Events and actions"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/413",
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "addNode", "compositeId": "ctx", "xmlNode": "<media id=\"again\" refer=\"box\" instance=\"instSame\"/>"}}, "state": {"ctx/again": {"state": "sleeping"}}, "editResults": [{"command": "addNode", "outcome": "applied"}]},
+    {"input": {"start": "ctx/again"}, "state": {"ctx/again": {"state": "occurring"}, "box": {"state": "occurring"}}, "outputs": {"box": {"action": "start", "src": "box.png"}}}
+  ]
+}

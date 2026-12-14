@@ -1,0 +1,123 @@
+...@_theme
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 0
+  }
+}
+
+direction: down
+
+viewer: "Viewer\nWatches TV, keys,\ngestures & voice" {
+  class: person
+  style.font-size: 22
+}
+
+aop_platform: "TV 3.0 Application-oriented Platform  (AoP)" {
+  class: box_neutral
+  style.font-size: 22
+
+  ginga: "Ginga-NCL  [This repository]\nEngine + Player:\nruns NCL 4.0 apps" {
+    class: kernel_core
+    style.font-size: 22
+  }
+  aop: "AoP services\nApp Catalog &\nLifecycle Manager\nActive app & HTTP" {
+    class: platform
+    style.font-size: 22
+  }
+  html5: "Ginga-HTML5\nPeer presentation\nengine" {
+    class: platform
+    style.font-size: 22
+  }
+  broker: "MQTT broker\nWTVDI 2025 platform bus\nRetains AoP & doc state" {
+    class: broker
+    style.font-size: 22
+  }
+  profile: "Profile\nManager\nViewer profiles\n(A.3.17)" {
+    class: designed
+    style.font-size: 22
+  }
+
+  core: "TV 3.0 Ginga Common Core" {
+    class: box_neutral
+    style.stroke-dash: 5
+    style.font-size: 22
+
+    mm: "Multimodal\ncomponent\n«Interaction Modules»\nRecognitions" {
+      class: player
+      style.font-size: 22
+    }
+    pbm: "Private Base\nManager\nBroadcast edits\n(A.3.22.2)" {
+      class: designed
+      style.font-size: 22
+    }
+    ws: "TV 3.0\nWebServices\nREST & WebSocket\nbridge" {
+      class: designed
+      style.font-size: 22
+    }
+    ser: "Sensory Effect\nRenderer\nActuators\n(A.4.8.1)" {
+      class: designed
+      style.font-size: 22
+    }
+    pmp: "Persistent\nMedia Player\nCross-app\n(NBR §7.6)" {
+      class: designed
+      style.font-size: 22
+    }
+  }
+
+  aop -> broker: "retains\ncurrentApp,\npath" {
+    class: e_mqtt
+    style.font-size: 20
+  }
+  ginga <-> broker: "currentApp, path;\ndoc topics, keys,\ndisplay, edits,\nmetrics" {
+    class: e_mqtt
+    style.font-size: 20
+  }
+  ginga -> aop: "HTTP:\nApp bundle\n& media" {
+    class: e_http
+    style.font-size: 20
+  }
+  ginga -> profile: "viewer\nprofiles" {
+    class: e_designed
+    style.font-size: 20
+  }
+  ginga -> core.ser: "Device API" {
+    class: e_designed
+    style.font-size: 20
+  }
+  ginga -> core.pmp: "playback\ncontrol" {
+    class: e_designed
+    style.font-size: 20
+  }
+  core.mm -> broker: "Recognitions" {
+    class: e_mqtt
+    style.font-size: 20
+  }
+  core.pbm -> broker: "document-\nscoped edits" {
+    class: e_designed
+    style.font-size: 20
+  }
+  core.ws <-> broker: "presentation edits;\nRemote device\ntopics" {
+    class: e_designed
+    style.font-size: 20
+  }
+}
+
+remote: "Remote devices\nHome-network screens\nNode copies (A.3.20)" {
+  class: designed
+  style.font-size: 22
+}
+
+viewer -> aop_platform.ginga: "watches,\nremote keys" {
+  class: e_in
+  style.font-size: 20
+}
+viewer -> aop_platform.core.mm: "camera,\nmic" {
+  class: e_in
+  style.font-size: 20
+}
+aop_platform.core.ws <-> remote: "WebSocket\n(Tables A.31–A.33)" {
+  class: e_designed
+  style.font-size: 20
+}

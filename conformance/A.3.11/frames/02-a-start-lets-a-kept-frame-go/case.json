@@ -1,0 +1,11 @@
+{
+  "behaviour": "A media that starts again lets the frame it kept go and presents from the beginning",
+  "norm": [
+    {"clause": "A.3.11", "page": "136", "assertion": "The last frame stays until the object starts again"}
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"at": 0.1, "state": {"m": {"state": "sleeping", "occurrences": {"presentation": 1}}}, "outputs": {"m": {"action": "freeze"}}},
+    {"input": {"start": "m"}, "state": {"m": {"state": "occurring", "occurrences": {"presentation": 1}}}, "outputs": {"m": {"action": "start"}}}
+  ]
+}

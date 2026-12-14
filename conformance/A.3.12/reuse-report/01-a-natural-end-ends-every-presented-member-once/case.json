@@ -1,0 +1,20 @@
+{
+  "behaviour": "A natural end the Player reports for the shared object ends the instance for every presented member, each notifying its own end once",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.4.2.9",
+      "page": "182",
+      "assertion": "A natural end stops the presentation event"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "gradA/ga"}},
+    {"at": 1, "input": {}},
+    {"input": {"report": "show", "state": "sleeping"}, "state": {"show": {"state": "sleeping"}, "inA/a": {"state": "sleeping"}, "inB/b": {"state": "sleeping"}, "gradA/ga": {"state": "sleeping"}, "gradB/gb": {"state": "sleeping"}, "showEnd": {"state": "occurring"}, "inA/aEnd": {"state": "occurring"}, "inB/bEnd": {"state": "occurring"}, "gradA/gaEnd": {"state": "occurring"}, "gradB/gbEnd": {"state": "sleeping"}}, "outputs": {"showEnd": {"action": "start"}, "inA/aEnd": {"action": "start"}, "inB/bEnd": {"action": "start"}, "gradA/gaEnd": {"action": "start"}}}
+  ]
+}

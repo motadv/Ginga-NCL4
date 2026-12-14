@@ -1,0 +1,18 @@
+{
+  "behaviour": "An attribution the script posts stores its value in the property and fires the links on its end",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "187",
+      "assertion": "The imperative code drives its anchors' transitions, which act as link conditions"
+    },
+    {
+      "clause": "A.4.5",
+      "page": "187",
+      "assertion": "A set on a <property> of an imperative object reaches the code, and the imperative player controls its attribution event (ADR nclua)"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}, "state": {"lua": {"properties": {"score": "42"}}, "scored": {"state": "occurring"}}}
+  ]
+}

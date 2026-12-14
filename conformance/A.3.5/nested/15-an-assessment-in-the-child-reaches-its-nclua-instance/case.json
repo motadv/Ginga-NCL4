@@ -1,0 +1,20 @@
+{
+  "behaviour": "An assessment in the child reaches its running NCLua instance by the child's wire path, so the Link sees the value the script set at start",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "An assessment of an imperative object's <property> queries the code itself (ADR nclua)"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "A <media> of type application/x-ginga-NCL presents a whole NCL document"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "document/childBody/lua", "interface": "go", "value": "1"}},
+    {"input": {"start": "document/childBody/trigger"}, "state": {"document/childBody/assessed": {"state": "occurring"}}}
+  ]
+}

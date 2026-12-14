@@ -1,0 +1,13 @@
+{
+  "behaviour": "The settings node holds the default focus highlight values Table A.19 gives, unless the document sets them",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "113–114",
+      "assertion": "Table A.19 gives the settings node's default.* variables and their defaults"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"settings": {"properties": {"default.focusBorderColor": "blue", "default.focusBorderWidth": "5", "default.focusBorderTransparency": "0", "default.selBorderColor": "green"}}}}
+  ]
+}

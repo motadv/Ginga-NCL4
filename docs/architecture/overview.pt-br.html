@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ginga-NCL para a TV 3.0 — Visão geral da arquitetura</title>
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --paper: #ffffff;
+    --ink: #1d2433;
+    --muted: #5d6676;
+    --line: #e3e0d8;
+    --kernel: #5b45c9;
+    --kernel-soft: #ece8ff;
+    --shell: #2479b5;
+    --shell-soft: #e2f0fa;
+    --parser: #c2622a;
+    --parser-soft: #fcebdf;
+    --player: #17936a;
+    --player-soft: #dff4ec;
+    --broker: #d6951a;
+    --broker-soft: #fdf1d8;
+    --platform: #6b7280;
+    --platform-soft: #f0f1f3;
+    --designed: #9aa1ad;
+    --danger: #c0392b;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(20,25,40,.06), 0 6px 24px rgba(20,25,40,.06);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.62 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  code, .mono { font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace; font-size: .86em; }
+  code { background: #f1eee7; padding: .08em .38em; border-radius: 5px; }
+  a { color: var(--shell); }
+
+  /* layout */
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+  nav.toc {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    padding: 28px 18px 28px 26px; border-right: 1px solid var(--line); background: #f6f4ef;
+    font-size: 14.5px;
+  }
+  nav.toc .brand { font-weight: 800; font-size: 17px; margin-bottom: 4px; }
+  nav.toc .brand span { color: var(--kernel); }
+  nav.toc .sub { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  nav.toc li { counter-increment: s; margin: 2px 0; }
+  nav.toc li a { display: block; padding: 6px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+  nav.toc li a::before { content: counter(s) "  "; color: var(--muted); font-weight: 600; }
+  nav.toc li a:hover, nav.toc li a.active { background: #fff; box-shadow: var(--shadow); }
+  main { padding: 0 56px 120px; max-width: 1180px; }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { display: none; }
+    main { padding: 0 20px 80px; }
+  }
+
+  header.hero { padding: 64px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12.5px; font-weight: 700; color: var(--kernel); }
+  h1 { font-size: 44px; line-height: 1.1; margin: 10px 0 16px; letter-spacing: -.02em; }
+  h2 { font-size: 30px; margin: 72px 0 8px; letter-spacing: -.01em; scroll-margin-top: 20px; }
+  h2 .num { color: var(--kernel); margin-right: 10px; }
+  h3 { font-size: 21px; margin: 40px 0 8px; }
+  .lead { font-size: 19.5px; color: #3a4254; max-width: 860px; }
+  p { max-width: 880px; }
+
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 24px; }
+  .grid { display: grid; gap: 18px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .g4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  @media (max-width: 860px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+
+  .figure { margin: 26px 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+  .figure svg { width: 100%; height: auto; display: block; }
+  .caption { color: var(--muted); font-size: 14.5px; margin-top: 10px; padding: 0 6px; }
+  .caption b { color: var(--ink); }
+
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .p-kernel { background: var(--kernel-soft); color: var(--kernel); }
+  .p-shell { background: var(--shell-soft); color: var(--shell); }
+  .p-parser { background: var(--parser-soft); color: var(--parser); }
+  .p-player { background: var(--player-soft); color: var(--player); }
+  .p-broker { background: var(--broker-soft); color: #a46c05; }
+  .p-platform { background: var(--platform-soft); color: var(--platform); }
+  .p-designed { background: #fff; color: var(--designed); border: 1.5px dashed var(--designed); }
+
+  .actor-card { border-top: 6px solid; }
+  .actor-card h4 { margin: 4px 0 6px; font-size: 20px; }
+  .actor-card .role { font-size: 14px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .actor-card ul { margin: 8px 0 0; padding-left: 18px; }
+  .actor-card li { margin: 4px 0; }
+
+  .callout { border-left: 5px solid var(--kernel); background: var(--kernel-soft); padding: 16px 22px 16px 22px; border-radius: 0 12px 12px 0; margin: 24px 0; line-height: 1.6; --ct: var(--kernel); }
+  .callout ul { margin: 6px 0 0; padding-left: 20px; }
+  .callout li { margin: 5px 0; }
+  .callout li::marker { color: var(--ct); }
+  .callout.amber { border-color: var(--broker); background: var(--broker-soft); --ct: #8a5a00; }
+  .callout.green { border-color: var(--player); background: var(--player-soft); --ct: var(--player); }
+  .callout.blue { border-color: var(--shell); background: var(--shell-soft); --ct: var(--shell); }
+  .callout > b:first-child { display: block; margin-bottom: 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ct); }
+
+  .tabs { display: inline-flex; background: #efece5; padding: 4px; border-radius: 12px; gap: 4px; margin-bottom: 8px; }
+  .tabs button { border: 0; background: transparent; padding: 8px 16px; border-radius: 9px; font: inherit; font-size: 15px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .tabs button.on { background: #fff; color: var(--ink); box-shadow: var(--shadow); }
+  .tabpane { display: none; }
+  .tabpane.on { display: block; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* SVG shared */
+  svg text { font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  .flow { stroke-dasharray: 6 7; animation: flow 1.2s linear infinite; }
+  .flow.slow { animation-duration: 2.4s; }
+  @keyframes flow { to { stroke-dashoffset: -26; } }
+
+  /* TV 3.0 stack */
+  .stack { display: grid; gap: 10px; }
+  .layer { border-radius: 14px; padding: 14px 18px; display: grid; grid-template-columns: 190px 1fr; gap: 16px; align-items: center; }
+  .layer .lname { font-weight: 800; font-size: 15px; }
+  .layer .lname small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; }
+  .layer .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 7px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; background: #fff; border: 1.5px solid var(--line); }
+  .chip.ours { background: var(--kernel); color: #fff; border-color: var(--kernel); box-shadow: 0 4px 14px rgba(91,69,201,.35); }
+  .chip.built { border-color: var(--platform); }
+  .chip.mock { border-color: var(--player); color: var(--player); }
+  .chip.designed { border-style: dashed; color: var(--designed); }
+  .chip.broker { background: var(--broker-soft); border-color: var(--broker); color: #8a5a00; }
+  @media (max-width: 760px) { .layer { grid-template-columns: 1fr; } }
+
+  /* topic tree */
+  .topic-tree { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; line-height: 1.5; background: #fffdf6; border: 1px solid #f0e3c0; border-radius: 12px; padding: 16px 20px; overflow-x: auto; }
+  .topic-tree .seg { padding: 1px 6px; border-radius: 5px; }
+  .t-aop { background: #f0f1f3; } .t-doc { background: var(--broker-soft); } .t-node { background: var(--player-soft); } .t-ev { background: var(--kernel-soft); } .t-leaf { background: var(--shell-soft); }
+  .ttable { font-size: 14px; width: 100%; }
+  .ttable th { padding: 6px 10px; border-bottom: 1px solid #f0e3c0; }
+  .ttable td { padding: 3px 10px; border-bottom: 1px solid #f6edd6; vertical-align: middle; white-space: nowrap; }
+  .ttable tr:last-child td { border-bottom: 0; }
+  .ttable tr.grp td { color: var(--muted); }
+  .ttable tr.grp td.tx { font-size: 13px; }
+  .ttable td.tp { white-space: pre; }
+  .ttable .br { color: #c3b48e; }
+  .ttable td.pub { font-family: "Inter", system-ui, sans-serif; font-size: 13px; }
+  .ttable td.tx { font-family: "Inter", system-ui, sans-serif; font-size: 13px; color: var(--muted); }
+  .ttable .seg { padding: 1px 4px; margin-left: -4px; }
+  .ttable td.tx code { font-size: 12.5px; color: var(--ink); }
+  .tk { display: inline-block; font-family: "Inter", system-ui, sans-serif; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; }
+  .tk.ret { background: var(--broker-soft); color: #a46c05; border: 1.5px solid #f0d189; }
+  .tk.inst { background: #fff; color: var(--muted); border: 1.5px dashed #c9c3b5; }
+  .topic-tree .note { color: var(--muted); font-family: "Inter", system-ui, sans-serif; font-size: 13px; margin-left: 10px; }
+
+  /* relay */
+  .relay { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; }
+  .relay .stop { padding: 10px 14px; border-radius: 12px; background: #fff; border: 2px solid var(--kernel); font-weight: 700; font-size: 14.5px; position: relative; }
+  .relay .stop small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+  .relay .stop .n { position: absolute; top: -10px; left: -10px; width: 22px; height: 22px; border-radius: 50%; background: var(--kernel); color: #fff; font-size: 12px; display: grid; place-items: center; }
+  .relay .arrow { color: var(--kernel); font-size: 22px; font-weight: 800; }
+  .relay .stop.first { background: var(--kernel); color: #fff; }
+  .relay .stop.first small { color: #ddd7ff; }
+  .relay .stop.last { border-style: double; border-width: 4px; }
+
+  /* modules panel */
+  #module-detail { min-height: 150px; }
+  #module-detail h4 { margin: 0 0 4px; font-size: 20px; }
+  #module-detail .norm { color: var(--muted); font-size: 14px; }
+  .mod-node { cursor: pointer; }
+  .mod-node:hover circle.body, .mod-node.sel circle.body { stroke-width: 5; filter: drop-shadow(0 4px 10px rgba(0,0,0,.18)); }
+
+  /* state layers */
+  .layers3 { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); align-items: stretch; }
+  .doclayer { border-radius: 14px; padding: 18px; position: relative; background: #fff; border: 1px solid var(--line); box-shadow: 4px 4px 0 #ebe8e0, 8px 8px 0 #f2efe8; }
+  .doclayer h4 { margin: 0 0 6px; }
+  .doclayer .formula { font-size: 14px; color: var(--muted); }
+  @media (max-width: 860px) { .layers3 { grid-template-columns: 1fr; } }
+
+  /* rules */
+  .rule { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: start; }
+  .rule .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; font-weight: 800; color: var(--ink); }
+
+  /* bench */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 20px 0; }
+  .kpi .big { font-size: 30px !important; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .kpi .big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .kpi .big small { font-size: 15px; font-weight: 600; color: var(--muted); }
+  .kpi .lbl { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .kpi .shape { font-weight: 700; font-size: 14px; }
+  .bench-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 0; }
+  .shape-cards { display: block; }
+  .shape-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shape-grid.raro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 860px) { .shape-grid, .shape-grid.raro { grid-template-columns: 1fr; } }
+  .sgroup { display: flex; align-items: baseline; gap: 12px; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .sgroup b { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--player); }
+  .sgroup.raro b { color: #a46c05; }
+  .sgroup span { color: var(--muted); font-size: 14px; }
+  .shape-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .shape-card .sname { font-family: ui-monospace, monospace; font-weight: 700; color: var(--kernel); font-size: 14px; }
+  .shape-card svg { width: 100%; height: 54px; margin: 6px 0; }
+  .shape-card p { margin: 6px 0 0; font-size: 14.5px; }
+  .shape-card .shead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .shape-card .shead b { font-size: 16px; }
+  .shape-card .tag { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .shape-card .tag.dia { background: var(--player-soft); color: var(--player); }
+  .shape-card .tag.raro { background: var(--broker-soft); color: #8a5a00; }
+  .shape-card .sname { font-size: 12px; color: var(--muted); }
+  .shape-card .k { display: block; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--kernel); }
+  .shape-card .nline { color: var(--muted); font-size: 13px; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 10px; }
+  .bench-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+  .bench-steps div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; }
+  .bench-steps .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--kernel); color: #fff; font-weight: 800; font-size: 13px; margin-right: 6px; }
+  .bench-steps .off { color: var(--muted); }
+  .fit-yes { color: var(--player); font-weight: 700; }
+  .fit-mid { color: #b07a00; font-weight: 700; }
+  .fit-no { color: var(--danger); font-weight: 700; }
+
+  .mermaid { background: #fff; border-radius: 12px; padding: 8px; }
+  #bench-table th { white-space: nowrap; }
+  #bench-table td { padding: 6px 12px; }
+  #bench-table td:first-child { min-width: 240px; }
+  #bench-table tr.g-in td { border-bottom: 1px dashed #efebe3; }
+  #bench-table tr.g-end td { border-bottom: 1px solid #dcd7cc; }
+  td .st { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  table.cmp { font-size: 14.5px; }
+  table.cmp th small { display: block; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12px; margin-top: 2px; }
+  table.cmp th { color: var(--ink); }
+  table.cmp td.mine, table.cmp th.mine { background: var(--kernel-soft); }
+  table.cmp th.mine { color: var(--kernel); }
+  footer { margin-top: 90px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc">
+  <div class="brand">Ginga-<span>NCL</span> 4.0</div>
+  <div class="sub">Visão geral da arquitetura</div>
+  <ol>
+    <li><a href="#why">O que estou construindo</a></li>
+    <li><a href="#big-picture">A visão geral</a></li>
+    <li><a href="#tv30">Encaixe na TV 3.0</a></li>
+    <li><a href="#wire">O que trafega no broker</a></li>
+    <li><a href="#engine">Dentro do Engine</a></li>
+    <li><a href="#reaction">Uma Reação</a></li>
+    <li><a href="#time">O tempo como entrada</a></li>
+    <li><a href="#kernel">Dentro do Kernel</a></li>
+    <li><a href="#parser">O Parser</a></li>
+    <li><a href="#walk">Passo a passo</a></li>
+    <li><a href="#compare">Outras engines NCL</a></li>
+    <li><a href="#guardrails">Mantendo a forma</a></li>
+    <li><a href="#bench">Quanta carga ele aguenta</a></li>
+    <li><a href="#run">Como rodar</a></li>
+    <li><a href="#glossary">Vocabulário</a></li>
+  </ol>
+  <div class="sub" style="margin-top:22px"><a href="overview.html">English version</a></div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Documentação · Visão geral da arquitetura</div>
+  <h1>Um motor NCL&nbsp;4.0 para o Testbed da TV&nbsp;3.0</h1>
+  <p class="lead">
+    Esta página explica, com figuras, como o projeto executa aplicações interativas de TV escritas em
+    <b>NCL&nbsp;4.0</b>, a linguagem declarativa do Ginga na TV&nbsp;3.0. A explicação parte do sistema inteiro
+    e entra aos poucos nos detalhes: primeiro os três programas que conversam entre si, depois o <b>Shell</b>
+    e o <b>Kernel</b> do Engine, e então os módulos dentro do Kernel. Ao longo do caminho, relaciona as escolhas atuais às de
+    duas engines NCL anteriores, o <b>Ginga-NCL 0.13.6</b> e o <b>ginga 1.x</b>. No fim, apresenta medições de desempenho, com o que cada uma permite concluir.
+  </p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+    <span class="pill p-kernel">Kernel</span><span class="pill p-shell">Shell</span><span class="pill p-parser">Parser</span>
+    <span class="pill p-player">Player</span><span class="pill p-broker">Broker MQTT</span><span class="pill p-platform">Plataforma TV 3.0</span>
+    <span class="pill p-designed">previsto (lugar reservado, ainda não construído)</span>
+  </div>
+</header>
+
+<!-- ============================================================ 1 -->
+<h2 id="why"><span class="num">1</span>O que estou construindo</h2>
+<p>
+  A motivação é ter uma <b>implementação de NCL&nbsp;4.0 compatível com o Testbed da TV&nbsp;3.0</b>,
+  o ambiente usado para experimentar os serviços da nova plataforma. O sistema segue uma arquitetura
+  <b>distribuída, com comunicação por um broker MQTT</b>, para que seus componentes possam rodar em processos
+  e máquinas diferentes. Outro objetivo é <b>facilitar a manutenção e a expansão</b>: localizar as regras com mais
+  facilidade, testar cada parte e acrescentar recursos sem precisar alterar o sistema inteiro.
+</p>
+<p>
+  Uma <b>aplicação NCL</b> é um pequeno pacote de arquivos: um documento XML e suas mídias (vídeos, imagens, scripts Lua).
+  O documento descreve a apresentação das mídias e as relações entre elas. Por exemplo:
+  “quando o vídeo de abertura terminar, mostre a pergunta”, “quando o espectador apertar o VERMELHO, abra o menu”,
+  “no segundo 12 do vídeo da receita, mostre o painel de ingredientes”. Essas relações são expressas por <b>elos</b> (Links), que associam as mídias a condições e ações definidas em conectores (<a href="../norm/A.3.8-ncl-linking-api.md">A.3.8, p.&nbsp;124</a>).
+</p>
+<p>
+  Para executar um documento assim, alguém precisa acompanhar o estado de cada mídia (dormindo, ocorrendo, pausada),
+  aplicar as regras no momento certo e desenhar o resultado numa tela. No meu projeto, esse trabalho é dividido entre
+  <b>programas separados</b>:
+</p>
+
+<div class="grid g3" style="margin-top:20px">
+  <div class="card actor-card" style="border-top-color:var(--kernel)">
+    <div class="role">interpretador NCL</div>
+    <h4>Engine</h4>
+    Um programa em Go. Lê o documento NCL, guarda o estado de cada mídia, aplica os elos,
+    executa scripts Lua e aceita edições ao vivo. <b>A exibição fica com o Player</b>, inclusive os desenhos pedidos pelos scripts.
+  </div>
+  <div class="card actor-card" style="border-top-color:var(--player)">
+    <div class="role">renderizador</div>
+    <h4>Player</h4>
+    Uma página web num navegador. Mostra o que o Engine manda mostrar e informa só o que o Engine não tem como saber:
+    “este vídeo terminou”, “o espectador apertou uma tecla”, “a imagem já está na tela”.
+  </div>
+  <div class="card actor-card" style="border-top-color:var(--broker)">
+    <div class="role">barramento de mensagens</div>
+    <h4>Broker MQTT</h4>
+    Uma central de mensagens (Mosquitto). Ninguém fala diretamente com ninguém: cada mensagem é publicada num
+    <b>tópico</b> com nome, e o broker a entrega a quem assinou esse tópico. Na integração com o Testbed, usa o broker da plataforma; no modo autônomo, o projeto sobe seu próprio broker.
+  </div>
+</div>
+
+<div class="callout">
+  <b>A divisão central</b>
+  <b>Só o Engine decide</b> o que o documento significa, e o <b>Player apenas executa e informa</b>.
+  A norma NCL recomenda separar o “formatador” dos “exibidores de mídia” (<a href="../norm/A.4.1-modular-tv-3-0-ginga-ncl-implementation.md">A.4.1, pp.&nbsp;177–178</a>). Aqui os dois lados são programas separados,
+  ligados por um broker, e é isso que permite encaixar o motor na plataforma TV&nbsp;3.0.
+</div>
+
+<h3>O que já existia</h3>
+<p>
+  Este não é o primeiro motor NCL. Uso dois como referência ao longo da página. O <b>Ginga-NCL 0.13.6</b> (PUC-Rio, C++, 2010–2015)
+  é a implementação de referência do NCL&nbsp;3.0: um formatador baseado em <i>callbacks</i> e threads, com os exibidores de mídia
+  ligados a ele por adaptadores. O <b>ginga 1.x</b> (TeleMídia, C++, 2015–2024) o reescreveu como um motor reativo de thread única,
+  feito para ser embutido em outro programa. Nos dois, o formatador e os exibidores rodam, em regra, no mesmo processo, e nenhum dos dois implementa o NCL&nbsp;4.0.
+  Comparo as minhas decisões com as deles ao longo do texto, e a <a href="#compare">seção 11</a> reúne essas comparações numa tabela.
+</p>
+
+<!-- ============================================================ 2 -->
+<h2 id="big-picture"><span class="num">2</span>A visão geral</h2>
+<p>
+  O mesmo Engine e o mesmo Player rodam em dois cenários. <b>Autônomo</b>: num computador comum, com um programa auxiliar,
+  o <b>Launcher</b>, no papel da plataforma. <b>Integração com o Testbed da TV&nbsp;3.0</b>: na plataforma de experimentação, onde a
+  <b>AoP</b> (Application-oriented Platform) decide qual aplicação roda. Nenhum dos dois programas tem uma “chave de modo”.
+  Ambos escutam os mesmos tópicos, e só muda <i>quem os publica</i>.
+</p>
+
+<div class="figure">
+  <div class="tabs" data-tabs="bp">
+    <button class="on" data-pane="bp-standalone">Modo autônomo</button>
+    <button data-pane="bp-aop">Modo TV 3.0 (AoP)</button>
+  </div>
+  <div class="tabpane on" id="bp-standalone"><svg id="svg-bp-standalone" viewBox="0 0 1000 590"></svg></div>
+  <div class="tabpane" id="bp-aop"><svg id="svg-bp-aop" viewBox="0 0 1000 660"></svg></div>
+  <div class="caption">
+    <b>Linhas âmbar</b> são mensagens MQTT pelo broker, uma seta por sentido (o tracejado em movimento mostra o sentido).
+    <b>Linhas cinzas pontilhadas</b> são downloads HTTP comuns: o Engine baixa o documento NCL e o Player baixa as mídias.
+    <b>Caixas tracejadas</b> são partes do padrão TV&nbsp;3.0 para as quais o projeto reserva um lugar, mas que ainda não constrói.
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h3 style="margin-top:0">Como uma aplicação é iniciada</h3>
+    <ol style="margin:0;padding-left:20px">
+      <li>O Launcher (ou a AoP) publica dois tópicos <b>retidos</b>: <code>currentApp</code> (qual aplicação) e <code>path</code> (onde estão seus arquivos).</li>
+      <li>O Engine recebe esses tópicos, baixa o documento NCL por HTTP e o verifica com o Parser.</li>
+      <li>O Engine publica os nós do documento e as primeiras ações (“prepare o vídeo”, “inicie o vídeo”).</li>
+      <li>O Player baixa as mídias do mesmo <code>path</code>, desenha e avisa quando a imagem está visível.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Por que um broker no meio?</h3>
+    <ul style="margin:0;padding-left:20px">
+      <li><b>Manutenção e expansão</b>: separar a execução da exibição permite evoluir cada lado. Um novo Player precisa implementar as mensagens esperadas pelo Engine.</li>
+      <li><b>Quem chega atrasado</b>: tópicos “retidos” guardam o estado mais recente, então um Player que conecta tarde recebe os estados e valores publicados. Isso, por si só, não recupera ações passadas nem garante a mesma posição de um vídeo.</li>
+      <li><b>Compatibilidade com o Testbed</b>: a plataforma de experimentação da TV&nbsp;3.0 usa MQTT para integrar componentes independentes. O <a href="wire-contract.md">contrato de mensagens</a> registra os tópicos adotados, adaptados e acrescentados pelo projeto.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout amber"><b>Nas engines anteriores</b>Não havia essa separação. O Ginga-NCL 0.13.6 chamava seus exibidores por adaptadores dentro do
+    mesmo processo (só alguns, como o de Lua, podiam rodar em outro processo), e o ginga 1.x desenha cada mídia no próprio processo.
+    Com o broker no meio, o Engine e o Player podem rodar em máquinas diferentes, como os demais componentes da plataforma.
+</div>
+
+<!-- ============================================================ 3 -->
+<h2 id="tv30"><span class="num">3</span>Encaixe na TV 3.0</h2>
+<p>
+  Para entender a integração com o Testbed, é útil situar o projeto na arquitetura da TV&nbsp;3.0. As aplicações não rodam sozinhas. Elas ficam sobre uma plataforma em camadas. O Ginga-NCL é um dos
+  <b>dois motores de apresentação</b> (ao lado do Ginga-HTML5). Ele fica sobre o <b>Ginga Common Core</b>, um conjunto de
+  serviços compartilhados como os <b>TV&nbsp;3.0 WebServices</b>.
+</p>
+
+<div class="figure">
+  <div class="stack">
+    <div class="layer" style="background:#faf7ff;border:1.5px solid #ddd5fb">
+      <div class="lname">Aplicações<small>o que a emissora envia</small></div>
+      <div class="chips"><span class="chip built">Pacotes de aplicação NCL 4.0</span><span class="chip built">Aplicações HTML5</span></div>
+    </div>
+    <div class="layer" style="background:#f4f1ff;border:1.5px solid #cfc4fa">
+      <div class="lname">Motores de apresentação<small>executam as aplicações</small></div>
+      <div class="chips"><span class="chip ours">★ Ginga-NCL: Engine + Player (este projeto)</span><span class="chip built">Ginga-HTML5</span></div>
+    </div>
+    <div class="layer" style="background:#fffaf0;border:1.5px solid #f3dcaa">
+      <div class="lname">Application-oriented Platform (AoP)<small>qual aplicação está ativa e onde ela está</small></div>
+      <div class="chips"><span class="chip built">Application Catalog</span><span class="chip built">Lifecycle Manager</span><span class="chip designed">Profile Manager (perfis de espectador)</span><span class="chip broker">Broker MQTT: estado compartilhado em tópicos retidos</span></div>
+    </div>
+    <div class="layer" style="background:#f6f7f8;border:1.5px solid #dcdfe4">
+      <div class="lname">Ginga Common Core<small>serviços compartilhados do receptor</small></div>
+      <div class="chips">
+        <span class="chip designed">TV 3.0 WebServices (REST + WebSocket)</span>
+        <span class="chip designed">Private Base Manager (edições vindas da transmissão)</span>
+        <span class="chip mock">Interaction Modules → meu mock Multimodal (poses de mão)</span>
+        <span class="chip designed">Persistent Media Player</span>
+        <span class="chip designed">Sensory Effect Renderer</span>
+      </div>
+    </div>
+    <div class="layer" style="background:#fff;border:1.5px solid var(--line)">
+      <div class="lname">Transporte<small>como os bytes chegam</small></div>
+      <div class="chips"><span class="chip built">Radiodifusão (eventos DASH)</span><span class="chip built">Banda larga (HTTP)</span><span class="chip designed">Dispositivos remotos: celulares, tablets</span></div>
+    </div>
+  </div>
+  <div class="caption">
+    <span class="pill p-kernel">preenchido</span> o meu sistema ·
+    <span class="pill p-platform">borda contínua</span> existe na plataforma ·
+    <span class="pill p-player">verde</span> um mock que construí no lugar de uma parte da plataforma ·
+    <span class="pill p-designed">tracejado</span> previsto: integração ainda não disponível. Em alguns casos há uma interface ou um substituto simplificado no código.
+  </div>
+</div>
+
+<h3>Os pontos de integração, um a um</h3>
+<p>As integrações disponíveis usam <b>tópicos no broker</b> e <b>downloads HTTP</b>. O Launcher reproduz as mensagens de que o Engine precisa para rodar sem o Testbed. As integrações previstas na tabela abaixo ainda precisam ser conectadas aos serviços correspondentes.</p>
+<div class="figure"><svg id="svg-sockets" viewBox="0 0 1000 370"></svg>
+  <div class="caption">O diagrama mostra as mensagens pelo broker e os downloads HTTP. No modo autônomo, o Launcher ocupa as conexões da AoP e do Private Base Manager.</div>
+</div>
+
+<table class="card" style="padding:0;overflow:hidden">
+  <thead><tr><th>Parte da plataforma</th><th>O que envia ou recebe</th><th>Situação aqui</th></tr></thead>
+  <tbody>
+    <tr><td><b>AoP</b></td><td>Retém <code>aop/{service}/currentApp</code> e <code>…/{app}/path</code>; serve o pacote da aplicação por HTTP.</td><td><span class="pill p-platform">existe</span><div class="st">o Launcher a substitui</div></td></tr>
+    <tr><td><b>Private Base Manager</b></td><td>Transforma comandos de edição vindos da transmissão em edições de <b>escopo de documento</b> em <code>{doc}/edit</code>. Exemplo: um programa ao vivo adiciona uma enquete.</td><td><span class="pill p-designed">previsto</span><div class="st">o Launcher o substitui</div></td></tr>
+    <tr><td><b>TV 3.0 WebServices</b></td><td>Uma ponte publica edições de <b>escopo de apresentação</b> e lê <code>edit/result</code>; repassa as mensagens WebSocket dos dispositivos remotos (A.31–A.33) para os tópicos dos seus nós.</td><td><span class="pill p-designed">previsto</span></td></tr>
+    <tr><td><b>Interaction Modules</b></td><td>Publicam <b>Reconhecimentos</b> (uma pose de mão, uma palavra falada) em <code>aop/{service}/multimodal/…</code>.</td><td><span class="pill p-player">mock construído</span><div class="st">(Python, câmera)</div></td></tr>
+    <tr><td><b>Dispositivos remotos</b></td><td>Celulares que apresentam sua própria cópia de alguns nós (por exemplo, uma pergunta de quiz por celular).</td><td><span class="pill p-designed">previsto</span><div class="st">módulo do Kernel pronto, ainda sem dispositivos</div></td></tr>
+    <tr><td><b>Sensory Effect Renderer, Persistent Media Player</b></td><td>Comandados por instruções do Engine através de adaptadores do Shell.</td><td><span class="pill p-designed">previsto</span><div class="st">os adaptadores descartam as instruções</div></td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ 4 -->
+<h2 id="wire"><span class="num">4</span>O que trafega no broker</h2>
+<p>
+  O broker nunca vê o documento NCL em si. Ele carrega uma <b>projeção</b> dele: a lista de nós e, para cada
+  nó, o estado dos seus eventos e os valores das suas propriedades. Cada fato tem seu próprio tópico, então um componente
+  interessado em um único vídeo assina apenas os tópicos desse vídeo.
+</p>
+<div class="topic-tree">
+<table class="ttable">
+  <thead><tr><th>Tópico</th><th>Tipo</th><th>Publicado por</th><th>Conteúdo</th></tr></thead>
+  <tbody>
+    <tr class="grp"><td class="tp"><span class="br"></span><span class="seg t-aop">aop/tv-service-01/</span></td><td></td><td class="pub"></td><td class="tx">o serviço de TV</td></tr>
+    <tr><td class="tp"><span class="br">├─ </span><span class="seg t-aop">currentApp</span></td><td><span class="tk ret">retido</span></td><td class="pub">AoP / Launcher</td><td class="tx">qual aplicação está ativa</td></tr>
+    <tr class="grp"><td class="tp"><span class="br">└─ </span><span class="seg t-aop">quiz/</span></td><td></td><td class="pub"></td><td class="tx">uma aplicação</td></tr>
+    <tr><td class="tp"><span class="br">   ├─ </span><span class="seg t-aop">path</span></td><td><span class="tk ret">retido</span></td><td class="pub">AoP / Launcher</td><td class="tx">URL dos arquivos da aplicação</td></tr>
+    <tr class="grp"><td class="tp"><span class="br">   └─ </span><span class="seg t-doc">doc/</span></td><td></td><td class="pub"></td><td class="tx">o documento em execução</td></tr>
+    <tr><td class="tp"><span class="br">      ├─ </span><span class="seg t-doc">nodes</span></td><td><span class="tk ret">retido</span></td><td class="pub">Engine</td><td class="tx">todos os nós: id, tipo, mime, src</td></tr>
+    <tr class="grp"><td class="tp"><span class="br">      ├─ </span><span class="seg t-node">show/video1/</span></td><td></td><td class="pub"></td><td class="tx">um nó</td></tr>
+    <tr class="grp"><td class="tp"><span class="br">      │  ├─ </span><span class="seg t-ev">presentationEvent/</span></td><td></td><td class="pub"></td><td class="tx">um evento desse nó</td></tr>
+    <tr><td class="tp"><span class="br">      │  │  ├─ </span><span class="seg t-leaf">state</span></td><td><span class="tk ret">retido</span></td><td class="pub">Engine</td><td class="tx"><code>sleeping</code> · <code>occurring</code> · <code>paused</code></td></tr>
+    <tr><td class="tp"><span class="br">      │  │  ├─ </span><span class="seg t-leaf">actionNotification</span></td><td><span class="tk inst">instante</span></td><td class="pub">Engine</td><td class="tx"><code>{"action":"start","from":4.2}</code></td></tr>
+    <tr><td class="tp"><span class="br">      │  │  └─ </span><span class="seg t-leaf">eventNotification</span></td><td><span class="tk inst">instante</span></td><td class="pub">Player</td><td class="tx"><code>{"transition":"stops"}</code> (fim natural)</td></tr>
+    <tr><td class="tp"><span class="br">      │  └─ </span><span class="seg t-leaf">width/attributionEvent/value</span></td><td><span class="tk ret">retido</span></td><td class="pub">Engine</td><td class="tx"><code>{"fraction":0.5,"px":960}</code></td></tr>
+    <tr><td class="tp"><span class="br">      ├─ </span><span class="seg t-leaf">keyEvent/eventNotification</span></td><td><span class="tk inst">instante</span></td><td class="pub">Player</td><td class="tx">uma tecla pressionada</td></tr>
+    <tr><td class="tp"><span class="br">      └─ </span><span class="seg t-leaf">edit</span></td><td><span class="tk inst">instante</span></td><td class="pub">Private Base Manager, WebServices</td><td class="tx">um comando de edição</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="grid g2" style="margin-top:18px">
+  <div class="callout amber" style="margin:0"><b>Como a retenção é usada</b>Tudo o que <i>continua verdadeiro depois</i> (um estado, um valor, a lista de nós) é <b>retido</b>, para que quem assina mais tarde o receba. Tudo o que é <i>um instante</i> (uma ação, um relato, uma tecla, uma edição) não é.</div>
+  <div class="callout green" style="margin:0"><b>O que fica fora das mensagens de apresentação</b>O modelo completo do documento e o código Lua ficam no Engine; as mídias são baixadas por HTTP. Uma edição recebe um resultado em <code>edit/result</code>. Os diagnósticos detalhados ficam nos logs e nas métricas, sem virar conteúdo apresentado pelo Player.</div>
+</div>
+
+<!-- ============================================================ 5 -->
+<h2 id="engine"><span class="num">5</span>Dentro do Engine: um Kernel envolto por um Shell</h2>
+<p>
+  Dentro do Engine, o <b>Kernel</b> concentra as regras de execução e o <b>Shell</b> cuida da comunicação com o ambiente: rede, arquivos, relógio e execução de scripts Lua. Essa separação segue a ideia de <i>functional core, imperative shell</i>: manter as decisões num núcleo que pode ser testado e deixar a entrada e saída de dados (E/S) na camada externa.
+</p>
+
+<div class="figure">
+  <svg id="svg-onion" viewBox="-105 -45 1085 1015"></svg>
+  <div class="caption">
+    O <b style="color:var(--kernel)">Kernel</b> (centro) guarda as regras de execução implementadas, sem acessar diretamente rede, arquivos ou relógio.
+    O <b style="color:var(--shell)">Shell</b> (anel) é a única parte que fala com o mundo externo: a rede, os arquivos, o relógio e o Lua.
+    A comunicação entre os dois usa <b>entradas e saídas tipadas</b>. Há também uma consulta síncrona ao Lua, descrita abaixo. Cada seta azul mostra de que parte do Shell vem uma <b>entrada</b>
+    (todas passam pela caixa de entrada, uma de cada vez), e cada seta roxa mostra para qual parte vai uma <b>saída</b>.
+    O <b style="color:var(--parser)">Parser</b> fica ao lado e transforma texto num documento verificado.
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card" style="border-top:6px solid var(--kernel)">
+    <h3 style="margin-top:0;color:var(--kernel)">Como o Kernel funciona hoje</h3>
+    <ul style="margin:0;padding-left:20px">
+      <li><b>Nenhum relógio.</b> Ele nunca pergunta “que horas são?”. O tempo lhe é entregue como entrada.</li>
+      <li><b>Nenhuma E/S.</b> Nada de rede, arquivos ou impressão.</li>
+      <li><b>Nenhum lock, nenhuma thread.</b> Uma entrada por vez, executada até o fim.</li>
+      <li><b>Nenhuma mudança escondida.</b> Ele recebe um estado e devolve um estado <i>novo</i>; o antigo fica intacto.</li>
+    </ul>
+    <p style="margin-bottom:0">Os testes de conformidade verificam que a chamada preserva o estado recebido e que repeti-la produz o mesmo resultado. Quando há consulta ao Lua, o teste registra a resposta e a repete também.</p>
+  </div>
+  <div class="card" style="border-top:6px solid var(--shell)">
+    <h3 style="margin-top:0;color:var(--shell)">O Shell faz toda a E/S</h3>
+    <ul style="margin:0;padding-left:20px">
+      <li><b>Adaptador do broker</b>: o único código que conhece nomes de tópicos; traduz mensagens ⇄ entradas/saídas tipadas.</li>
+      <li><b>Caixa de entrada</b>: carimba a hora em cada entrada e as enfileira.</li>
+      <li><b>Serviço de timer</b>: dorme até o próximo horário pedido pelo Kernel e então o acorda.</li>
+      <li><b>Host NCLua</b>: executa os scripts Lua e repassa seus desenhos no canvas.</li>
+      <li><b>Carregador de pacotes</b>: baixa a aplicação e executa o Parser.</li>
+      <li><b>Métricas</b>: publica quanto tempo levou cada reação.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout amber"><b>Comparado às engines anteriores</b>
+  O Ginga-NCL 0.13.6 espalhava o estado da apresentação por várias threads: uma fila global de notificações de elos com sua própria thread,
+  uma thread por atraso e uma thread por exibidor para cronometrar as âncoras, todas coordenadas por mutexes. O ginga 1.x trocou esse modelo
+  (que o próprio ChangeLog chama de <i>callback-thread-based</i>) por um motor reativo de thread única, e o Ambulant, player de SMIL do CWI,
+  também preferiu uma fila de eventos a “threads por todo lado”. Sigo a mesma direção e dou mais um passo: separo as regras do NCL (o Kernel)
+  de toda a E/S (o Shell). Assim o Kernel pode ser testado sem rede, sem relógio e sem navegador.
+</div>
+
+<div class="callout blue"><b>A consulta ao Lua</b>Se uma condição de elo precisa ler uma propriedade mapeada para uma função Lua, o Kernel consulta o host NCLua e espera a resposta na mesma Reação. O código limita essa espera a 500&nbsp;ms. Esse caminho atende à leitura prevista em <a href="../norm/A.4.5-expected-behavior-of-imperative-code-engines-in-tv-3-0-ginga-ncl-applications.md">A.4.5, p.&nbsp;188</a>; as demais trocas com os scripts passam por entradas e saídas.</div>
+
+<h3>O que atravessa a fronteira</h3>
+<div class="grid g2">
+  <div class="card">
+    <span class="pill p-shell">Entradas → Kernel</span>
+    <ul style="padding-left:20px;margin-bottom:0">
+      <li>Um <b>relato</b> do Player: “o video1 terminou”, “a exibição começou”</li>
+      <li>Uma <b>tecla</b> ou um <b>Reconhecimento</b> (gesto, palavra)</li>
+      <li>Um <b>comando de edição</b> (já com a gramática verificada)</li>
+      <li>Uma <b>postagem de script</b> Lua</li>
+      <li>O <b>registro de display</b> do Player surgindo ou sumindo</li>
+      <li>Um <b>documento recém-carregado</b></li>
+      <li><b>O próprio tempo</b>: “avance até t”</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="pill p-kernel">Kernel → Saídas</span>
+    <ul style="padding-left:20px;margin-bottom:0">
+      <li>As <b>mudanças a publicar</b> (a mudança líquida): só os nós cujo estado ou valores mudaram</li>
+      <li><b>Instruções</b> para scripts Lua e outros exibidores</li>
+      <li><b>Resultados de edição</b>: aplicada ou ignorada</li>
+      <li><b>NextDue</b>: “me acorde em t”</li>
+      <li>Um <b>registro de trabalho</b> e <b>diagnósticos</b> para as métricas</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ 6 -->
+<h2 id="reaction"><span class="num">6</span>Uma Reação</h2>
+<p>
+  Tudo o que o Kernel faz acontece em <b>Reações</b>. Uma entrada chega e o Kernel processa <i>todas</i> as suas
+  consequências numa ordem fixa (elos disparando, mídias iniciando, composições derivando seu estado). Depois devolve um
+  único lote de saídas. O Shell termina uma Reação antes de processar a próxima entrada. As mensagens refletem o resultado final dessa Reação, mas chegam ao Player separadamente: o MQTT não transforma o lote numa atualização atômica da tela.
+</p>
+<div class="figure"><svg id="svg-reaction" viewBox="0 -40 1000 340"></svg>
+  <div class="caption">Uma Reação é uma função: <b>(estado, entrada) → (novo estado, saídas)</b>. O Shell guarda o estado mais novo e o devolve junto com a próxima entrada. O Shell publica as saídas, espera o broker confirmar cada mensagem e só então publica a métrica da Reação.</div>
+</div>
+
+<!-- ============================================================ 7 -->
+<h2 id="time"><span class="num">7</span>O Kernel não tem relógio: o Shell traz a hora</h2>
+<p>
+  O Kernel nunca olha o relógio. Toda vez que termina uma Reação, ele diz ao Shell <b>quando precisa ser acordado</b>
+  (por exemplo: “às 3,1 s um trecho do vídeo começa”). O Shell arma um <b>temporizador</b> para esse instante e aguarda esse instante ou a chegada de outra entrada.
+  Quando o temporizador vence, o Shell entrega ao Kernel uma entrada “avance até 3,1 s”, do mesmo jeito que entrega uma tecla.
+  Por isso trato <b>o tempo como só mais uma entrada</b>.
+</p>
+<p>
+  A alternativa comum é um <b>laço de tiques</b>: acordar a cada poucos milissegundos e conferir se algo venceu, mesmo quando nada aconteceu.
+  É o modelo do ginga 1.x, em que o tempo só avança quando o programa hospedeiro chama <code>sendTick</code> e todos os objetos avançam juntos.
+  O Ginga-NCL 0.13.6 fazia o oposto: cada atraso e cada âncora tinham uma thread própria dormindo sobre o relógio de parede.
+  Aqui não existe laço de tiques nem thread por atraso. O Shell só acorda quando há trabalho de verdade, e um horário nunca dispara adiantado.
+  E como o Kernel não lê o relógio, a mesma sequência de entradas sempre produz o mesmo resultado, o que torna os testes reproduzíveis.
+</p>
+<div class="figure"><svg id="svg-time" viewBox="0 0 1000 470"></svg>
+  <div class="caption">Em cima: a conversa entre Kernel e Shell. O temporizador do Shell e uma tecla do espectador entram pela mesma porta. Embaixo: cinco segundos de uma aplicação. O Shell dorme entre os eventos e acorda seis vezes, cada uma para uma Reação real. Um laço de tiques de 50&nbsp;ms teria acordado cem vezes.</div>
+</div>
+<div class="callout blue"><b>O início pedido e o início exibido</b>O Engine pede o início da mídia; o Player informa quando a exibição começou. Quando há um Player registrado, o Engine usa esse relato para liberar o início do evento, com uma espera máxima para evitar que um relato ausente bloqueie a apresentação. Sem Player registrado, o caminho de execução pode avançar sem essa confirmação. A norma associa o início do evento de apresentação ao início da exibição das unidades de informação (<a href="../norm/A.3.9-ncl-connectors-api.md">A.3.9, p.&nbsp;127</a>).</div>
+
+<!-- ============================================================ 8 -->
+<h2 id="kernel"><span class="num">8</span>Dentro do Kernel: módulos com responsabilidades separadas</h2>
+<p>
+  O Kernel é dividido em <b>módulos</b>, cada um dono de uma parte da norma NCL. Quando a norma dá nome a um
+  componente (o Interaction Manager, o Context Manager), o módulo usa esse nome. Na organização atual, <b>os módulos trocam pedidos pelo compositor, sem importar uns aos outros</b>. Isso ajuda a localizar e testar mudanças. Cada módulo trabalha de três maneiras:
+</p>
+<div class="grid g3">
+  <div class="card"><b>1 · Possuir</b><br>seu próprio pedaço de estado, que ninguém mais pode mudar.</div>
+  <div class="card"><b>2 · Olhar</b><br>todo o resto através de <b>visões somente leitura</b>.</div>
+  <div class="card"><b>3 · Pedir</b><br>devolvendo <b>requisições</b> (“inicie o video1”) ao compositor, que as entrega.</div>
+</div>
+
+<div class="figure">
+  <div class="grid" style="grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); gap:18px; align-items:center">
+    <svg id="svg-modules" viewBox="0 0 760 740"></svg>
+    <div class="card" id="module-detail" style="box-shadow:none">
+      <h4>Clique num módulo</h4>
+      <div class="norm">Cada círculo é um módulo do Kernel. Clique para ver o que ele possui e qual parte da norma NCL ele implementa.</div>
+    </div>
+  </div>
+  <div class="caption">O <b>compositor</b> no centro é um laço sobre a <b>tabela de Reação</b>, que diz, para cada tipo de mensagem, quais módulos a ouvem e em que ordem. Os raios levam requisições para dentro e para fora. O anel claro é a <code>view.Presentation</code>, a janela somente leitura que todo módulo usa para olhar o estado de execução.</div>
+</div>
+
+<h3>A tabela de Reação em ação: uma transição, muitos ouvintes</h3>
+<p>
+  Quando o <b>Controle de apresentação</b> muda o estado de um evento (digamos, <i>o video1 começa</i>), ele não avisa ninguém diretamente.
+  Ele emite uma única requisição <code>Transitioned</code>, e a tabela de Reação a entrega a cada ouvinte <b>numa ordem fixa</b>:
+</p>
+<div class="relay" id="relay"></div>
+<p>
+  Se um ouvinte emitir algo próprio (os Elos disparam um elo e pedem para iniciar o <i>menu</i>), o compositor executa isso
+  <b>até o fim primeiro</b>, em profundidade, antes que o próximo ouvinte saiba do video1. Essa ordem influencia o resultado da execução e está concentrada numa tabela, também reproduzida na documentação.
+</p>
+<div class="callout amber"><b>A ordem dos elos nas engines anteriores</b>
+  A norma não diz em que ordem rodam os elos disparados pelo mesmo evento. No Ginga-NCL 0.13.6, cada condição satisfeita entrava numa fila
+  global esvaziada por outra thread, então a ordem entre elos dependia, na prática, da ordem dos endereços de memória. No ginga 1.x, uma reação é uma
+  pilha processada em profundidade, mas os elos irmãos avaliam suas condições sobre o estado anterior ao disparo de qualquer um deles.
+  Adotei a disciplina do kernel Smix: em profundidade, numa ordem fixa, com cada elo vendo o que os anteriores causaram. O mesmo documento e as mesmas
+  entradas sempre dão o mesmo resultado.
+</div>
+
+<h3>As transições de evento ficam no Controle de apresentação</h3>
+<p>
+  O <b>Controle de apresentação</b> é o único módulo que aplica a tabela de máquina de estados da norma (Tabela A.22:
+  <i>dormindo → ocorrendo → pausado…</i>). Todos os outros módulos <i>decidem</i> algo e <i>pedem</i> que ele aja. A Preparação decide quando um
+  buffer está pronto, a Espera de exibição decide quando a tela alcançou o conteúdo, os Elos decidem qual elo dispara. Assim a
+  máquina de estados fica num lugar só.
+</p>
+<div class="figure"><svg id="svg-statemachine" viewBox="0 0 1000 250"></svg>
+  <div class="caption">A máquina de estados de evento que todo nó segue (Tabela A.22 do NCL 4.0, simplificada). Só o Controle de apresentação move um nó por essas setas.</div>
+</div>
+
+<h3>O estado do Kernel: três partes principais</h3>
+<div class="layers3">
+  <div class="doclayer"><span class="pill p-parser">vem do Parser</span><h4 style="margin-top:8px">Documento mantido</h4><div class="formula">o documento vinculado + edições de escopo de documento (vindas da transmissão)</div></div>
+  <div class="doclayer"><span class="pill p-kernel">o que está tocando</span><h4 style="margin-top:8px">Documento apresentado</h4><div class="formula">o documento mantido + edições de escopo de apresentação (do Lua, dos WebServices). Descartado quando a apresentação para.</div></div>
+  <div class="doclayer"><span class="pill p-player">ao vivo</span><h4 style="margin-top:8px">Modelo de execução</h4><div class="formula">uma entrada por instância em exibição: estados de evento, ocorrências, valores de propriedades, posições de reprodução (<i>playheads</i>).</div></div>
+</div>
+<p class="caption" style="margin-top:12px">O Kernel copia o estado recebido e trabalha nessa cópia. A edição é validada antes de substituir os documentos em uso; se for rejeitada, seu conteúdo não é incorporado.</p>
+<p>
+  O Ginga-NCL 0.13.6 também separava o documento da execução: guardava o documento NCM numa <b>base privada</b> e, ao lado, os
+  <b>objetos de execução</b> gerados a partir dele. Uma edição atualizava primeiro a base e depois os objetos, em dois passos. O ginga 1.x tem uma
+  árvore só, montada pelo parser, e não aceita edições. Aqui uma edição produz valores novos, e o Kernel só os adota se o documento editado passar inteiro por todas as verificações.
+</p>
+
+<!-- ============================================================ 9 -->
+<h2 id="parser"><span class="num">9</span>O Parser: verificação em etapas</h2>
+<p>
+  Antes de qualquer execução, o texto de um documento NCL passa por uma sequência de etapas. Cada etapa verifica uma classe de erro,
+  e <b>reúne os diagnósticos que consegue encontrar</b>, em vez de interromper a validação na primeira falha
+  (como faz o parser do ginga 1.x). Um XML malformado impede a construção de uma árvore confiável para aquele arquivo; nesse caso, as verificações seguintes não podem ser feitas nele.
+  Só um documento sem erros vira um <b>documento vinculado</b>: dados tipados em que toda referência por <code>id</code> virou uma ligação direta.
+</p>
+<div class="figure"><svg id="svg-parser" viewBox="0 0 1000 330"></svg>
+  <div class="caption">As regras de gramática ficam numa <b>tabela de dados</b>, com uma entrada por elemento NCL e referência ao Anexo&nbsp;A. Um verificador comum percorre o documento e aplica essas regras. As mesmas linhas geram a referência legível de regras <code>docs/ncl-rules.md</code>.</div>
+</div>
+<pre class="card mono" style="font-size:13.5px;overflow-x:auto;margin-top:0">main.ncl:18:39: error: "vidoe/mp4" is not a MIME type          [see docs/ncl-rules.md#media]        ← gramática
+main.ncl:18:12: error: id "intro" is already used at line 17     [see docs/ncl-rules.md#duplicate-id] ← regra de árvore
+main.ncl:22:13: error: role "begin" is not in connector "onEndStart" [see docs/ncl-rules.md#bind-role] ← regra vinculada</pre>
+
+<!-- ============================================================ 10 -->
+<h2 id="walk"><span class="num">10</span>Passo a passo</h2>
+<div class="tabs" data-tabs="walk">
+  <button class="on" data-pane="w-open">Abrindo uma aplicação</button>
+  <button data-pane="w-key">Uma tecla dispara um elo</button>
+  <button data-pane="w-edit">Uma edição ao vivo da transmissão</button>
+</div>
+
+<div class="tabpane on" id="w-open">
+<p>Todo caso de uso começa aqui. Repare no <b>registro de tela (display)</b>: o Player se anuncia primeiro, então o Engine espera haver uma tela antes de iniciar qualquer coisa.</p>
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant L as Launcher / AoP
+  participant B as Broker MQTT
+  participant S as Engine · Shell
+  participant K as Engine · Kernel
+  participant P as Player
+  P->>B: "Estou aqui, minha tela é 1920×1080" (registro de display retido)
+  L->>B: path = http://…/quiz/ (retido)
+  L->>B: currentApp = quiz (retido)
+  B->>S: currentApp, path
+  S->>L: HTTP GET main.ncl
+  S->>S: Parser: sintaxe → gramática → regras → vinculação
+  S->>K: entrada: documento vinculado
+  K->>K: monta o estado, inicia as portas do body
+  K-->>S: saídas: lista de nós, valores, "prepare video1", "inicie video1"
+  S->>B: publica tudo, espera as confirmações do broker
+  B->>P: lista de nós, valores, ações
+  P->>L: HTTP GET das mídias
+  P->>B: "video1 está na tela" (displayBegan)
+  B->>S: relato
+  S->>K: entrada: displayBegan
+  K->>K: video1 → occurring, elos onBegin disparam
+  K-->>S: mudança líquida
+  S->>B: estado do video1 = occurring, ...
+</pre>
+</div>
+
+<div class="tabpane" id="w-key">
+<p>Uma tecla é uma entrada e, portanto, uma Reação. O elo, o início da mídia, o estado da composição e a mudança líquida acontecem todos dentro dela.</p>
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor V as Espectador
+  participant P as Player
+  participant B as Broker MQTT
+  participant S as Engine · Shell
+  box rgb(240,236,255) Kernel (uma Reação)
+  participant I as Interação
+  participant LK as Elos
+  participant PC as Controle de apresentação
+  participant O as Saída
+  end
+  V->>P: aperta VERMELHO
+  P->>B: keyEvent {starts, RED}
+  B->>S: tecla
+  S->>I: entrada carimbada pela caixa de entrada
+  I->>LK: Selected(RED)
+  LK->>LK: encontra elos com condição onSelection RED
+  LK->>PC: requisição: inicie menu
+  PC->>PC: menu: sleeping → occurring (Tabela A.22)
+  PC->>LK: Transitioned (ouvintes, na ordem da tabela)
+  PC->>O: Transitioned
+  O-->>S: mudança líquida: ações e estado do menu
+  S->>B: publica, depois a métrica da Reação
+  B->>P: inicie menu
+</pre>
+</div>
+
+<div class="tabpane" id="w-edit">
+<p>Uma emissora adiciona uma enquete que nunca esteve na aplicação. O Shell verifica a gramática; o Kernel verifica de novo o documento editado inteiro. <b>Qualquer erro rejeita o comando inteiro</b> e nada muda. O ginga 1.x não tem esse caminho: não processa comandos de edição.</p>
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant PBM as Private Base Manager (Launcher)
+  participant B as Broker MQTT
+  participant S as Engine · Shell
+  participant K as Engine · Kernel (Edição)
+  participant P as Player
+  PBM->>B: {doc}/edit: addNode "poll"
+  B->>S: edição
+  S->>S: Pré-verificação: gramática do fragmento
+  alt gramática quebrada
+    S->>B: edit/result: ignored
+  else gramática ok
+    S->>K: entrada: edição
+    K->>K: aplica em cópias dos documentos mantido e apresentado
+    K->>K: reverifica: regras de árvore, vinculação, regras vinculadas
+    alt qualquer erro
+      K-->>S: edit/result: ignored (+ diagnósticos na métrica)
+    else tudo ok
+      K->>K: troca pelos novos documentos, os elos reagem
+      K-->>S: mudança líquida + edit/result: applied
+      S->>B: publica
+      B->>P: o novo nó da enquete
+    end
+  end
+</pre>
+</div>
+
+<!-- ============================================================ 11 -->
+<h2 id="compare"><span class="num">11</span>Comparação com outras engines NCL</h2>
+<p>
+  A norma especifica o comportamento de um formatador e de seus exibidores de mídia, mas deixa a arquitetura livre: o Anexo&nbsp;A diz que não pretende
+  padronizar a API do motor de apresentação (A.4.1, p.&nbsp;178). Por isso, cada implementação fez escolhas diferentes. A tabela reúne as comparações feitas
+  ao longo da página. As colunas das outras engines descrevem o código delas, lido na tag <code>v0.13.6</code> do Ginga-NCL e no commit <code>1bde907</code> do ginga.
+</p>
+<div class="card" style="padding:0;overflow-x:auto">
+<table class="cmp">
+  <thead><tr><th style="width:150px"></th><th>Ginga-NCL 0.13.6<small>PUC-Rio · C++ · 2010–2015</small></th><th>ginga 1.x<small>TeleMídia · C++ · 2015–2024</small></th><th class="mine">Este projeto<small>Go · NCL 4.0</small></th></tr></thead>
+  <tbody>
+    <tr><td><b>Formatador e exibidores</b></td>
+      <td>Mesmo processo. Cada exibidor fica atrás de um adaptador escolhido por tipo MIME. Alguns, como o de Lua, podem ir para outro processo.</td>
+      <td>Mesmo processo. Cada mídia tem um exibidor que desenha com Cairo quando o programa hospedeiro pede.</td>
+      <td class="mine">Processos separados: o Engine só decide, o Player só renderiza, e os dois conversam pelo broker MQTT da plataforma.</td></tr>
+    <tr><td><b>Concorrência</b></td>
+      <td>Callbacks e threads: fila global de notificações com uma thread, uma thread por atraso, uma por exibidor para as âncoras, mutexes.</td>
+      <td>Uma thread. Todos os métodos da API são chamados pela mesma thread do programa hospedeiro.</td>
+      <td class="mine">Kernel sem threads nem locks. O Shell serializa as entradas numa fila única e roda uma Reação por vez.</td></tr>
+    <tr><td><b>Tempo</b></td>
+      <td>Relógio de parede, com threads dormindo até cada atraso ou âncora.</td>
+      <td>Tiques externos (<code>sendTick</code>): o tempo só anda quando o hospedeiro manda, em lockstep.</td>
+      <td class="mine">Uma entrada “avance até t”. O Kernel devolve o próximo horário e o Shell só acorda nele. Sem tiques.</td></tr>
+    <tr><td><b>Ordem dos elos</b></td>
+      <td>Assíncrona, por fila. Na prática, a ordem depende dos endereços de memória.</td>
+      <td>Pilha em profundidade. Os elos irmãos avaliam o estado de antes do disparo.</td>
+      <td class="mine">Em profundidade, numa ordem fixa dada pela tabela de Reação. Cada elo vê o que os anteriores causaram.</td></tr>
+    <tr><td><b>Modelo do documento</b></td>
+      <td>Dois: o documento NCM na base privada e os objetos de execução gerados dele.</td>
+      <td>Um: a árvore de objetos montada pelo parser.</td>
+      <td class="mine">Documento mantido, documento apresentado e modelo de execução. Cada chamada trabalha numa cópia do estado, preservando o recebido.</td></tr>
+    <tr><td><b>Edição ao vivo</b></td>
+      <td>Sim. Aplicada à base privada e depois aos objetos de execução, em dois passos.</td>
+      <td>Não. O processamento do fluxo de transporte, que traz as edições, foi removido.</td>
+      <td class="mine">Sim. Aplicada a cópias e reverificada inteira. Qualquer erro rejeita a edição sem efeito.</td></tr>
+    <tr><td><b>NCLua</b></td>
+      <td>Um exibidor Lua atrás de um adaptador, com as notificações enfileiradas na thread do adaptador.</td>
+      <td>No mesmo processo e na mesma thread. O que o script posta vira uma ação no tique seguinte.</td>
+      <td class="mine">No Shell do Engine. O que o script posta vira uma entrada, e ler uma propriedade mapeada numa função é a única chamada síncrona do Kernel.</td></tr>
+    <tr><td><b>Documento aninhado</b></td>
+      <td>Um formatador filho que se comporta como exibidor, sem atomicidade com o pai.</td>
+      <td>Não há exibidor para esse tipo de mídia.</td>
+      <td class="mine">Um estado de Kernel dentro do estado do pai, avançado na mesma Reação.</td></tr>
+    <tr><td><b>Erros no documento</b></td>
+      <td>Não levantado.</td>
+      <td>O parser para no primeiro erro.</td>
+      <td class="mine">Diagnósticos reunidos, com arquivo:linha:coluna; um XML malformado limita as verificações.</td></tr>
+    <tr><td><b>Motivação declarada</b></td>
+      <td>Componentização para novos transportes e ambientes, reuso e tolerância a falhas.</td>
+      <td>Ser embutível, com thread única e sincronização determinística.</td>
+      <td class="mine">Implementar NCL&nbsp;4.0 com compatibilidade com o Testbed da TV&nbsp;3.0, distribuição via broker e facilidade de manutenção e expansão.</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="grid g2" style="margin-top:22px">
+  <div class="callout" style="margin:0"><b>O que herdei</b>A divisão entre formatador e exibidores, que a norma e o guia de implementação da PUC-Rio já descrevem.
+  A reação executada até o fim, do ginga 1.x e do Smix. A gramática como tabela de dados, que o ginga 1.x também usa.</div>
+  <div class="callout amber" style="margin:0"><b>O que mudei</b>O processo único virou dois programas ligados por um broker. As threads e os tiques viraram
+  uma entrada de tempo com horários exatos. O Kernel passou a trabalhar sobre cópias do estado; uma edição rejeitada não substitui os documentos em uso.</div>
+</div>
+<p class="caption">Fontes: <code>docs/research/arch/ginga-engines.md</code> (decomposição de cada engine) e <code>docs/research/link-evaluation-order.md</code> (ordem dos elos).
+Esta comparação é de arquitetura. Não medi o desempenho das outras engines.</p>
+
+<!-- ============================================================ 12 -->
+<h2 id="guardrails"><span class="num">12</span>Como a organização do código é verificada</h2>
+<p>O <code>make check</code>, executado pelo hook de pré-commit e pela CI, inclui verificações das dependências entre pacotes. Elas ajudam a manter a separação de responsabilidades adotada hoje. A tabela de dependências registra as ligações permitidas e suas exceções; os testes verificam o comportamento:</p>
+<div class="grid g2">
+  <div class="card rule"><div class="ico" style="background:var(--kernel-soft)">1</div><div><b>Rede e arquivos ficam fora do Kernel e do Parser.</b><br>A verificação restringe os pacotes que eles importam. O tempo chega como dado, e o Shell fornece os textos ao Parser.</div></div>
+  <div class="card rule"><div class="ico" style="background:var(--kernel-soft)">2</div><div><b>Os módulos do Kernel não importam uns aos outros.</b><br>O compositor encaminha pedidos pela tabela de Reação. As regras de dependência ajudam a deixar as decisões de NCL nos módulos responsáveis.</div></div>
+  <div class="card rule"><div class="ico" style="background:var(--shell-soft)">3</div><div><b>Só o adaptador do broker conhece o protocolo.</b><br>Os nomes de tópicos ficam num único pacote. O resto do Engine vê valores tipados.</div></div>
+  <div class="card rule"><div class="ico" style="background:var(--parser-soft)">4</div><div><b>As etapas do Parser não pulam etapas.</b><br>Cada etapa importa só a representação que consome. Só um módulo do Kernel, a Edição, pode chamar o Parser, para reverificar uma edição.</div></div>
+  <div class="card rule"><div class="ico" style="background:var(--player-soft)">5</div><div><b>Os testes usam a interface pública dos pacotes.</b><br>A verificação exige pacotes de teste externos, ajudando a testar o comportamento observável. Os casos de conformidade são dados: um pacote mínimo, entradas com horário e o resultado esperado, cada um citando a cláusula da norma.</div></div>
+  <div class="card rule"><div class="ico" style="background:var(--broker-soft)">6</div><div><b>Dependências permitidas ficam explícitas.</b><br>Uma ligação fora da tabela faz a verificação falhar. A correção precisa respeitar a separação atual ou acompanhar uma mudança de arquitetura aprovada.</div></div>
+</div>
+
+<h3>Quatro níveis de verificação</h3>
+<div class="figure"><svg id="svg-verify" viewBox="0 0 1000 220"></svg></div>
+
+<!-- ============================================================ 13 -->
+<h2 id="bench"><span class="num">13</span>Quanta carga ele aguenta?</h2>
+<p>
+  Esta seção apresenta uma execução registrada dos benchmarks. Antes dos números, é preciso saber <b>o que</b> foi medido:
+  são oito <b>cenários</b>, e cada um é um pequeno documento NCL construído para exercitar uma parte do Kernel.
+  Cada cenário tem um tamanho <b>N</b> (10, 50 ou 200), e N significa uma coisa diferente em cada um: elos, mídias, níveis de contexto, âncoras.
+</p>
+<h3>Como cada medição funciona</h3>
+<div class="bench-steps">
+  <div><span class="n">1</span><b>Monta</b> o documento do cenário com tamanho N.<br><span class="off">não cronometrado</span></div>
+  <div><span class="n">2</span><b>Leva</b> o documento até o ponto de partida (por exemplo, já em execução, esperando uma tecla).<br><span class="off">não cronometrado</span></div>
+  <div><span class="n">3</span><b>Entrega a entrada medida</b> e cronometra seu processamento. No cenário de carregamento, mede a abertura e o início da aplicação.<br><b style="color:var(--kernel)">⏱ cronometrado</b></div>
+</div>
+
+<h3>Os oito cenários</h3>
+<p>
+  Seis cenários são coisas que acontecem <b>a cada interação</b> (uma tecla, um seek, uma mídia terminando). Dois são operações
+  <b>raras</b>: abrir a aplicação e receber uma edição ao vivo. Os cenários não competem entre si, porque cada um mede um trabalho diferente.
+  A comparação que importa é <b>dentro de cada cenário</b>: quanto o tempo cresce quando N vai de 10 para 200.
+</p>
+<div class="shape-cards" id="shape-cards"></div>
+
+<h3>O resultado</h3>
+<p>
+  O inverso do tempo medido indica quantas <b>operações daquele cenário caberiam em um segundo</b>, se repetidas sem outros custos. É uma referência para comparar os cenários e seus tamanhos, não uma medição da taxa de eventos do sistema completo. O cenário de carregamento inclui leitura e validação do documento, além do início da execução.
+</p>
+<div class="callout amber" id="bench-meta"><b>Sobre esta execução</b>…</div>
+
+<div class="kpis" id="kpis"></div>
+
+<h3>Operações por segundo, por cenário e tamanho N</h3>
+<div class="bench-controls">
+  <div class="tabs" data-metric>
+    <button class="on" data-m="rps">Operações / segundo</button>
+    <button data-m="ms">Milissegundos por operação</button>
+    <button data-m="kb">Memória alocada por operação (KB)</button>
+  </div>
+</div>
+<div class="figure"><svg id="svg-bench" viewBox="0 0 1000 700"></svg>
+  <div class="caption">Escala logarítmica: cada linha de grade é dez vezes a anterior. As linhas tracejadas marcam as taxas necessárias para reagir a um evento <b>a cada quadro</b> a 30 e 60 quadros por segundo.</div>
+</div>
+
+<h3>Cabem dentro de um quadro de vídeo?</h3>
+<p>A 60 fps, um quadro dura <b>16,7&nbsp;ms</b>. Cada barra abaixo é uma operação medida em relação a esse intervalo. A comparação mostra quanto desse intervalo a operação medida ocupa. A rede, o broker e o Player também consomem tempo; caber nesse intervalo não garante uma apresentação a 60 fps.</p>
+<div class="figure"><svg id="svg-budget" viewBox="0 0 1000 590"></svg></div>
+
+<h3>Os números completos</h3>
+<div class="card" style="padding:0;overflow-x:auto">
+<table id="bench-table"><thead><tr>
+  <th>Cenário</th><th class="num">N</th><th class="num">Mediana</th><th class="num">Operações / s (estimativa)</th><th class="num">% de um quadro (60 fps)</th><th class="num">Memória alocada</th>
+</tr></thead><tbody></tbody></table>
+</div>
+
+
+<div class="callout blue" style="margin-top:26px"><b>Como ler estes números com honestidade</b>
+<ul style="margin:6px 0 0;padding-left:20px">
+  <li>Eles medem <b>processamento local</b>, incluindo carregamento e Parser no cenário de abertura, sem o broker, a rede ou o navegador. A latência de ponta a ponta soma esses custos.</li>
+  <li>A maioria dos cenários são <b>piores casos de propósito</b>: “200 elos disparam com uma tecla” ou “200 mídias iniciam numa Reação” é muito mais do que uma aplicação de TV típica faz de uma vez.</li>
+  <li>O Kernel copia seu estado a cada chamada para preservar o estado recebido. O custo dessa cópia tem uma issue de acompanhamento (#663); os tempos desta página, isoladamente, não mostram quanto cada função consome.</li>
+  <li>Não há números equivalentes das engines anteriores: não executei o Ginga-NCL 0.13.6 nem o ginga 1.x com estes documentos, então esta seção não compara desempenho.</li>
+  <li>Medianas de 6 amostras cada, obtidas com a ferramenta de benchmark do Go (<code>scripts/bench</code>). A saída bruta está salva em <code>engine/bench/</code>.</li>
+</ul></div>
+
+<!-- ============================================================ 14 -->
+<h2 id="run"><span class="num">14</span>Como rodar</h2>
+<p>Execute os comandos na raiz do repositório.</p>
+
+<h3>Uma aplicação local</h3>
+<p>Com Docker e Docker Compose instalados, copie sua pasta para <code>ncl-applications/</code>.
+  O arquivo de entrada precisa se chamar <code>main.ncl</code>. Mantenha as mídias, scripts e documentos importados
+  nos caminhos relativos usados pela aplicação. Exemplo:</p>
+<pre class="card mono" style="overflow-x:auto">ncl-applications/
+└── minha-app/
+    ├── main.ncl
+    ├── imagens/
+    ├── videos/
+    └── scripts/</pre>
+<p>As subpastas são apenas uma sugestão; o nome da pasta da aplicação é o usado em <code>APP</code>.</p>
+<pre class="card mono" style="overflow-x:auto">APP=minha-app docker compose up --build</pre>
+<p>Abra o Player em <a href="http://localhost:7855/">http://localhost:7855/</a>.
+  Para trocar de aplicação, use o Launcher em <a href="http://localhost:7858/">http://localhost:7858/</a>.</p>
+
+<h3>Assistir aos testes de integração</h3>
+<p>Com Go, Node, Docker, Google Chrome e a fonte Noto Sans instalados:</p>
+<pre class="card mono" style="overflow-x:auto">scripts/e2e -w -s tv-shopping tv-poll</pre>
+<p>O comando prepara a pilha e abre os cenários no Chrome, com o Player e o painel de acompanhamento.
+  Use <b>Again</b> para repetir e <b>Done</b> para avançar. O modo watch serve para observar; não gera um resultado de aprovação da suíte.</p>
+
+<h3>Integrado ao Testbed da TV 3.0</h3>
+<p>Com o Testbed e seu broker já ativos na rede Docker <code>ginga_net</code>, execute:</p>
+<pre class="card mono" style="overflow-x:auto">make up TV30=1 PLAYER=1</pre>
+<p>Isso inicia o Engine e o Player usando o broker do Testbed. A plataforma escolhe e fornece a aplicação.
+  Se precisar apenas do Engine, use <code>make up TV30=1</code>.</p>
+
+<!-- ============================================================ 15 -->
+<h2 id="glossary"><span class="num">15</span>Vocabulário</h2>
+<div class="card" style="padding:0">
+<table>
+  <tr><td style="width:210px"><b>NCL</b></td><td>Nested Context Language: a linguagem declarativa em XML para aplicações interativas de TV no Ginga.</td></tr>
+  <tr><td><b>Nó / mídia</b></td><td>Nó é um elemento da estrutura da aplicação. Um nó de mídia representa conteúdo, como vídeo, imagem ou Lua; um nó de composição agrupa outros nós.</td></tr>
+  <tr><td><b>Evento</b></td><td>Algo que acontece com um nó (sua apresentação, sua seleção, uma propriedade sendo atribuída), com uma máquina de estados: dormindo, ocorrendo, pausado.</td></tr>
+  <tr><td><b>Elo (Link)</b></td><td>Uma regra “quando <i>condição</i>, então <i>ações</i>”, por exemplo “quando a abertura terminar, inicie a pergunta”.</td></tr>
+  <tr><td><b>Reação</b></td><td>Tudo o que o Kernel faz em resposta a uma entrada, executado até o fim, produzindo um lote de saídas.</td></tr>
+  <tr><td><b>Kernel / Shell</b></td><td>O núcleo com as regras de execução implementadas / a camada externa que cuida da rede, dos arquivos, do relógio e da execução de Lua.</td></tr>
+  <tr><td><b>Tabela de Reação</b></td><td>A tabela que diz ao compositor quais módulos ouvem cada mensagem, e em que ordem.</td></tr>
+  <tr><td><b>Tópico retido</b></td><td>Um tópico MQTT cuja última mensagem o broker guarda e entrega a novos assinantes.</td></tr>
+  <tr><td><b>AoP</b></td><td>Application-oriented Platform: a camada da TV 3.0 que decide qual aplicação está ativa.</td></tr>
+  <tr><td><b>Launcher</b></td><td>O meu substituto da AoP, usado quando o sistema roda sem a plataforma TV 3.0.</td></tr>
+  <tr><td><b>Previsto</b></td><td>Uma integração ainda não disponível; pode haver uma interface ou um substituto simplificado no código.</td></tr>
+  <tr><td><b>Formatador</b></td><td>O nome que a norma e as engines anteriores dão ao programa que executa o documento. Aqui corresponde ao Engine.</td></tr>
+  <tr><td><b>Ginga-NCL 0.13.6</b></td><td>A implementação de referência do NCL 3.0 (PUC-Rio, C++, 2010–2015).</td></tr>
+  <tr><td><b>ginga 1.x</b></td><td>A reescrita da TeleMídia (C++, 2015–2024): motor reativo de thread única, tempo avançado por tiques.</td></tr>
+</table>
+</div>
+
+<footer>
+  Ginga-NCL (NCL4) · visão geral da arquitetura para apresentação. A descrição detalhada fica em
+  <code>docs/architecture/</code> (capítulos arc42); a norma é a ABNT NBR 25608:2025 Anexo A (NCL 4.0) e Anexo D (NCLua).
+</footer>
+</main>
+</div>
+
+<script>
+/* ---------------- benchmark data (generated from engine/bench/showcase-*.txt) ---------------- */
+const BENCH = /*BENCH_DATA*/{"date": "2026-12-07", "host": "mota-desktop", "cpu": "Intel(R) Core(TM) i5-14400F", "commit": "b8b2fd0", "dirty": false, "file": "engine/bench/showcase-2026-12-07.txt", "rows": [{"shape": "links-on-one-key", "n": 10, "ns": 1982010.0, "bytes": 1560258.0, "allocs": 14917.5}, {"shape": "links-on-one-key", "n": 50, "ns": 6682402.0, "bytes": 7553611.5, "allocs": 71359.0}, {"shape": "links-on-one-key", "n": 200, "ns": 21264588.0, "bytes": 29911590.5, "allocs": 283110.5}, {"shape": "media-in-one-reaction", "n": 10, "ns": 1998915.5, "bytes": 1518025.0, "allocs": 14445.0}, {"shape": "media-in-one-reaction", "n": 50, "ns": 6243491.0, "bytes": 7291305.0, "allocs": 68753.0}, {"shape": "media-in-one-reaction", "n": 200, "ns": 19332589.0, "bytes": 28833973.0, "allocs": 272405.0}, {"shape": "one-among-many", "n": 10, "ns": 456172.0, "bytes": 271939.5, "allocs": 2345.5}, {"shape": "one-among-many", "n": 50, "ns": 489538.5, "bytes": 444308.5, "allocs": 3155.0}, {"shape": "one-among-many", "n": 200, "ns": 918284.0, "bytes": 1103613.5, "allocs": 6174.0}, {"shape": "follow-up-chain", "n": 10, "ns": 2388792.0, "bytes": 1557688.5, "allocs": 14836.5}, {"shape": "follow-up-chain", "n": 50, "ns": 7131073.5, "bytes": 7531797.0, "allocs": 70876.0}, {"shape": "follow-up-chain", "n": 200, "ns": 10550620.5, "bytes": 15608745.0, "allocs": 144464.0}, {"shape": "nested-composites", "n": 10, "ns": 1158431.0, "bytes": 612414.5, "allocs": 4372.0}, {"shape": "nested-composites", "n": 50, "ns": 2790854.0, "bytes": 2115021.5, "allocs": 13127.5}, {"shape": "nested-composites", "n": 200, "ns": 4526795.5, "bytes": 4594688.0, "allocs": 27316.5}, {"shape": "seek-across-areas", "n": 10, "ns": 370297.5, "bytes": 206477.0, "allocs": 1363.0}, {"shape": "seek-across-areas", "n": 50, "ns": 961634.5, "bytes": 617396.0, "allocs": 3233.0}, {"shape": "seek-across-areas", "n": 200, "ns": 2575900.0, "bytes": 1989314.5, "allocs": 10164.5}, {"shape": "loading-media", "n": 10, "ns": 5460190.0, "bytes": 2401644.0, "allocs": 24099.0}, {"shape": "loading-media", "n": 50, "ns": 15595816.0, "bytes": 10625969.0, "allocs": 107621.0}, {"shape": "loading-media", "n": 200, "ns": 72297983.0, "bytes": 41764325.0, "allocs": 420288.5}, {"shape": "adding-a-link", "n": 10, "ns": 1774153.0, "bytes": 769843.5, "allocs": 10104.0}, {"shape": "adding-a-link", "n": 50, "ns": 4479105.0, "bytes": 3199380.0, "allocs": 42697.5}, {"shape": "adding-a-link", "n": 200, "ns": 13729504.0, "bytes": 12637249.5, "allocs": 165317.5}]}/*END_BENCH_DATA*/;
+
+/* ---------------- tiny SVG helpers ---------------- */
+const NS = "http://www.w3.org/2000/svg";
+function el(parent, tag, attrs = {}, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+function defs(svg) {
+  const d = el(svg, "defs");
+  for (const [id, color] of [["a-ink","#1d2433"],["a-amber","#d6951a"],["a-grey","#8a919c"],["a-kernel","#5b45c9"],["a-shell","#2479b5"],["a-green","#17936a"],["a-parser","#c2622a"],["a-red","#c0392b"]]) {
+    const m = el(d, "marker", { id: svg.id + id, viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" });
+    el(m, "path", { d: "M0,0 L10,5 L0,10 z", fill: color });
+  }
+  return d;
+}
+const arrow = (svg, name) => `url(#${svg.id}a-${name})`;
+function lines(parent, x, y, arr, attrs = {}, lh = 18) {
+  const t = el(parent, "text", { x, y, "text-anchor": "middle", ...attrs });
+  arr.forEach((s, i) => { const ts = el(t, "tspan", { x, dy: i === 0 ? 0 : lh }, s); if (typeof s === "object") {} });
+  return t;
+}
+function box(svg, x, y, w, h, o = {}) {
+  const g = el(svg, "g");
+  el(g, "rect", { x, y, width: w, height: h, rx: o.rx ?? 14, fill: o.fill ?? "#fff", stroke: o.stroke ?? "#ccc", "stroke-width": o.sw ?? 2, ...(o.dash ? { "stroke-dasharray": "7 6" } : {}) });
+  if (o.title) el(g, "text", { x: x + w / 2, y: y + (o.ty ?? 30), "text-anchor": "middle", "font-weight": 800, "font-size": o.tsize ?? 19, fill: o.tcolor ?? "#1d2433" }, o.title);
+  if (o.sub) lines(g, x + w / 2, y + (o.ty ?? 30) + 22, o.sub, { "font-size": o.ssize ?? 13, fill: o.scolor ?? "#5d6676" }, 17);
+  return g;
+}
+function path(svg, d, o = {}) {
+  return el(svg, "path", { d, fill: "none", stroke: o.stroke ?? "#999", "stroke-width": o.sw ?? 2.5, ...(o.cls ? { class: o.cls } : {}), ...(o.end ? { "marker-end": o.end } : {}), ...(o.start ? { "marker-start": o.start } : {}), ...(o.dash ? { "stroke-dasharray": o.dash } : {}) });
+}
+function label(svg, x, y, s, o = {}) {
+  const g = el(svg, "g");
+  const w = o.w ?? (s.length * 6.7 + 16);
+  el(g, "rect", { x: x - w / 2, y: y - 12, width: w, height: 22, rx: 11, fill: o.bg ?? "#fff", stroke: o.stroke ?? "none" });
+  el(g, "text", { x, y: y + 4, "text-anchor": "middle", "font-size": o.size ?? 12.5, fill: o.color ?? "#5d6676", "font-weight": o.weight ?? 600 }, s);
+  return g;
+}
+const C = { kernel: "#5b45c9", kernelSoft: "#ece8ff", shell: "#2479b5", shellSoft: "#e2f0fa", parser: "#c2622a", parserSoft: "#fcebdf", player: "#17936a", playerSoft: "#dff4ec", broker: "#d6951a", brokerSoft: "#fdf1d8", grey: "#8a919c", platform: "#6b7280", platformSoft: "#f0f1f3", ink: "#1d2433", muted: "#5d6676", danger: "#c0392b" };
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll(".tabs[data-tabs]").forEach(tabs => {
+  tabs.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    tabs.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    tabs.querySelectorAll("button").forEach(x => document.getElementById(x.dataset.pane).classList.toggle("on", x === b));
+    if (window.mermaid) renderMermaid();
+  }));
+});
+
+/* ---------------- 2. big picture ---------------- */
+function engineBox(svg, x, y) {
+  return box(svg, x, y, 200, 160, { fill: C.kernelSoft, stroke: C.kernel, sw: 3, title: "Engine", tcolor: C.kernel, ty: 34, sub: ["programa em Go", "interpreta o documento NCL:", "eventos, elos, Lua, edições", "não desenha nada"], ssize: 12 });
+}
+function playerTV(svg, x, y) {
+  const g = el(svg, "g");
+  el(g, "rect", { x, y, width: 220, height: 140, rx: 12, fill: "#11251d", stroke: C.player, "stroke-width": 4 });
+  el(g, "rect", { x: x + 10, y: y + 10, width: 200, height: 120, rx: 6, fill: C.playerSoft });
+  el(g, "rect", { x: x + 95, y: y + 140, width: 30, height: 12, fill: C.player });
+  el(g, "rect", { x: x + 60, y: y + 152, width: 100, height: 8, rx: 4, fill: C.player });
+  el(g, "text", { x: x + 110, y: y + 42, "text-anchor": "middle", "font-weight": 800, "font-size": 19, fill: C.player }, "Player");
+  lines(g, x + 110, y + 66, ["página web num navegador:", "desenha e toca as mídias,", "lê teclas, informa o que exibe"], { "font-size": 12, fill: "#2e5a49" }, 16);
+  el(g, "text", { x: x + 202, y: y + 123, "text-anchor": "end", "font-size": 10, fill: "#2e8a66" }, "dispositivo base");
+  return g;
+}
+function brokerHub(svg, cx, cy, sub) {
+  const g = el(svg, "g");
+  el(g, "circle", { cx, cy, r: 60, fill: C.brokerSoft, stroke: C.broker, "stroke-width": 3.5 });
+  el(g, "text", { x: cx, y: cy - 6, "text-anchor": "middle", "font-weight": 800, "font-size": 17, fill: "#8a5a00" }, "Broker MQTT");
+  lines(g, cx, cy + 14, sub, { "font-size": 11.5, fill: "#8a5a00" }, 14);
+  return g;
+}
+function sideNote(svg, x, y, anchor, head, body) {
+  const t = el(svg, "text", { x, y, "text-anchor": anchor, "font-size": 12.5, fill: C.platform });
+  el(t, "tspan", { x, dy: 0, "font-weight": 800 }, head);
+  el(t, "tspan", { x, dy: 16 }, body);
+}
+function drawBigPicture(svg, aop) {
+  defs(svg);
+  const top = aop ? 30 : 0;
+  const E = { x: 60, y: 200 + top, w: 200, h: 160 }, B = { cx: 500, cy: 280 + top, r: 60 }, P = { x: 735, y: 205 + top };
+  const L = aop ? { x: 360, y: 55, w: 280, h: 100 } : { x: 380, y: 30, w: 240, h: 86 };
+  const hy = L.y + L.h / 2;
+  const amberDark = "#8a5a00";
+
+  if (aop) {
+    el(svg, "rect", { x: 10, y: 10, width: 980, height: 640, rx: 22, fill: "#fafafa", stroke: C.platform, "stroke-width": 2, "stroke-dasharray": "3 5" });
+    el(svg, "text", { x: 30, y: 38, "font-size": 15, "font-weight": 800, fill: C.platform }, "Receptor TV 3.0");
+    el(svg, "rect", { x: 26, y: 500, width: 948, height: 134, rx: 16, fill: C.platformSoft, stroke: C.platform, "stroke-dasharray": "7 6", "stroke-width": 1.5 });
+    el(svg, "text", { x: 42, y: 522, "font-size": 13.5, "font-weight": 800, fill: C.platform }, "Ginga Common Core");
+  }
+
+  // Ginga-NCL outline
+  el(svg, "rect", { x: 30, y: 165 + top, width: 940, height: 230, rx: 26, fill: "none", stroke: C.kernel, "stroke-width": 1.5, "stroke-dasharray": "2 6", opacity: .6 });
+  el(svg, "text", { x: 280, y: 187 + top, "font-size": 12.5, "font-weight": 800, fill: C.kernel, "letter-spacing": ".08em" }, "GINGA-NCL (ESTE PROJETO)");
+
+  // HTTP downloads: straight up from each program, then across into the AoP / Launcher
+  path(svg, `M220,${E.y} L220,${hy} L${L.x - 2},${hy}`, { stroke: C.grey, sw: 2.5, dash: "3 5", end: arrow(svg, "grey") });
+  sideNote(svg, 210, (hy + E.y) / 2 + (aop ? 0 : 8), "end", "HTTP", "baixa o documento NCL");
+  path(svg, `M775,${P.y} L775,${hy} L${L.x + L.w + 2},${hy}`, { stroke: C.grey, sw: 2.5, dash: "3 5", end: arrow(svg, "grey") });
+  sideNote(svg, 785, (hy + P.y) / 2 + (aop ? 0 : 8), "start", "HTTP", "baixa as mídias");
+
+  // retained launch topics
+  path(svg, `M${B.cx},${L.y + L.h} L${B.cx},${B.cy - B.r - 2}`, { stroke: C.broker, sw: 4, cls: "flow", end: arrow(svg, "amber") });
+  label(svg, B.cx + 110, (L.y + L.h + 165 + top) / 2, "currentApp, path (retidos)", { color: amberDark, bg: aop ? "#fafafa" : "#fff" });
+
+  // MQTT: one arrow per direction on each side of the broker
+  const ex = E.x + E.w, px = P.x, dy = 13;
+  const bx = Math.sqrt(B.r * B.r - dy * dy);
+  path(svg, `M${ex + 2},${B.cy - dy} L${B.cx - bx - 3},${B.cy - dy}`, { stroke: C.broker, sw: 3.5, cls: "flow", end: arrow(svg, "amber") });
+  path(svg, `M${B.cx - bx - 3},${B.cy + dy} L${ex + 4},${B.cy + dy}`, { stroke: C.broker, sw: 3.5, cls: "flow", end: arrow(svg, "amber") });
+  el(svg, "text", { x: (ex + B.cx - bx) / 2, y: B.cy - dy - 12, "text-anchor": "middle", "font-size": 12.5, "font-weight": 600, fill: amberDark }, "estado e ações");
+  el(svg, "text", { x: (ex + B.cx - bx) / 2, y: B.cy + dy + 22, "text-anchor": "middle", "font-size": 12.5, "font-weight": 600, fill: amberDark }, "relatos, teclas, edições");
+  path(svg, `M${B.cx + bx + 3},${B.cy - dy} L${px - 4},${B.cy - dy}`, { stroke: C.broker, sw: 3.5, cls: "flow", end: arrow(svg, "amber") });
+  path(svg, `M${px - 2},${B.cy + dy} L${B.cx + bx + 5},${B.cy + dy}`, { stroke: C.broker, sw: 3.5, cls: "flow", end: arrow(svg, "amber") });
+  el(svg, "text", { x: (px + B.cx + bx) / 2, y: B.cy - dy - 12, "text-anchor": "middle", "font-size": 12.5, "font-weight": 600, fill: amberDark }, "estado e ações");
+  el(svg, "text", { x: (px + B.cx + bx) / 2, y: B.cy + dy + 22, "text-anchor": "middle", "font-size": 12.5, "font-weight": 600, fill: amberDark }, "relatos e teclas");
+
+  if (aop) {
+    box(svg, L.x, L.y, L.w, L.h, { fill: C.platformSoft, stroke: C.platform, title: "AoP", ty: 28, sub: ["Application Catalog · Lifecycle Manager", "Profile Manager (previsto)", "define qual aplicação está ativa"], ssize: 12.5 });
+    box(svg, 790, 55, 180, 72, { fill: "#fff", stroke: C.platform, title: "Ginga-HTML5", tsize: 15, ty: 30, sub: ["o outro motor de apresentação"], ssize: 11.5 });
+  } else {
+    box(svg, L.x, L.y, L.w, L.h, { fill: C.platformSoft, stroke: C.platform, title: "Launcher", ty: 30, sub: ["substitui a AoP:", "hospeda as aplicações, escolhe a ativa"], ssize: 12.5 });
+  }
+  engineBox(svg, E.x, E.y);
+  playerTV(svg, P.x, P.y);
+  brokerHub(svg, B.cx, B.cy, aop ? ["o da plataforma", "(WTVDI 2025)"] : ["Mosquitto", "local"]);
+  const bBottom = x => B.cy + Math.sqrt(B.r * B.r - (x - B.cx) ** 2) + 3;
+
+  if (!aop) {
+    const by = 445, bus = 420;
+    box(svg, 60, by, 240, 90, { fill: C.playerSoft, stroke: C.player, title: "Componente multimodal", tsize: 15, ty: 28, sub: ["mock em Python com câmera:", "publica Reconhecimentos de pose"] });
+    box(svg, 380, by, 240, 90, { fill: "#fff", stroke: C.grey, dash: true, title: "Ponte WebServices", tsize: 15, ty: 28, sub: ["prevista:", "publicaria edições de apresentação"] });
+    box(svg, 700, by, 240, 90, { fill: "#fff", stroke: C.platform, title: "Harness de cenários", tsize: 15, ty: 28, sub: ["testes de ponta a ponta:", "controla o Chrome e lê o broker"] });
+    path(svg, `M180,${by} L180,${bus} L470,${bus} L470,${bBottom(470)}`, { stroke: C.broker, sw: 3, cls: "flow", end: arrow(svg, "amber") });
+    path(svg, `M500,${by} L500,${bBottom(500)}`, { stroke: C.grey, sw: 2.5, dash: "6 6", end: arrow(svg, "grey") });
+    path(svg, `M760,${by} L760,${bus} L530,${bus} L530,${bBottom(530)}`, { stroke: C.platform, sw: 2, dash: "4 5", end: arrow(svg, "grey"), start: arrow(svg, "grey") });
+    path(svg, `M905,${by} L905,${P.y + 142}`, { stroke: C.platform, sw: 2, dash: "4 5", end: arrow(svg, "grey") });
+    el(svg, "text", { x: 500, y: 575, "text-anchor": "middle", "font-size": 13, fill: C.muted }, "No modo autônomo, o Launcher também faz o papel do Private Base Manager: recebe POST /edit e publica em {doc}/edit.");
+  } else {
+    // left: commanded by the Engine through Shell adapters; right: publish on the broker
+    const parts = [
+      ["Persistent Media Player", "sobrevive à aplicação", C.grey, true],
+      ["Sensory Effect Renderer", "vento, luz, aroma…", C.grey, true],
+      ["Interaction Modules", "meu mock multimodal", C.player, false],
+      ["Private Base Manager", "edições da transmissão", C.grey, true],
+      ["TV 3.0 WebServices", "edições · celulares", C.grey, true],
+    ];
+    const bx0 = 42, bw = 172, step = 186, byy = 540, bus = 475;
+    parts.forEach(([t, s, col, dash], i) => box(svg, bx0 + i * step, byy, bw, 72, { fill: "#fff", stroke: col, dash, title: t, tsize: 13, ty: 28, sub: [s], ssize: 11.5 }));
+    const cxs = parts.map((_, i) => bx0 + i * step + bw / 2);
+    // Engine → effects and persistent player (designed adapters)
+    path(svg, `M${cxs[0]},${E.y + E.h + 2} L${cxs[0]},${byy - 2}`, { stroke: C.grey, sw: 2, dash: "6 6", end: arrow(svg, "grey") });
+    path(svg, `M245,${E.y + E.h + 2} L245,${byy - 2}`, { stroke: C.grey, sw: 2, dash: "6 6", end: arrow(svg, "grey") });
+    el(svg, "text", { x: 257, y: 455, "font-size": 12, fill: C.platform }, "instruções do Engine");
+    // Interaction Modules, PBM, WebServices → broker over one trunk
+    path(svg, `M${cxs[4]},${byy} L${cxs[4]},${bus} L${cxs[2]},${bus}`, { stroke: C.grey, sw: 2.5, dash: "6 6" });
+    path(svg, `M${cxs[3]},${byy} L${cxs[3]},${bus}`, { stroke: C.grey, sw: 2.5, dash: "6 6" });
+    path(svg, `M${cxs[2]},${byy} L${cxs[2]},${bBottom(cxs[2])}`, { stroke: C.broker, sw: 3, cls: "flow", end: arrow(svg, "amber") });
+    el(svg, "text", { x: cxs[2] + 12, y: bus - 10, "font-size": 12, fill: amberDark, "font-weight": 600 }, "publicam no broker");
+  }
+}
+drawBigPicture(document.getElementById("svg-bp-standalone"), false);
+drawBigPicture(document.getElementById("svg-bp-aop"), true);
+
+/* ---------------- 3. sockets ---------------- */
+(function () {
+  const svg = document.getElementById("svg-sockets"); defs(svg);
+  const cx = 500, cy = 165;
+  // central block
+  el(svg, "rect", { x: cx - 150, y: cy - 95, width: 300, height: 190, rx: 30, fill: C.kernelSoft, stroke: C.kernel, "stroke-width": 3 });
+  el(svg, "text", { x: cx, y: cy - 30, "text-anchor": "middle", "font-size": 22, "font-weight": 800, fill: C.kernel }, "Ginga-NCL");
+  lines(svg, cx, cy - 4, ["Engine + Player", "um só conjunto de tópicos,", "igual nos dois modos"], { "font-size": 13.5, fill: C.muted }, 18);
+  const plugs = [
+    // [side, offset, name, topic, kind]
+    ["L", -60, "AoP / Launcher", "currentApp · path", "mqtt", false],
+    ["L", 0, "AoP / Launcher", "HTTP: o pacote da app", "http", false],
+    ["L", 60, "Profile Manager", "aop/users · currentUser", "mqtt", true],
+    ["R", -60, "Private Base Manager", "{doc}/edit · escopo de documento", "mqtt", true],
+    ["R", 0, "TV 3.0 WebServices", "{doc}/edit · escopo de apresentação", "mqtt", true],
+    ["R", 60, "Interaction Modules", "aop/{svc}/multimodal/…", "mqtt", false],
+  ];
+  plugs.forEach(([side, off, name, topic, kind, dashed]) => {
+    const y = cy + off;
+    const sx = side === "L" ? cx - 150 : cx + 150;
+    const ex = side === "L" ? 250 : 750;
+    const col = kind === "http" ? C.grey : C.broker;
+    // socket
+    el(svg, "rect", { x: sx - 9, y: y - 9, width: 18, height: 18, rx: 4, fill: "#fff", stroke: C.kernel, "stroke-width": 2.5 });
+    path(svg, `M${ex},${y} L${side === "L" ? sx - 10 : sx + 10},${y}`, { stroke: col, sw: 3, dash: dashed ? "6 6" : (kind === "http" ? "2 6" : undefined), cls: dashed || kind === "http" ? "" : "flow slow", end: arrow(svg, kind === "http" ? "grey" : "amber") });
+    const bx = side === "L" ? 10 : 740, bw = 250;
+    el(svg, "rect", { x: bx, y: y - 25, width: bw, height: 50, rx: 12, fill: "#fff", stroke: dashed ? C.grey : (name.includes("Interação") ? C.player : C.platform), "stroke-width": 2, ...(dashed ? { "stroke-dasharray": "6 5" } : {}) });
+    el(svg, "text", { x: bx + bw / 2, y: y - 4, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: dashed ? C.platform : C.ink }, name);
+    el(svg, "text", { x: bx + bw / 2, y: y + 14, "text-anchor": "middle", "font-size": 12, fill: C.muted }, topic);
+  });
+  // bottom: Player device out
+  el(svg, "text", { x: cx, y: 24, "text-anchor": "middle", "font-size": 13.5, fill: C.muted }, "Todas as conexões MQTT passam fisicamente pelo broker da plataforma; aqui aparecem agrupadas por família de tópicos.");
+  path(svg, `M${cx},${cy + 95} L${cx},${cy + 128}`, { stroke: C.grey, sw: 2, dash: "6 6", end: arrow(svg, "grey") });
+  box(svg, cx - 230, cy + 130, 460, 62, { fill: "#fff", stroke: C.grey, dash: true, title: "Sensory Effect Renderer · Persistent Media Player", tsize: 14, ty: 26, sub: ["previstos: comandados por adaptadores do Shell"], ssize: 12, tcolor: C.platform });
+})();
+
+/* ---------------- 5. onion: Kernel inside Shell ---------------- */
+(function () {
+  const svg = document.getElementById("svg-onion"); const d = defs(svg);
+  const cx = 450, cy = 450;
+  const rg = el(d, "radialGradient", { id: "coreGrad", cx: "50%", cy: "45%", r: "60%" });
+  el(rg, "stop", { offset: "0%", "stop-color": "#8a78ef" }); el(rg, "stop", { offset: "100%", "stop-color": "#4a35b8" });
+  const sg = el(d, "radialGradient", { id: "shellGrad", cx: "50%", cy: "50%", r: "50%" });
+  el(sg, "stop", { offset: "60%", "stop-color": "#eaf4fb" }); el(sg, "stop", { offset: "100%", "stop-color": "#cfe6f5" });
+  const P = (r, a) => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+  const fmt = p => p.map(v => v.toFixed(2)).join(",");
+  function sector(r0, r1, a0, a1) {
+    const large = a1 - a0 > 180 ? 1 : 0;
+    return `M${fmt(P(r1, a0))} A${r1},${r1} 0 ${large} 1 ${fmt(P(r1, a1))} L${fmt(P(r0, a1))} A${r0},${r0} 0 ${large} 0 ${fmt(P(r0, a0))} Z`;
+  }
+  let pid = 0;
+  function arcText(r, a0, a1, text, attrs) {
+    const mid = ((a0 + a1) / 2 + 360) % 360;
+    const bottom = mid > 90 && mid < 270;
+    const id = "arc" + (pid++);
+    const dd = bottom ? `M${fmt(P(r, a1))} A${r},${r} 0 0 0 ${fmt(P(r, a0))}` : `M${fmt(P(r, a0))} A${r},${r} 0 0 1 ${fmt(P(r, a1))}`;
+    el(d, "path", { id, d: dd });
+    const t = el(svg, "text", { "text-anchor": "middle", ...attrs });
+    el(t, "textPath", { href: "#" + id, startOffset: "50%" }, text);
+  }
+  const R0 = 215, R1 = 340, RB = 190, RC = 172;
+
+  // outer world
+  el(svg, "circle", { cx, cy, r: 478, fill: "none", stroke: "#e3e0d8", "stroke-width": 1.5, "stroke-dasharray": "3 6" });
+  arcText(490, 298, 342, "O MUNDO EXTERNO", { "font-size": 13, "font-weight": 800, fill: "#a0a6b0", "letter-spacing": "4" });
+
+  // Shell segments, one per part, centred on multiples of 45°
+  const segs = [
+    ["Adaptador do broker", "o único que conhece os tópicos"],
+    ["Métricas", "um registro por Reação"],
+    ["Pré-verificação", "gramática das edições"],
+    ["Carregador", "baixa e roda o Parser"],
+    ["Adaptadores", "efeitos, mídia persistente"],
+    ["Host NCLua", "estados Lua, canvas"],
+    ["Serviço de timer", "arma o próximo horário"],
+    ["Caixa de entrada", "fila única de entradas"],
+  ];
+  segs.forEach(([name, sub], i) => {
+    const a0 = i * 45 - 22.5 + 1.2, a1 = i * 45 + 22.5 - 1.2;
+    const designed = name === "Adaptadores";
+    el(svg, "path", { d: sector(R0, R1, a0, a1), fill: designed ? "#fafbfc" : "url(#shellGrad)", stroke: designed ? C.grey : C.shell, "stroke-width": 2.5, ...(designed ? { "stroke-dasharray": "7 5" } : {}) });
+    arcText(298, a0, a1, name, { "font-size": 19, "font-weight": 800, fill: designed ? C.platform : "#17557f", "dominant-baseline": "middle" });
+    arcText(262, a0, a1, sub, { "font-size": 12.5, fill: designed ? C.platform : "#3f6f90", "dominant-baseline": "middle" });
+  });
+  arcText(R1 + 18, 16, 74, "SHELL · uma goroutine, uma fila", { "font-size": 12.5, "font-weight": 800, fill: C.shell, "letter-spacing": "2", "dominant-baseline": "middle" });
+
+  // the boundary and the core
+  el(svg, "circle", { cx, cy, r: RB, fill: "#fff", stroke: C.kernel, "stroke-width": 1.5, "stroke-dasharray": "2 5" });
+  el(svg, "circle", { cx, cy, r: RC, fill: "url(#coreGrad)" });
+  for (let i = 0; i < 13; i++) {
+    const a = i * 360 / 13;
+    const [x, y] = P(145, a);
+    el(svg, "line", { x1: P(42, a)[0], y1: P(42, a)[1], x2: P(131, a)[0], y2: P(131, a)[1], stroke: "rgba(255,255,255,.35)", "stroke-width": 1.5 });
+    el(svg, "circle", { cx: x, cy: y, r: 12, fill: "rgba(255,255,255,.22)", stroke: "rgba(255,255,255,.7)", "stroke-width": 1.5, ...(i >= 11 ? { "stroke-dasharray": "3 3" } : {}) });
+  }
+  el(svg, "circle", { cx, cy, r: 40, fill: "rgba(255,255,255,.18)", stroke: "#fff", "stroke-width": 1.5 });
+  el(svg, "text", { x: cx, y: cy - 62, "text-anchor": "middle", "font-size": 30, "font-weight": 900, fill: "#fff" }, "KERNEL");
+  el(svg, "text", { x: cx, y: cy + 5, "text-anchor": "middle", "font-size": 11, fill: "#fff", "font-weight": 700 }, "compositor");
+  lines(svg, cx, cy + 64, ["(estado, entrada)", "→ (estado′, saídas)"], { "font-size": 14, fill: "#fff", class: "mono", "font-weight": 700 }, 18);
+  el(svg, "text", { x: cx, y: cy + 100, "text-anchor": "middle", "font-size": 12, fill: "#e2dcff" }, "sem relógio · sem E/S · sem locks");
+
+  // across the boundary: blue = input into the Kernel, purple = output from it, one per Shell part
+  function cross(a, inward, dashed) {
+    const [x0, y0] = P(inward ? R0 - 2 : RC + 3, a), [x1, y1] = P(inward ? RC + 3 : R0 - 2, a);
+    path(svg, `M${x0},${y0} L${x1},${y1}`, { stroke: inward ? C.shell : C.kernel, sw: 4, end: arrow(svg, inward ? "shell" : "kernel"), ...(dashed ? { dash: "5 4" } : {}) });
+  }
+  cross(0, false);          // net change to publish
+  cross(45, false);         // work record
+  cross(90, true);          // checked edit
+  cross(135, true);         // bound document
+  cross(180, false, true);  // instructions to designed adapters
+  cross(219, true); cross(231, false);   // script posts / instructions to scripts
+  cross(264, true); cross(276, false);   // "advance to t" / NextDue
+  cross(315, true);         // every input, one at a time
+
+  // outside nodes, linked radially from the ring to the node's edge
+  function world(a, r, w, title, sub, col, dashed) {
+    const [x, y] = P(r, a);
+    el(svg, "rect", { x: x - w / 2, y: y - 28, width: w, height: 56, rx: 28, fill: "#fff", stroke: col, "stroke-width": 2.5, ...(dashed ? { "stroke-dasharray": "6 5" } : {}) });
+    el(svg, "text", { x, y: y - 3, "text-anchor": "middle", "font-size": 14.5, "font-weight": 800, fill: col }, title);
+    el(svg, "text", { x, y: y + 15, "text-anchor": "middle", "font-size": 11, fill: C.muted }, sub);
+    const s = Math.abs(Math.sin(a * Math.PI / 180)), c = Math.abs(Math.cos(a * Math.PI / 180));
+    return r - Math.min(s > 1e-6 ? (w / 2) / s : 1e9, c > 1e-6 ? 28 / c : 1e9);
+  }
+  function link(a, rEdge, col, mk, dir, dashed) {
+    const [xa, ya] = P(R1 + 4, a), [xb, yb] = P(rEdge - 4, a);
+    const o = { stroke: col, sw: 3, ...(dashed ? { dash: "5 5" } : {}) };
+    if (dir === "in" || dir === "both") o.start = arrow(svg, mk);
+    if (dir === "out" || dir === "both") o.end = arrow(svg, mk);
+    path(svg, `M${xa},${ya} L${xb},${yb}`, o);
+  }
+  let e = world(0, 418, 200, "Broker MQTT", "Player, Launcher, plataforma", C.broker);
+  link(-4, e, C.broker, "amber", "in"); link(4, e, C.broker, "amber", "out");
+  e = world(145, 432, 180, "Local do pacote", "pasta ou http(s)://", C.platform); link(145, e, C.grey, "grey", "in");
+  e = world(180, 420, 180, "Common Core", "previsto", C.grey, true); link(180, e, C.grey, "grey", "out", true);
+  e = world(225, 462, 190, "Máquinas Lua", "um estado Lua por instância", C.platform); link(225, e, C.grey, "grey", "both");
+  e = world(270, 478, 140, "Relógio do SO", "acorda no horário", C.platform); link(270, e, C.grey, "grey", "both");
+
+  // the broker adapter hands every translated message to the inbox
+  const ra = R1 + 20;
+  path(svg, `M${fmt(P(ra, -14))} A${ra},${ra} 0 0 0 ${fmt(P(ra, -36))}`, { stroke: C.shell, sw: 3, end: arrow(svg, "shell") });
+  arcText(ra + 16, -40, -10, "mensagens traduzidas", { "font-size": 12, fill: C.shell, "font-weight": 700, "dominant-baseline": "middle" });
+
+  // Parser, beside the Shell, used by the loader and the pre-check
+  const [px, py] = P(462, 112), pr = 62;
+  [[96, C.parser], [128, C.parser]].forEach(([a]) => {
+    const [x, y] = P(R1 + 4, a);
+    const L = Math.hypot(px - x, py - y), k = (L - pr - 3) / L;
+    path(svg, `M${x},${y} L${x + (px - x) * k},${y + (py - y) * k}`, { stroke: C.parser, sw: 2.5, dash: "5 5" });
+  });
+  el(svg, "circle", { cx: px, cy: py, r: pr, fill: C.parserSoft, stroke: C.parser, "stroke-width": 3 });
+  el(svg, "text", { x: px, y: py - 8, "text-anchor": "middle", "font-size": 19, "font-weight": 800, fill: C.parser }, "Parser");
+  lines(svg, px, py + 12, ["texto → documento", "verificado"], { "font-size": 11.5, fill: "#8a4a1f" }, 14);
+  lines(svg, px, py + pr + 20, ["também reverifica edições", "para o módulo Edição do Kernel"], { "font-size": 11.5, fill: "#8a4a1f" }, 14);
+
+  // legend
+  const lg = el(svg, "g", { transform: "translate(-60,950)" });
+  path(lg, "M0,0 L36,0", { stroke: C.shell, sw: 4, end: arrow(svg, "shell") }); el(lg, "text", { x: 46, y: 5, "font-size": 13 }, "entrada no Kernel");
+  path(lg, "M190,0 L226,0", { stroke: C.kernel, sw: 4, end: arrow(svg, "kernel") }); el(lg, "text", { x: 236, y: 5, "font-size": 13 }, "saída do Kernel");
+  el(lg, "circle", { cx: 380, cy: 0, r: 9, fill: "rgba(91,69,201,.25)", stroke: C.kernel }); el(lg, "text", { x: 396, y: 5, "font-size": 13 }, "módulo do Kernel (13, ver §8)");
+  el(lg, "line", { x1: 620, y1: 0, x2: 656, y2: 0, stroke: C.kernel, "stroke-width": 1.5, "stroke-dasharray": "2 5" }); el(lg, "text", { x: 666, y: 5, "font-size": 13 }, "fronteira: entradas e saídas tipadas");
+})();
+
+/* ---------------- 6. reaction machine ---------------- */
+(function () {
+  const svg = document.getElementById("svg-reaction"); defs(svg);
+  // inputs
+  box(svg, 20, 40, 190, 70, { fill: "#fff", stroke: C.kernel, title: "estado", ty: 32, tcolor: C.kernel, sub: ["documentos + execução"] });
+  box(svg, 20, 150, 190, 70, { fill: C.shellSoft, stroke: C.shell, title: "entrada", ty: 32, tcolor: C.shell, sub: ["ex.: “VERMELHO em t”"] });
+  path(svg, "M210,75 C 300,75 300,130 360,130", { stroke: C.kernel, sw: 3, end: arrow(svg, "kernel") });
+  path(svg, "M210,185 C 300,185 300,150 360,150", { stroke: C.shell, sw: 3, end: arrow(svg, "shell") });
+  // machine
+  el(svg, "rect", { x: 362, y: 50, width: 280, height: 180, rx: 22, fill: C.kernel });
+  el(svg, "text", { x: 502, y: 84, "text-anchor": "middle", fill: "#fff", "font-size": 19, "font-weight": 800 }, "Kernel.Handle");
+  const steps = ["1 · avança o relógio até a entrada", "2 · roteia pela tabela de Reação", "3 · roda requisições e desdobramentos", "4 · sela: calcula a mudança líquida"];
+  steps.forEach((s, i) => el(svg, "text", { x: 384, y: 118 + i * 26, fill: "#ece8ff", "font-size": 13.5 }, s));
+  // outputs
+  box(svg, 760, 24, 220, 62, { fill: "#fff", stroke: C.kernel, title: "novo estado", ty: 28, tcolor: C.kernel, sub: ["o antigo fica intacto"] });
+  box(svg, 760, 104, 220, 62, { fill: C.brokerSoft, stroke: C.broker, title: "mudança líquida", ty: 28, tcolor: "#8a5a00", sub: ["o que publicar"] });
+  box(svg, 760, 184, 220, 62, { fill: C.platformSoft, stroke: C.platform, title: "NextDue + métricas", ty: 28, tcolor: C.platform, sub: ["quando acordar · trabalho feito"] });
+  path(svg, "M642,110 C 700,110 700,55 758,55", { stroke: C.kernel, sw: 3, end: arrow(svg, "kernel") });
+  path(svg, "M642,140 L758,135", { stroke: C.broker, sw: 3, end: arrow(svg, "amber") });
+  path(svg, "M642,170 C 700,170 700,215 758,215", { stroke: C.platform, sw: 3, end: arrow(svg, "grey") });
+  // feedback loop
+  path(svg, "M870,24 C 870,-30 110,-30 110,38", { stroke: C.kernel, sw: 2, dash: "4 6", end: arrow(svg, "kernel") });
+  el(svg, "text", { x: 500, y: 14, "text-anchor": "middle", "font-size": 12.5, fill: C.kernel, "font-weight": 600 }, "o Shell guarda o novo estado e o devolve com a próxima entrada");
+  el(svg, "text", { x: 500, y: 270, "text-anchor": "middle", "font-size": 13.5, fill: C.muted }, "Mesmo estado + mesma entrada ⇒ mesmo novo estado + mesmas saídas. Sempre.");
+})();
+
+/* ---------------- 7. time ---------------- */
+(function () {
+  const svg = document.getElementById("svg-time"); defs(svg);
+  // --- top: the conversation ---
+  // Kernel (no clock)
+  el(svg, "circle", { cx: 170, cy: 120, r: 92, fill: C.kernelSoft, stroke: C.kernel, "stroke-width": 3 });
+  el(svg, "text", { x: 170, y: 102, "text-anchor": "middle", "font-size": 22, "font-weight": 800, fill: C.kernel }, "Kernel");
+  el(svg, "circle", { cx: 170, cy: 140, r: 20, fill: "#fff", stroke: "#9aa1ad", "stroke-width": 2 });
+  el(svg, "line", { x1: 170, y1: 140, x2: 170, y2: 127, stroke: "#9aa1ad", "stroke-width": 2 });
+  el(svg, "line", { x1: 170, y1: 140, x2: 180, y2: 146, stroke: "#9aa1ad", "stroke-width": 2 });
+  el(svg, "line", { x1: 150, y1: 160, x2: 190, y2: 120, stroke: C.danger, "stroke-width": 3.5, "stroke-linecap": "round" });
+  el(svg, "text", { x: 170, y: 182, "text-anchor": "middle", "font-size": 12, fill: C.muted }, "sem relógio");
+  // Shell with alarm clock
+  el(svg, "circle", { cx: 830, cy: 120, r: 92, fill: C.shellSoft, stroke: C.shell, "stroke-width": 3 });
+  el(svg, "text", { x: 830, y: 102, "text-anchor": "middle", "font-size": 22, "font-weight": 800, fill: C.shell }, "Shell");
+  el(svg, "circle", { cx: 830, cy: 140, r: 20, fill: "#fff", stroke: C.shell, "stroke-width": 2.5 });
+  el(svg, "line", { x1: 830, y1: 140, x2: 830, y2: 127, stroke: C.shell, "stroke-width": 2.5, "stroke-linecap": "round" });
+  el(svg, "line", { x1: 830, y1: 140, x2: 840, y2: 146, stroke: C.shell, "stroke-width": 2.5, "stroke-linecap": "round" });
+  el(svg, "rect", { x: 825, y: 114, width: 10, height: 5, rx: 2, fill: C.shell });
+  el(svg, "text", { x: 830, y: 182, "text-anchor": "middle", "font-size": 12, fill: C.muted }, "arma o temporizador");
+  // arrow Kernel -> Shell (top)
+  path(svg, "M262,92 C 400,40 600,40 738,92", { stroke: C.kernel, sw: 3, end: arrow(svg, "kernel") });
+  el(svg, "rect", { x: 355, y: 24, width: 290, height: 46, rx: 10, fill: "#fff", stroke: C.kernel });
+  el(svg, "text", { x: 500, y: 43, "text-anchor": "middle", "font-size": 13, fill: C.muted }, "① ao fim de cada Reação");
+  el(svg, "text", { x: 500, y: 62, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: C.kernel }, "“me acorde às 3,1 s”");
+  // arrow Shell -> Kernel (bottom): one door, two kinds of input
+  path(svg, "M738,150 C 600,205 400,205 262,150", { stroke: C.shell, sw: 3, end: arrow(svg, "shell") });
+  el(svg, "rect", { x: 330, y: 182, width: 340, height: 50, rx: 10, fill: "#fff", stroke: C.shell });
+  el(svg, "text", { x: 500, y: 202, "text-anchor": "middle", "font-size": 13, fill: C.muted }, "② o que chegar primeiro vira uma entrada");
+  el(svg, "text", { x: 500, y: 222, "text-anchor": "middle", "font-size": 14.5, "font-weight": 800, fill: C.shell }, "“avance até 3,1 s”  ou  “tecla VERMELHO”");
+  el(svg, "text", { x: 500, y: 128, "text-anchor": "middle", "font-size": 13.5, fill: C.ink, "font-weight": 600 }, "Para o Kernel, o tempo passar");
+  el(svg, "text", { x: 500, y: 146, "text-anchor": "middle", "font-size": 13.5, fill: C.ink, "font-weight": 600 }, "é só mais uma entrada.");
+
+  // --- bottom: 5 s of an app ---
+  const x0 = 150, x1 = 970, T = 5, X = t => x0 + (x1 - x0) * t / T;
+  el(svg, "line", { x1: 20, y1: 262, x2: 980, y2: 262, stroke: "#e3e0d8" });
+  // tick loop row
+  el(svg, "text", { x: 20, y: 302, "font-size": 13.5, "font-weight": 800, fill: "#9aa1ad" }, "Laço de tiques");
+  el(svg, "text", { x: 20, y: 318, "font-size": 11.5, fill: "#9aa1ad" }, "(não usado aqui)");
+  for (let t = 0; t <= T + 1e-9; t += 0.05) el(svg, "line", { x1: X(t), y1: 296, x2: X(t), y2: 316, stroke: "#d5d8de", "stroke-width": 1.2 });
+  el(svg, "text", { x: x1, y: 288, "text-anchor": "end", "font-size": 12, fill: "#9aa1ad" }, "100 ativações, quase todas sem trabalho");
+  // our row
+  const y = 400;
+  el(svg, "text", { x: 20, y: y - 4, "font-size": 15, "font-weight": 800, fill: C.shell }, "Este Engine");
+  el(svg, "text", { x: 20, y: y + 13, "font-size": 11.5, fill: C.muted }, "acorda 6 vezes");
+  const ev = [[0.4, "in", "aplicação", "carregada"], [1.6, "due", "trecho 2", "começa"], [2.25, "in", "tecla", "VERMELHO"], [3.1, "due", "trecho 3", "começa"], [3.9, "in", "vídeo", "terminou"], [4.6, "due", "fim de um", "atraso"]];
+  // sleeping stretches
+  const pts = [0, ...ev.map(e => e[0]), T];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = X(pts[i]) + (i ? 14 : 0), b = X(pts[i + 1]) - 14; if (b - a < 20) continue;
+    el(svg, "rect", { x: a, y: y - 10, width: b - a, height: 20, rx: 10, fill: "#f1f3f6" });
+    if (b - a > 60) el(svg, "text", { x: (a + b) / 2, y: y + 5, "text-anchor": "middle", "font-size": 12, fill: "#9aa1ad", "font-style": "italic" }, "dormindo");
+  }
+  ev.forEach(([t, k, l1, l2]) => {
+    const c = k === "in" ? C.shell : C.kernel;
+    el(svg, "circle", { cx: X(t), cy: y, r: 13, fill: c });
+    if (k === "in") el(svg, "path", { d: `M${X(t) - 5},${y - 3} L${X(t) + 5},${y - 3} L${X(t)},${y + 5} Z`, fill: "#fff" });
+    else { el(svg, "circle", { cx: X(t), cy: y, r: 6, fill: "none", stroke: "#fff", "stroke-width": 1.8 }); el(svg, "path", { d: `M${X(t)},${y - 3.5} L${X(t)},${y} L${X(t) + 3},${y + 2}`, fill: "none", stroke: "#fff", "stroke-width": 1.6, "stroke-linecap": "round" }); }
+    el(svg, "text", { x: X(t), y: y - 38, "text-anchor": "middle", "font-size": 12.5, "font-weight": 700, fill: c }, l1);
+    el(svg, "text", { x: X(t), y: y - 23, "text-anchor": "middle", "font-size": 12.5, "font-weight": 700, fill: c }, l2);
+  });
+  for (let t = 0; t <= T; t++) el(svg, "text", { x: X(t), y: y + 38, "text-anchor": "middle", "font-size": 11, fill: "#aaa" }, t + " s");
+  // legend
+  el(svg, "circle", { cx: 160, cy: 460, r: 7, fill: C.shell });
+  el(svg, "text", { x: 174, y: 464, "font-size": 12.5, fill: C.ink }, "algo chegou de fora (tecla, Player, carga)");
+  el(svg, "circle", { cx: 520, cy: 460, r: 7, fill: C.kernel });
+  el(svg, "text", { x: 534, y: 464, "font-size": 12.5, fill: C.ink }, "o temporizador venceu no horário que o Kernel pediu");
+})();
+
+/* ---------------- 8. modules ring ---------------- */
+const MODULES = [
+  { id: "presentation", name: ["Controle de", "apresentação"], grp: "core", owns: "Máquinas de estado de evento, derivação de composições, resolução de Switch, grupos de reuso, o modelo de execução. O único módulo que aplica a Tabela A.22.", norm: "Tabela A.22, A.3.6, A.3.10, A.3.12, A.4.2–A.4.4", big: true },
+  { id: "links", name: ["Elos"], grp: "core", owns: "O índice de elos, a verificação de condições, os atrasos e a suspensão de elos enquanto um contexto está pausado ou parando.", norm: "A.3.8–A.3.9, A.4.3.4–7" },
+  { id: "contenttime", name: ["Tempo de", "conteúdo"], grp: "core", owns: "Uma posição de reprodução (playhead) por mídia em exibição; bordas de âncoras como posições nela; explicitDur, repetições e seeks.", norm: "A.3.6, A.4.2.11" },
+  { id: "preparation", name: ["Preparação"], grp: "media", owns: "Qual âncora cada mídia prepara, buffers compartilhados no reuso e quando uma preparação termina.", norm: "A.3.9 pp.125–126, A.4.2.10" },
+  { id: "displayhold", name: ["Espera de", "exibição"], grp: "media", owns: "Toda espera pela tela: segura um início até o Player informar que a imagem está visível, e segura o playhead após um seek ou travamento.", norm: "A.3.9 p.127" },
+  { id: "interaction", name: ["Interação"], grp: "input", owns: "Foco, teclas pressionadas, controle de teclas e Reconhecimentos (gestos, voz). O Interaction Manager da norma.", norm: "A.3.13, A.3.18" },
+  { id: "editing", name: ["Edição"], grp: "input", owns: "Os documentos mantido e apresentado, os atrasos de edição e a reverificação de uma edição com o Parser.", norm: "A.3.22.2, D.5.6, A.4.1" },
+  { id: "nclua", name: ["Ponte", "NCLua"], grp: "input", owns: "Instruções para scripts Lua, eventos que eles monitoram, a consulta síncrona ‘pergunte ao script’ e a conversão das postagens de um script em ações.", norm: "A.4.5, D.5.5" },
+  { id: "settings", name: ["Configurações"], grp: "input", owns: "Os valores do nó de settings e o grupo application (currentFocus, currentKeyMaster) que os scripts leem.", norm: "A.3.5" },
+  { id: "output", name: ["Saída"], grp: "out", owns: "A mudança líquida: compara a projeção desta Reação com o que foi publicado por último e envia só a diferença.", norm: "—" },
+  { id: "nested", name: ["Documentos", "aninhados"], grp: "nest", owns: "Um documento NCL tocado dentro de outro como mídia: onde ele fica e como suas portas se mapeiam nas âncoras do pai.", norm: "A.3.5 p.112" },
+  { id: "remote", name: ["Dispositivos", "remotos"], grp: "designed", owns: "Cópias de nós colocados numa classe de dispositivo, uma por celular. Previsto: sem dispositivos registrados, não copia nada.", norm: "A.3.10, A.3.20.4" },
+  { id: "cm", name: ["Context", "Manager"], grp: "designed", owns: "A lista de usuários, para elos por usuário. Previsto: um único usuário anônimo.", norm: "A.3.17, A.3.20" },
+];
+const GRP = { core: [C.kernel, "#ece8ff", "semântica central do NCL"], media: [C.player, C.playerSoft, "ciclo de vida da mídia"], input: [C.shell, C.shellSoft, "entradas e scripts"], out: [C.broker, C.brokerSoft, "saída"], nest: [C.parser, C.parserSoft, "composição"], designed: [C.grey, "#fff", "previsto"] };
+(function () {
+  const svg = document.getElementById("svg-modules"); defs(svg);
+  const cx = 380, cy = 340, rx = 290, ry = 270;
+  // view ring
+  el(svg, "ellipse", { cx, cy, rx: 200, ry: 185, fill: "none", stroke: C.kernel, "stroke-width": 26, opacity: .07 });
+  el(svg, "ellipse", { cx, cy, rx: 200, ry: 185, fill: "none", stroke: C.kernel, "stroke-width": 1.2, "stroke-dasharray": "3 5", opacity: .6 });
+
+  const pos = MODULES.map((m, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / MODULES.length; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+  pos.forEach(([x, y], i) => {
+    const m = MODULES[i];
+    el(svg, "line", { x1: cx, y1: cy, x2: x, y2: y, stroke: GRP[m.grp][0], "stroke-width": 2.5, class: "flow slow", opacity: .55 });
+  });
+  // hub
+  el(svg, "circle", { cx, cy, r: 92, fill: C.kernel });
+  el(svg, "text", { x: cx, y: cy - 22, "text-anchor": "middle", "font-size": 20, "font-weight": 900, fill: "#fff" }, "Compositor");
+  lines(svg, cx, cy + 4, ["laço sobre a", "tabela de Reação", "+ fila de requisições"], { "font-size": 13, fill: "#e5e0ff" }, 17);
+  const detail = document.getElementById("module-detail");
+  const nodes = [];
+  pos.forEach(([x, y], i) => {
+    const m = MODULES[i];
+    const [col, soft] = GRP[m.grp];
+    const g = el(svg, "g", { class: "mod-node" });
+    const r = m.big ? 60 : 52;
+    el(g, "circle", { class: "body", cx: x, cy: y, r, fill: soft, stroke: col, "stroke-width": 3, ...(m.grp === "designed" ? { "stroke-dasharray": "6 5" } : {}) });
+    lines(g, x, y + (m.name.length === 1 ? 4 : -4), m.name, { "font-size": m.big ? 14 : 12, "font-weight": 800, fill: m.grp === "designed" ? C.platform : C.ink }, 16);
+    g.addEventListener("click", () => {
+      nodes.forEach(n => n.classList.remove("sel")); g.classList.add("sel");
+      detail.innerHTML = `<span class="pill" style="background:${soft};color:${col};border:1.5px solid ${col}">${GRP[m.grp][2]}</span>
+        <h4 style="margin-top:10px">${m.name.join(" ")}</h4><p style="margin:6px 0 10px">${m.owns}</p>
+        <div class="norm">Norma NCL 4.0: <b>${m.norm}</b></div>`;
+    });
+    nodes.push(g);
+  });
+  label(svg, cx, cy + 185, "view.Presentation (somente leitura)", { color: C.kernel, bg: "#fff", stroke: "#d9d2fb", size: 12 });
+  // legend
+  Object.values(GRP).forEach(([col, soft, name], i) => {
+    const x = 40 + (i % 3) * 240, y = 706 + Math.floor(i / 3) * 24;
+    el(svg, "circle", { cx: x + 8, cy: y - 4, r: 7, fill: soft, stroke: col, "stroke-width": 2 });
+    el(svg, "text", { x: x + 22, y, "font-size": 13, fill: C.ink }, name);
+  });
+  nodes[0].dispatchEvent(new Event("click"));
+})();
+
+/* relay */
+(function () {
+  const stops = [["Controle de apresentação", "aplica a transição"], ["Preparação", "o buffer ainda é preciso?"], ["Elos", "dispara os elos que casam"], ["Ponte NCLua", "avisa os scripts atentos"], ["Documentos aninhados", "mapeia portas do filho"], ["Dispositivos remotos", "atualiza as cópias"], ["Espera de exibição", "espera pela tela?"], ["Saída", "anota o que publicar"], ["Controle de apresentação", "deriva o estado dos pais"]];
+  const r = document.getElementById("relay");
+  stops.forEach(([n, s], i) => {
+    if (i) r.insertAdjacentHTML("beforeend", `<span class="arrow">→</span>`);
+    r.insertAdjacentHTML("beforeend", `<div class="stop ${i === 0 ? "first" : ""} ${i === stops.length - 1 ? "last" : ""}">${i ? `<span class="n">${i}</span>` : ""}${n}<small>${s}</small></div>`);
+  });
+})();
+
+/* state machine */
+(function () {
+  const svg = document.getElementById("svg-statemachine"); defs(svg);
+  const S = { sleeping: [170, 125], occurring: [500, 125], paused: [830, 125] };
+  const cols = { sleeping: C.platform, occurring: C.player, paused: C.broker };
+  for (const [k, [x, y]] of Object.entries(S)) {
+    el(svg, "circle", { cx: x, cy: y, r: 62, fill: "#fff", stroke: cols[k], "stroke-width": 4 });
+    el(svg, "text", { x, y: y + 6, "text-anchor": "middle", "font-size": 18, "font-weight": 800, fill: cols[k] }, k);
+  }
+  path(svg, "M225,100 C 300,50 370,50 442,100", { stroke: C.player, sw: 3, end: arrow(svg, "green") }); label(svg, 333, 52, "início");
+  path(svg, "M442,150 C 370,200 300,200 225,150", { stroke: C.platform, sw: 3, end: arrow(svg, "grey") }); label(svg, 333, 200, "stop · abort · fim natural");
+  path(svg, "M558,100 C 630,50 700,50 772,100", { stroke: C.broker, sw: 3, end: arrow(svg, "amber") }); label(svg, 665, 52, "pausa");
+  path(svg, "M772,150 C 700,200 630,200 558,150", { stroke: C.player, sw: 3, end: arrow(svg, "green") }); label(svg, 665, 200, "retomada");
+  path(svg, "M800,180 C 700,250 300,250 200,180", { stroke: C.platform, sw: 2, dash: "5 5", end: arrow(svg, "grey") }); label(svg, 500, 236, "stop · abort (a partir de pausado)");
+})();
+
+/* parser conveyor */
+(function () {
+  const svg = document.getElementById("svg-parser"); defs(svg);
+  // belt
+  el(svg, "rect", { x: 20, y: 140, width: 960, height: 22, rx: 11, fill: "#e9e5dc" });
+  for (let x = 30; x < 975; x += 24) el(svg, "circle", { cx: x, cy: 151, r: 4, fill: "#cfc9bc" });
+  path(svg, "M20,151 L980,151", { stroke: "#b9b2a3", sw: 2, cls: "flow" });
+  const st = [["texto", "main.ncl", "#fff", C.platform], ["sintaxe", "árvore genérica +\nlinha:coluna", C.parserSoft, C.parser], ["gramática", "uma linha de dados\npor elemento", C.parserSoft, C.parser], ["árvore", "regras: ids\nduplicados…", C.parserSoft, C.parser], ["vinculação", "ids viram\nponteiros", C.parserSoft, C.parser], ["pós-vínculo", "regras: papéis,\nsintaxe Lua…", C.parserSoft, C.parser]];
+  st.forEach(([n, s, fill, col], i) => {
+    const x = 30 + i * 135;
+    el(svg, "rect", { x, y: 46, width: 118, height: 90, rx: 12, fill, stroke: col, "stroke-width": 2.5 });
+    el(svg, "text", { x: x + 59, y: 76, "text-anchor": "middle", "font-weight": 800, "font-size": 15, fill: col }, n);
+    lines(svg, x + 59, 98, s.split("\n"), { "font-size": 12, fill: C.muted }, 15);
+    if (i >= 2) {
+      path(svg, `M${x + 59},164 C ${x + 59},210 ${500},220 ${500},250`, { stroke: C.danger, sw: 2, dash: "4 5", end: arrow(svg, "red") });
+    }
+  });
+  // bound document output
+  el(svg, "rect", { x: 846, y: 30, width: 134, height: 106, rx: 14, fill: C.kernel });
+  el(svg, "text", { x: 913, y: 70, "text-anchor": "middle", fill: "#fff", "font-weight": 800, "font-size": 15 }, "documento");
+  el(svg, "text", { x: 913, y: 90, "text-anchor": "middle", fill: "#fff", "font-weight": 800, "font-size": 15 }, "vinculado");
+  el(svg, "text", { x: 913, y: 114, "text-anchor": "middle", fill: "#ddd6ff", "font-size": 12 }, "→ para o Kernel");
+  // bin
+  el(svg, "path", { d: "M290,252 L710,252 L685,318 L315,318 Z", fill: "#fdecea", stroke: C.danger, "stroke-width": 2.5 });
+  el(svg, "text", { x: 500, y: 280, "text-anchor": "middle", "font-weight": 800, fill: C.danger, "font-size": 15 }, "lista de diagnósticos");
+  el(svg, "text", { x: 500, y: 302, "text-anchor": "middle", fill: "#8c2b20", "font-size": 12 }, "diagnósticos reunidos, com arquivo:linha:coluna");
+  el(svg, "text", { x: 30, y: 25, "font-size": 13, fill: C.muted }, "Nenhuma etapa faz E/S: o Carregador do Shell entrega o texto e marca o tempo entre as etapas para as métricas.");
+})();
+
+/* verification levels */
+(function () {
+  const svg = document.getElementById("svg-verify");
+  const lv = [["Testes unitários", "uma parte, pela sua fronteira", 200, C.platform], ["Casos de conformidade", "pacotes mínimos + entradas com horário + estado esperado, citando a norma", 140, C.kernel], ["Cenários", "pilha completa: broker, Chrome, mídias reais", 80, C.player], ["Modo de observação", "uma pessoa assiste aos casos de uso de TV", 30, C.broker]];
+  lv.forEach(([n, s, w, col], i) => {
+    const y = 10 + i * 50, half = 140 + i * 90;
+    el(svg, "rect", { x: 500 - (440 - i * 95), y, width: 2 * (440 - i * 95), height: 44, rx: 10, fill: "#fff", stroke: col, "stroke-width": 2.5 });
+    el(svg, "text", { x: 500, y: y + 19, "text-anchor": "middle", "font-weight": 800, "font-size": 15, fill: col }, n);
+    el(svg, "text", { x: 500, y: y + 36, "text-anchor": "middle", "font-size": 12, fill: C.muted }, s);
+  });
+  el(svg, "text", { x: 20, y: 215, "font-size": 12, fill: C.muted }, "mais largo = mais testes, mais rápidos");
+  el(svg, "text", { x: 980, y: 215, "text-anchor": "end", "font-size": 12, fill: C.muted }, "mais estreito = mais perto do espectador");
+})();
+
+/* ---------------- 12. benchmarks ---------------- */
+const SHAPE_INFO = {
+  "links-on-one-key": { title: "N elos numa tecla", kind: "dia", n: "elos esperando a mesma tecla",
+    doc: "N mídias, cada uma com o <b>seu próprio elo</b> “ao apertar VERMELHO, inicie esta mídia”.",
+    input: "O espectador aperta VERMELHO: os N elos disparam juntos.",
+    what: "Quanto custa encontrar e disparar muitos elos que esperam o mesmo evento." },
+  "media-in-one-reaction": { title: "N mídias num elo", kind: "dia", n: "mídias iniciadas por um único elo",
+    doc: "N mídias e <b>um único elo</b> “ao apertar VERMELHO, inicie todas”.",
+    input: "O espectador aperta VERMELHO: um elo inicia N mídias.",
+    what: "O custo de iniciar muitas mídias de uma vez. Ao lado do cenário anterior, separa o custo dos elos do custo das mídias." },
+  "one-among-many": { title: "Uma entre muitas", kind: "dia", n: "mídias paradas que a entrada não toca",
+    doc: "N mídias paradas e um elo que inicia <b>só uma</b> delas.",
+    input: "O espectador aperta VERMELHO: uma mídia começa, as outras N ficam como estão.",
+    what: "Se o resto do documento pesa numa Reação que não mexe nele. O ideal é o tempo quase não crescer com N." },
+  "follow-up-chain": { title: "Cadeia de desdobramentos", kind: "dia", n: "mídias na corrente",
+    doc: "N mídias em fila: o início de cada uma <b>inicia a próxima</b> (m0 → m1 → m2 → …).",
+    input: "VERMELHO inicia m0, e a corrente inteira corre dentro da mesma Reação.",
+    what: "Consequências que geram novas consequências, processadas pela fila interna do Kernel. Na medição registrada de N=200, só cerca de metade da corrente rodou (issue #548)." },
+  "nested-composites": { title: "Composições aninhadas", kind: "dia", n: "níveis de contexto",
+    doc: "N contextos <b>um dentro do outro</b>, com uma mídia no mais interno.",
+    input: "VERMELHO inicia o contexto de fora; as portas levam o início até a mídia no contexto mais interno.",
+    what: "Quanto a profundidade do documento custa: endereçar o caminho e atualizar o estado de cada contexto." },
+  "seek-across-areas": { title: "Salto entre âncoras", kind: "dia", n: "âncoras no vídeo",
+    doc: "Um vídeo com N âncoras de 1 s em sequência (trechos nomeados do vídeo).",
+    input: "Um salto (seek): a aplicação muda o currentTime para o meio da última âncora.",
+    what: "Recalcular, depois de um salto da posição de reprodução, quais âncoras terminam e quais começam." },
+  "loading-media": { title: "Carregar um documento", kind: "raro", n: "número de mídias (cada uma com seu elo)",
+    doc: "Um documento com N mídias e N elos, ainda não carregado.",
+    input: "Carregar e iniciar do zero: ler o XML, verificar, montar o modelo e começar a apresentação.",
+    what: "O custo de abrir uma aplicação. Acontece uma vez, não a cada interação." },
+  "adding-a-link": { title: "Novo elo (edição ao vivo)", kind: "raro", n: "número de mídias (cada uma com seu elo) já em execução",
+    doc: "O mesmo documento de N mídias e N elos, já em execução.",
+    input: "Uma edição ao vivo vinda da emissora acrescenta um elo.",
+    what: "Cada edição faz o Kernel verificar o documento inteiro de novo. Edições são raras." },
+};
+function shapeGlyph(svg, shape) {
+  const g = (t, a) => el(svg, t, a);
+  const dot = (x, y, c = C.kernel) => g("circle", { cx: x, cy: y, r: 5, fill: c });
+  switch (shape) {
+    case "links-on-one-key": g("rect", { x: 8, y: 18, width: 26, height: 18, rx: 4, fill: "#e74c3c" }); for (let i = 0; i < 8; i++) { g("line", { x1: 34, y1: 27, x2: 90 + i * 22, y2: 10 + (i % 2) * 34, stroke: "#bbb" }); dot(90 + i * 22, 10 + (i % 2) * 34); } break;
+    case "media-in-one-reaction": g("rect", { x: 8, y: 18, width: 26, height: 18, rx: 4, fill: C.kernel }); g("line", { x1: 34, y1: 27, x2: 70, y2: 27, stroke: "#bbb" }); for (let i = 0; i < 9; i++) dot(80 + i * 22, 27, C.player); break;
+    case "one-among-many": for (let i = 0; i < 11; i++) dot(20 + i * 22, 27, i === 5 ? C.player : "#d5d8de"); break;
+    case "follow-up-chain": for (let i = 0; i < 10; i++) { dot(20 + i * 24, 27, C.player); if (i) g("line", { x1: 26 + (i - 1) * 24, y1: 27, x2: 14 + i * 24, y2: 27, stroke: C.player, "stroke-width": 2 }); } break;
+    case "nested-composites": for (let i = 0; i < 6; i++) g("rect", { x: 10 + i * 12, y: 4 + i * 4, width: 240 - i * 24, height: 46 - i * 8, rx: 6, fill: "none", stroke: C.parser }); dot(130, 27, C.player); break;
+    case "seek-across-areas": g("rect", { x: 10, y: 22, width: 240, height: 10, rx: 5, fill: C.playerSoft, stroke: C.player }); for (let i = 1; i < 10; i++) g("line", { x1: 10 + i * 24, y1: 18, x2: 10 + i * 24, y2: 36, stroke: C.player }); g("path", { d: "M30,12 C 120,-6 200,-6 232,16", fill: "none", stroke: C.kernel, "stroke-width": 2 }); break;
+    case "loading-media": g("rect", { x: 8, y: 10, width: 34, height: 36, rx: 4, fill: C.parserSoft, stroke: C.parser }); g("line", { x1: 46, y1: 27, x2: 76, y2: 27, stroke: C.parser, "stroke-width": 2 }); for (let i = 0; i < 8; i++) dot(86 + i * 22, 14 + (i % 2) * 26, C.player); break;
+    case "adding-a-link": for (let i = 0; i < 8; i++) dot(20 + i * 24, 27, "#d5d8de"); g("rect", { x: 200, y: 14, width: 56, height: 26, rx: 13, fill: C.kernelSoft, stroke: C.kernel }); g("text", { x: 228, y: 32, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: C.kernel }, "+ elo"); break;
+  }
+}
+function fmtNum(v) { return v >= 100 ? Math.round(v).toLocaleString("pt-BR") : v >= 10 ? v.toFixed(0) : v.toFixed(1).replace(".", ","); }
+function fmtMs(ms) { return (ms >= 10 ? ms.toFixed(1) + " ms" : ms >= 1 ? ms.toFixed(2) + " ms" : (ms * 1000).toFixed(0) + " µs").replace(".", ","); }
+function fitClass(ms) { return ms <= 16.7 / 4 ? "fit-yes" : ms <= 16.7 ? "fit-mid" : "fit-no"; }
+
+if (BENCH) (function () {
+  const rows = BENCH.rows;
+  const shapes = [...new Set(rows.map(r => r.shape))];
+  const get = (s, n) => rows.find(r => r.shape === s && r.n === n);
+  document.getElementById("bench-meta").innerHTML = `<b>Sobre esta execução</b>Feita em <b>${BENCH.date}</b>, máquina <code>${BENCH.host}</code> (${BENCH.cpu}), commit <code>${BENCH.commit}</code>${BENCH.dirty ? " (alterações não commitadas)" : ""}. Cada número é a mediana de 6 amostras. Saída bruta: <code>${BENCH.file}</code>.`;
+
+  // KPIs
+  const k = document.getElementById("kpis");
+  const pick = [["one-among-many", 200], ["seek-across-areas", 200], ["links-on-one-key", 10], ["links-on-one-key", 200], ["adding-a-link", 200]];
+  pick.forEach(([s, n]) => { const r = get(s, n); if (!r) return; const rps = 1e9 / r.ns;
+    k.insertAdjacentHTML("beforeend", `<div class="kpi"><div class="shape">${SHAPE_INFO[s].title.replace(/ \(.*\)/, "")}<br><span style="color:var(--muted);font-weight:600">N = ${n}</span></div><div class="big">${fmtNum(rps)} <small>operações/s</small></div><div class="lbl">${fmtMs(r.ns / 1e6)} cada, sem incluir os custos da rede, do broker ou do Player.</div></div>`); });
+
+  // bar chart
+  const svg = document.getElementById("svg-bench"); defs(svg);
+  const NCOL = { 10: "#a99cf0", 50: "#6f5bd9", 200: "#3b2899" };
+  function drawChart(metric) {
+    while (svg.lastChild && svg.lastChild.tagName !== "defs") svg.removeChild(svg.lastChild);
+    const L = 230, R = 950, top = 62, rowH = 72;
+    const val = r => metric === "rps" ? 1e9 / r.ns : metric === "ms" ? r.ns / 1e6 : r.bytes / 1024;
+    const all = rows.map(val);
+    const lo = Math.pow(10, Math.floor(Math.log10(Math.min(...all)))), hi = Math.pow(10, Math.ceil(Math.log10(Math.max(...all, metric === "rps" ? 60 : 0))));
+    const X = v => L + (R - L) * (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo));
+    for (let v = lo; v <= hi * 1.001; v *= 10) {
+      el(svg, "line", { x1: X(v), y1: top - 6, x2: X(v), y2: top + shapes.length * rowH, stroke: "#ebe8e1" });
+      el(svg, "text", { x: X(v), y: top + shapes.length * rowH + 18, "text-anchor": "middle", "font-size": 12, fill: C.muted }, v >= 1 ? v.toLocaleString("pt-BR") : v);
+    }
+    const unit = metric === "rps" ? "Operações por segundo (escala log)" : metric === "ms" ? "milissegundos por operação (escala log)" : "KB alocados por operação (escala log)";
+    el(svg, "text", { x: (L + R) / 2, y: top + shapes.length * rowH + 40, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: C.muted }, unit);
+    if (metric === "rps" || metric === "ms") {
+      [[60, "60 fps"], [30, "30 fps"]].forEach(([f, s]) => { const v = metric === "rps" ? f : 1000 / f; if (v < lo || v > hi) return;
+        el(svg, "line", { x1: X(v), y1: top - 10, x2: X(v), y2: top + shapes.length * rowH, stroke: C.danger, "stroke-width": 2, "stroke-dasharray": "6 5" });
+        el(svg, "text", { x: X(v) + 4, y: top - 12, "font-size": 12, fill: C.danger, "font-weight": 700 }, s); });
+    }
+    shapes.forEach((s, i) => {
+      const y = top + i * rowH;
+      el(svg, "text", { x: L - 12, y: y + 30, "text-anchor": "end", "font-size": 14, "font-weight": 700 }, SHAPE_INFO[s]?.title ?? s);
+      el(svg, "text", { x: L - 12, y: y + 47, "text-anchor": "end", "font-size": 11.5, fill: C.muted, class: "mono" }, s);
+      [10, 50, 200].forEach((n, j) => { const r = get(s, n); if (!r) return; const v = val(r);
+        const by = y + 8 + j * 19;
+        el(svg, "rect", { x: L, y: by, width: Math.max(2, X(v) - L), height: 15, rx: 4, fill: NCOL[n] });
+        el(svg, "text", { x: X(v) + 6, y: by + 12, "font-size": 11.5, fill: C.ink, "font-weight": 600 }, metric === "ms" ? fmtMs(v) : fmtNum(v) + (j === 0 ? "" : "")); });
+    });
+    // legend
+    [10, 50, 200].forEach((n, j) => { el(svg, "rect", { x: L + j * 90, y: 2, width: 14, height: 14, rx: 3, fill: NCOL[n] }); el(svg, "text", { x: L + j * 90 + 20, y: 14, "font-size": 13 }, "N = " + n); });
+  }
+  drawChart("rps");
+  document.querySelectorAll("[data-metric] button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-metric] button").forEach(x => x.classList.toggle("on", x === b)); drawChart(b.dataset.m); }));
+
+  // frame budget
+  (function () {
+    const svg = document.getElementById("svg-budget"); defs(svg);
+    const L = 230, W = 560, frame = 16.667, maxMs = frame * 1.25;
+    const X = ms => L + W * Math.min(ms, maxMs) / maxMs;
+    el(svg, "rect", { x: L, y: 10, width: X(frame) - L, height: 26, rx: 6, fill: C.playerSoft, stroke: C.player });
+    el(svg, "text", { x: (L + X(frame)) / 2, y: 28, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: C.player }, "um quadro a 60 fps = 16,7 ms");
+    for (let q = 1; q <= 4; q++) el(svg, "line", { x1: X(frame * q / 4), y1: 40, x2: X(frame * q / 4), y2: 40 + shapes.length * 62, stroke: q === 4 ? C.danger : "#e6e2da", "stroke-width": q === 4 ? 2 : 1, "stroke-dasharray": q === 4 ? "6 5" : "" });
+    shapes.forEach((s, i) => {
+      const y = 48 + i * 62;
+      el(svg, "text", { x: L - 12, y: y + 22, "text-anchor": "end", "font-size": 13.5, "font-weight": 700 }, SHAPE_INFO[s]?.title ?? s);
+      [10, 50, 200].forEach((n, j) => { const r = get(s, n); if (!r) return; const ms = r.ns / 1e6;
+        const by = y + j * 17; const over = ms > maxMs;
+        const col = ms <= frame / 4 ? C.player : ms <= frame ? C.broker : C.danger;
+        el(svg, "rect", { x: L, y: by, width: Math.max(2, X(ms) - L), height: 13, rx: 3, fill: col, opacity: .85 });
+        if (over) el(svg, "text", { x: X(maxMs) + 4, y: by + 11, "font-size": 15, fill: C.danger, "font-weight": 800 }, "»");
+        el(svg, "text", { x: Math.min(X(ms), X(maxMs)) + (over ? 22 : 6), y: by + 11, "font-size": 11, fill: C.ink }, `N=${n}: ${fmtMs(ms)}${over ? ` (${(ms / frame).toFixed(1).replace(".", ",")} quadros)` : ""}`);
+      });
+    });
+    const ly = 48 + shapes.length * 62 + 8;
+    [[C.player, "até ¼ de quadro: folga"], [C.broker, "cabe num quadro"], [C.danger, "mais que um quadro (pior caso)"]].forEach(([c, s], i) => { el(svg, "rect", { x: L + i * 230, y: ly, width: 14, height: 14, rx: 3, fill: c }); el(svg, "text", { x: L + i * 230 + 20, y: ly + 12, "font-size": 12.5 }, s); });
+  })();
+
+  // table
+  const tb = document.querySelector("#bench-table tbody");
+  shapes.forEach(s => [10, 50, 200].forEach(n => { const r = get(s, n); if (!r) return; const ms = r.ns / 1e6, rps = 1e9 / r.ns;
+    tb.insertAdjacentHTML("beforeend", `<tr class="${n === 200 ? "g-end" : "g-in"}"><td>${n === 10 ? `<b>${SHAPE_INFO[s]?.title ?? s}</b><br><span class="mono" style="color:var(--muted)">${s}</span>` : ""}</td><td class="num">${n}</td><td class="num">${fmtMs(ms)}</td><td class="num"><b>${fmtNum(rps)}</b></td><td class="num ${fitClass(ms)}">${(100 * ms / 16.667).toFixed(ms < 1.6 ? 1 : 0).replace(".", ",")}%</td><td class="num">${(r.bytes / 1024 / 1024 >= 1 ? (r.bytes / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.round(r.bytes / 1024) + " KB")}</td></tr>`); }));
+
+  // shape cards
+  const sc = document.getElementById("shape-cards");
+  const groups = { dia: ["A cada interação", "seis cenários: uma tecla, um seek, uma mídia terminando"], raro: ["Operações raras", "dois cenários: abrir a aplicação, receber uma edição ao vivo"] };
+  const grids = {};
+  for (const [kind, [t, sub]] of Object.entries(groups)) {
+    sc.insertAdjacentHTML("beforeend", `<div class="sgroup ${kind}"><b>${t}</b><span>${sub}</span></div>`);
+    grids[kind] = document.createElement("div"); grids[kind].className = "shape-grid " + kind; sc.appendChild(grids[kind]);
+  }
+  shapes.forEach(s => { const info = SHAPE_INFO[s] ?? { title: s, kind: "dia", n: "", doc: "", input: "", what: "" };
+    const div = document.createElement("div"); div.className = "shape-card";
+    div.innerHTML = `<div class="shead"><b>${info.title}</b></div><div class="sname">${s}</div><svg viewBox="0 0 260 54"></svg><p><span class="k">Documento</span>${info.doc}</p><p><span class="k">Entrada medida</span>${info.input}</p><p><span class="k">O que avalia</span>${info.what}</p><p class="nline">N = ${info.n}</p>`;
+    grids[info.kind].appendChild(div); shapeGlyph(div.querySelector("svg"), s); });
+})();
+
+/* ---------------- toc highlight ---------------- */
+const links = [...document.querySelectorAll("nav.toc a")];
+const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-10% 0px -80% 0px" });
+document.querySelectorAll("h2[id]").forEach(h => obs.observe(h));
+</script>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: false, theme: "base", themeVariables: {
+  fontFamily: "Inter, Segoe UI, system-ui, sans-serif", fontSize: "15px",
+  primaryColor: "#ece8ff", primaryBorderColor: "#5b45c9", primaryTextColor: "#1d2433",
+  actorBkg: "#ffffff", actorBorder: "#5b45c9", signalColor: "#1d2433", signalTextColor: "#1d2433",
+  noteBkgColor: "#fdf1d8", noteBorderColor: "#d6951a", labelBoxBkgColor: "#e2f0fa", labelBoxBorderColor: "#2479b5", activationBkgColor: "#ece8ff" },
+  sequence: { mirrorActors: false, messageAlign: "left", useMaxWidth: true } });
+window.mermaid = mermaid;
+window.renderMermaid = async () => { await mermaid.run({ querySelector: ".tabpane.on .mermaid:not([data-processed])" }); };
+renderMermaid();
+</script>
+</body>
+</html>

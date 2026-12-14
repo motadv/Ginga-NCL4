@@ -1,0 +1,1 @@
+Passam pelas mesmas etapas antes de chegar ao Kernel.

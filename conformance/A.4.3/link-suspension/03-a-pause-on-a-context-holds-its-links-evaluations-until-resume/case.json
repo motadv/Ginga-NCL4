@@ -1,0 +1,15 @@
+{
+  "behaviour": "A pause on a context suspends its Links: the pauses it causes trigger none of them, and a delayed action they were waiting on waits out the rest of its delay only after the resume",
+  "norm": [
+    {"clause": "A.4.3.6", "page": "186", "assertion": "If the composition contains links being evaluated, all evaluations shall be suspended until a resume, stop, or abort action is issued"},
+    {"clause": "A.4.3.7", "page": "186", "assertion": "On a resume, the composition's links with paused evaluations shall be resumed; this case reads a suspended delay as standing still, so it keeps the time it had left"}
+  ],
+  "steps": [
+    {"input": {"start": "scene/a"}},
+    {"at": 1, "input": {"pause": "scene"}, "state": {"scene/a": {"state": "paused"}, "scene": {"properties": {"paused": "0"}}}},
+    {"at": 3, "state": {"scene": {"properties": {"later": "0"}}}},
+    {"at": 4, "input": {"resume": "scene"}, "state": {"scene/a": {"state": "occurring"}, "scene": {"properties": {"later": "0"}}}},
+    {"at": 4.9, "state": {"scene": {"properties": {"later": "0"}}}},
+    {"at": 5, "state": {"scene": {"properties": {"later": "1"}}}}
+  ]
+}

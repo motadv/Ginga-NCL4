@@ -1,0 +1,17 @@
+{
+  "behaviour": "A startPreparation on a media whose preparation is occurring is ignored: no transition and no new load",
+  "norm": [
+    {"clause": "A.4.2.10", "page": "184", "assertion": "A start instruction for an anchor already being prepared, paused or not, is ignored, and the action causes no transition"}
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"report": "go", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "go"}, "state": {"v": {"events": {"preparation": "occurring"}}}, "outputs": {"v": {"preparation": "prepare"}}},
+    {"at": 1, "input": {"start": "again"}},
+    {"input": {"report": "again", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "again"}, "state": {"v": {"events": {"preparation": "occurring"}, "occurrences": {"preparation": 0}}}, "outputs": {"v": null}},
+    {"input": {"report": "v", "event": "preparation", "state": "sleeping"}, "state": {"v": {"events": {"preparation": "sleeping"}, "occurrences": {"preparation": 1}}}}
+  ]
+}

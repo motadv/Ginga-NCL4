@@ -1,0 +1,16 @@
+{
+  "bundle": "keymaster",
+  "title": "BACK returns key control to the Engine and Focus to the media currentFocus names, the master it followed",
+  "tests": "BACK returns key control to the Engine and Focus to the media currentFocus names, the master it followed (A.3.13 p.141, A.3.5 p.114 Table A.19, ADR per-node-topics).",
+  "steps": [
+    {"expect": {"e2eKeyMaster/luaKeys/focus": "focused"}, "see": "IMAGE 2 (blue) is top right, with no outline; the top left stays empty."},
+    {"key": "ENTER", "see": "After ENTER, nothing visible changes: the script that now holds the keys draws nothing."},
+    {"expect": {"e2eKeyMaster/luaKeys/focus": "selected", "e2eKeyMaster/settings/application.currentKeyMaster/attributionEvent/value": "luaKeys"}, "see": "IMAGE 2 (blue) is top right, with no outline; the top left stays empty."},
+    {"key": "BACK", "see": "After BACK, IMAGE 2 (blue) still has no outline; the top left stays empty."},
+    {"expect": {"e2eKeyMaster/luaKeys/focus": "focused", "e2eKeyMaster/blue/focus": null, "e2eKeyMaster/settings/application.currentKeyMaster/attributionEvent/value": ""}, "see": "After BACK, IMAGE 2 (blue) still has no outline; the top left stays empty."},
+    {"key": "CURSOR_RIGHT", "see": "After CURSOR_RIGHT, a white border appears round IMAGE 2 (blue), top right."},
+    {"expect": {"e2eKeyMaster/blue/focus": "focused", "e2eKeyMaster/luaKeys/focus": null}, "see": "After CURSOR_RIGHT, a white border appears round IMAGE 2 (blue), top right."},
+    {"expect": {"stage": {"blue": {"highlight": {"color": "white"}}, "luaKeys": null}}, "see": "After CURSOR_RIGHT, a white border appears round IMAGE 2 (blue), top right."},
+    {"capture": true, "see": "After CURSOR_RIGHT, a white border appears round IMAGE 2 (blue), top right."}
+  ]
+}

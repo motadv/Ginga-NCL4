@@ -1,0 +1,19 @@
+{
+  "behaviour": "application.currentFocus holds the focusIndex of the media in Focus as Focus moves",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "114",
+      "assertion": "application.currentFocus is the focusIndex of the <media> in Focus"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "The application group's variables are managed by the formatter, read and changed by the application through NCL commands"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"settings": {"properties": {"application.currentFocus": "1"}}}},
+    {"input": {"key": "CURSOR_RIGHT"}, "focus": {"path": "b2", "state": "focused"}, "state": {"settings": {"properties": {"application.currentFocus": "2"}}}}
+  ]
+}

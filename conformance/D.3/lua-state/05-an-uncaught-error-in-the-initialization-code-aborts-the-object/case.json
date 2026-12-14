@@ -1,0 +1,13 @@
+{
+  "behaviour": "An error in the initialization code aborts the object after it began, so its onAbort links fire",
+  "norm": [
+    {
+      "clause": "D.3.2",
+      "page": "362",
+      "assertion": "An exception the script does not capture aborts its media object; the project applies it to any uncaught error"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}, "state": {"lua": {"state": "sleeping"}, "aborted": {"state": "occurring"}}}
+  ]
+}

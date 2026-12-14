@@ -1,0 +1,2 @@
+/* Centres each line of a text, which no Text property of Table A.21 does. */
+div { text-align: center; }

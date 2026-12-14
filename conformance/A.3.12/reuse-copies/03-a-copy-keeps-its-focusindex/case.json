@@ -1,0 +1,10 @@
+{
+  "behaviour": "A media copied into a context Referrer keeps its focusIndex, so it takes Focus while the Referent's own media sleeps",
+  "norm": [
+    {"clause": "A.3.13", "page": "140", "assertion": "A media with refer ignores its focusIndex; the project reads that a copy inside a context Referrer has no refer and keeps its focusIndex"},
+    {"clause": "A.3.13", "page": "140", "assertion": "Focus goes to the presented media with the lowest focusIndex"}
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"menu/btn": {"state": "sleeping"}}, "focus": {"path": "again/menuAgain/btn", "state": "focused"}}
+  ]
+}

@@ -1,0 +1,155 @@
+...@_theme
+
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme: 0
+  }
+}
+
+direction: down
+
+# External endpoints aligned above Bundle loader (left) and Broker adapter (center)
+ext: "External I/O" {
+  class: box_neutral
+  style.stroke-dash: 4
+  grid-columns: 2
+  grid-gap: 48
+
+  bundles: "Bundle location\nfolder or http(s)://" {
+    shape: cylinder
+    class: platform
+  }
+  broker: "MQTT broker\nPlayer · Launcher · Platform" {
+    class: broker
+  }
+}
+
+engine: "Engine  [Container · ncl-engine]" {
+  class: box_neutral
+  direction: down
+
+  shell: "Shell  [engine/shell · owns all I/O, network, clock & Lua]" {
+    class: box_shell
+    direction: down
+
+    adapters: "Shell I/O & Runtime Parts  (never import each other)" {
+      class: box_group
+      grid-columns: 3
+      vertical-gap: 64
+      horizontal-gap: 24
+
+      # Column 1 (left — bundle & edit parsing)
+      loader: "Bundle loader  (shell/bundle)\nFetches App bundle & runs\nParser with timing stamps" {
+        class: shell
+      }
+      precheck: "Edit pre-check  (shell/edit)\nContext-free syntax → grammar\non incoming edit XML" {
+        class: shell
+      }
+
+      # Column 2 (center — MQTT wire & Lua host)
+      broker_ad: "Broker adapter  (shell/broker)\nOnly part importing wire;\npublishes & waits for PUBACKs" {
+        class: shell
+      }
+      nclua: "NCLua host  (shell/nclua)\ngopher-lua states; posts;\nrelays canvas to MQTT" {
+        class: shell
+      }
+
+      # Column 3 (right — timer, metrics & Common Core)
+      timer: "Timer service  (shell/timer)\nSingle wake-up at NextDue;\nruns Lua event.timer" {
+        class: shell
+      }
+      out_parts: "Metrics & Common Core\nshell/metrics (NCL_METRICS=1)\nSensory Effect · Persistent Media *" {
+        class: designed
+      }
+    }
+
+    loop: "Shell Event Loop & Inbox  [shell · shell/inbox]\n\n1. Stamps inbound events on monotonic clock, one at a time\n2. Advances time & calls kernel.Handle(state, input)\n3. Broker (PUBACK) → Adapters → NCLua → Metrics\n4. Arms Timer service at NextDue" {
+      class: shell_hub
+    }
+
+    # Inbound / outbound with Shell loop
+    adapters.loader -> loop: "bound doc" {
+      class: e_in
+    }
+    adapters.precheck -> loop: "checked edit" {
+      class: e_in
+    }
+    adapters.broker_ad <-> loop: "reports, keys, edits\n⇄ net change" {
+      class: e_in
+    }
+    adapters.nclua <-> loop: "posts ⇄ instructions" {
+      class: e_in
+    }
+    adapters.timer <-> loop: "due timers\n⇄ NextDue" {
+      class: e_in
+    }
+    loop -> adapters.out_parts: "adapters & Metrics" {
+      class: e_out
+    }
+
+    # Deliberate exception #2: canvas bypass
+    adapters.nclua <-> adapters.broker_ad: "Exception #2:\ncanvas bypass" {
+      class: e_exc
+    }
+  }
+
+  core: "Pure Core  [no I/O · no wall clock · no locks]" {
+    class: box_kernel
+    direction: right
+
+    parser: "Parser  [engine/ncl/parser]\n5 stages: XML → bound doc" {
+      class: parser
+    }
+    kernel: "Kernel  [engine/kernel]\n\nHandle(state, input) → (state', outputs)\n13 isolated modules · Reaction table" {
+      class: kernel_core
+    }
+    boundary: "kernel/boundary\nInput · Output · Work\n& Diagnostics" {
+      class: contract
+    }
+    doc: "ncl/document\nBound document types\n& Addressing" {
+      class: contract
+    }
+
+    kernel -> parser: "Editing re-checks\nwhole doc" {
+      class: e_uses
+    }
+    parser -> doc: "produces" {
+      class: e_uses
+    }
+    kernel -- doc {
+      class: e_uses
+    }
+    kernel -- boundary {
+      class: e_uses
+    }
+  }
+
+  # Main Kernel/Shell boundary
+  shell.loop -> core.kernel: "1 stamped Input at a time  (via kernel/boundary)" {
+    class: e_in
+  }
+  core.kernel -> shell.loop: "1 Output batch per Reaction  (net diff, instructions, NextDue, Work)" {
+    class: e_out
+  }
+
+  # Deliberate exception #1: synchronous Lua assessment
+  core.kernel <-> shell.adapters.nclua: "Exception #1: sync A.4.5 assessment\n(≤500 ms, within same Reaction)" {
+    class: e_exc
+  }
+
+  # Shell -> Parser (pure library)
+  shell.adapters.loader -> core.parser: "XML text" {
+    class: e_uses
+  }
+  shell.adapters.precheck -> core.parser: "syntax → grammar" {
+    class: e_uses
+  }
+}
+
+ext.bundles -> engine.shell.adapters.loader: "HTTP / local fs" {
+  class: e_http
+}
+ext.broker <-> engine.shell.adapters.broker_ad: "MQTT/TCP" {
+  class: e_mqtt
+}

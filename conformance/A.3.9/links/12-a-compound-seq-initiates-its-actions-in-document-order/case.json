@@ -1,0 +1,10 @@
+{
+  "behaviour": "A seq compoundAction initiates its simpleActions in the connector's document order, whatever the order of the Link's binds. So after a start then a set, the set's value stands over what the start's own Links set; after a set then a start, theirs stands",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "When the sequential operator is used, actions shall be initiated in the specified order"},
+    {"clause": "A.3.9", "page": "128", "assertion": "When a causal connector's condition expression is satisfied, its action expression shall be executed; the norm gives no order between the Links one transition fires, and ADR one-ordered-reaction reads one depth-first reaction, so the start's Links react before the next action of the seq"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"startFirst": {"state": "occurring"}, "setFirst": {"state": "occurring"}, "holderA": {"properties": {"level": "2"}}, "holderB": {"properties": {"level": "1"}}}}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "bundle": "reuse",
+  "title": "Starting an instSame Referrer begins its Referent's own presentation",
+  "disabled": "red's start through its instSame Referrer sometimes never starts orange (#352)",
+  "tests": "Starting an instSame Referrer begins its Referent's own presentation (A.3.12 p.139, Conformance A.3.12/reuse-instance).",
+  "steps": [
+    { "expect": {"e2eReuse/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) appears top left." },
+    { "expect": {"e2eReuse/orange/presentationEvent/state": "occurring"}, "see": "Then IMAGE 5 (orange) appears bottom right." },
+    { "expect": {"stage": {"orange": {"geometry": {"left": "75.5%", "top": "55%"}}}}, "see": "Then IMAGE 5 (orange) appears bottom right." },
+    { "capture": true, "see": "Then IMAGE 5 (orange) appears bottom right." }
+  ]
+}

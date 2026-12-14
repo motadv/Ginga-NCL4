@@ -1,0 +1,20 @@
+{
+  "behaviour": "A start on a sleeping area of a running object starts that area alone, and a second start on it is ignored",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "A start on a sleeping <area> runs its code even while another part executes; on an occurring or paused one it is ignored"
+    },
+    {
+      "clause": "A.4.5",
+      "page": "187",
+      "assertion": "An external start, stop, pause, resume or abort of an <area> triggers the callback its label names"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}},
+    {"input": {"start": "lua", "interface": "menu"}, "state": {"lua": {"events": {"presentation:menu": "occurring", "presentation:game": "sleeping"}}, "menuBegan": {"state": "occurring"}}},
+    {"input": {"start": "lua", "interface": "menu"}, "state": {"lua": {"properties": {"heard": "attribution/start/score/1 presentation/start// presentation/start/menu/"}}}}
+  ]
+}

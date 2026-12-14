@@ -1,0 +1,11 @@
+{
+  "behaviour": "A startPreparation loads the media without presenting it, and its later start presents it at once, with no new preparation",
+  "norm": [
+    {"clause": "A.4.2.10", "page": "183", "assertion": "The player stays instantiated and the buffer stored after the preparation, so a subsequent presentation of the same anchor takes effect immediately"},
+    {"clause": "A.3.9", "page": "132", "assertion": "startPreparation starts the preparation event"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"v": {"state": "sleeping", "events": {"preparation": "sleeping"}, "occurrences": {"preparation": 1}}}, "outputs": {"v": {"preparation": "prepare", "action": null}}},
+    {"input": {"start": "v"}, "state": {"v": {"state": "occurring", "occurrences": {"preparation": 1}}}, "outputs": {"v": {"action": "start", "preparation": null}}}
+  ]
+}

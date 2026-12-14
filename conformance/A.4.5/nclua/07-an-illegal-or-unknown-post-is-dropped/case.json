@@ -1,0 +1,18 @@
+{
+  "behaviour": "A post naming no area or property of the object, or a transition Table A.22 forbids, changes nothing",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "187",
+      "assertion": "The imperative code drives its anchors' transitions, which act as link conditions"
+    },
+    {
+      "clause": "A.3.9",
+      "page": "128",
+      "assertion": "Table A.22 names the transitions each state allows"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}, "state": {"lua": {"state": "occurring", "events": {"presentation:menu": "sleeping"}, "properties": {"nothing": ""}}, "menuEnded": {"state": "sleeping"}}}
+  ]
+}

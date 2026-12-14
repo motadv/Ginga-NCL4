@@ -1,0 +1,107 @@
+...@_theme
+
+direction: down
+
+composer: "kernel  [facade & composer]\n\nkernel.Handle(state, input) → (state', outputs)\nLoops over Reaction table · drains requests depth-first\nruns follow-ups · seals batch" {
+  class: kernel_core
+}
+
+modules: "Kernel modules  [engine/kernel/internal/…]  —  never import each other\nHandle(view, ownState *State, msg) → requests" {
+  class: box_kernel
+  grid-columns: 4
+  grid-gap: 18
+
+  core_sem: "Core Semantics" {
+    class: box_group
+    grid-columns: 1
+    grid-gap: 10
+
+    presentation: "presentation\nSole Table A.22 authority,\ncomposites, switches, reuse" {
+      class: kernel
+      style.stroke-width: 3
+    }
+    links: "links\nConditions, latches, delays,\nlink suspension" {
+      class: kernel
+    }
+    contenttime: "contenttime\nPlayheads, <area> edges,\nexplicitDur, seeks, repeats" {
+      class: kernel
+    }
+  }
+
+  media_comp: "Media & Projection" {
+    class: box_group
+    grid-columns: 1
+    grid-gap: 10
+
+    preparation: "preparation\nBuffers, Reuse sharing,\nanchor invalidation" {
+      class: player
+    }
+    displayhold: "displayhold\nDisplay records, Pending starts,\nseek/stall playhead holds" {
+      class: player
+    }
+    output: "output\nProjection diff, freeze,\nnet wire collapse" {
+      class: broker
+      shape: rectangle
+      style.border-radius: 10
+    }
+    nested: "nesteddocuments\nEmbedded NCL boundary\n& path prefixing" {
+      class: parser
+    }
+  }
+
+  inputs_scripts: "Interaction & Scripts" {
+    class: box_group
+    grid-columns: 1
+    grid-gap: 10
+
+    interaction: "interaction\nFocus, keys, Recognitions,\nKey control chain" {
+      class: shell
+    }
+    nclua: "nclua\nA.4.5 instructions, posts,\nsync assessments" {
+      class: shell
+    }
+    editing: "editing\nA.3.22.2 Editing Commands,\nkept/presented docs & re-checks" {
+      class: shell
+    }
+    settings: "settings\nSettings node & application.*\nsnapshots" {
+      class: shell
+    }
+  }
+
+  ext_seams: "Designed Around" {
+    class: box_group
+    style.stroke-dash: 5
+    grid-columns: 1
+    grid-gap: 10
+
+    remote: "remotedevices\nPer-device node copies\n(no devices registered)" {
+      class: designed
+    }
+    cm: "contextmanager\nViewer profiles\n(1 anonymous user)" {
+      class: designed
+    }
+  }
+}
+
+contracts: "Shared Data-Only Contracts" {
+  class: box_neutral
+  grid-columns: 2
+  grid-gap: 28
+
+  view: "kernel/view\nRead-only interfaces over shared state\n(view.Presentation · view.Kernel)" {
+    class: contract
+  }
+  boundary: "kernel/boundary\nTyped Input, Output, Work & Diagnostics" {
+    class: contract
+  }
+}
+
+composer <-> modules: "dispatches messages in Reaction-table order\n← returns requests (drained depth-first)" {
+  class: e_out
+}
+modules -> contracts: "reads views · uses boundary types" {
+  class: e_uses
+}
+composer -> contracts.boundary: "exposes public API" {
+  class: e_uses
+}

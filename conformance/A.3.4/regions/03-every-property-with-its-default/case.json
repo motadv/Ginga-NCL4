@@ -1,0 +1,18 @@
+{
+  "behaviour": "A media with no layout fills the screen, and each presentation property it lacks has its default",
+  "norm": [
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "A region with no geometry fills its parent"
+    },
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "Table A.21 gives each presentation property's default"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "bare"}, "outputs": {"bare": {"action": "start", "preparation": "prepare", "properties": {"left": "0", "top": "0", "width": "100%", "height": "100%", "zIndex": 0, "visible": true, "transparency": 0, "soundLevel": 1}}}}
+  ]
+}

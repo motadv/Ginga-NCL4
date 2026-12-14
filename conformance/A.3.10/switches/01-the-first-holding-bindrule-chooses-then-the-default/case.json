@@ -1,0 +1,16 @@
+{
+  "behaviour": "A switch chooses the member of its first bindRule that holds, in document order, and its defaultComponent when none holds",
+  "norm": [
+    {"clause": "A.3.10", "page": "135", "assertion": "A switch chooses among its members by its bindRules, and selects its defaultComponent if no bindRule holds"},
+    {"clause": "A.3.10", "page": "135", "assertion": "The norm does not order the bindRules; this case holds the project's reading that they are tried in document order, so the first that holds chooses"}
+  ],
+  "steps": [
+    {"input": {"start": "sw"}, "state": {"sw/en": {"state": "occurring"}, "sw/other": {"state": "sleeping"}, "sw/fallback": {"state": "sleeping"}}, "outputs": {"sw/en": {"action": "start"}, "sw/other": null}},
+    {"input": {"stop": "sw/en"}, "state": {"sw": {"state": "sleeping"}}},
+    {"input": {"set": "settings", "interface": "lang", "value": "pt"}},
+    {"input": {"start": "sw"}, "state": {"sw/en": {"state": "sleeping"}, "sw/other": {"state": "occurring"}}},
+    {"input": {"stop": "sw/other"}},
+    {"input": {"set": "settings", "interface": "lang", "value": "fr"}},
+    {"input": {"start": "sw"}, "state": {"sw": {"state": "occurring"}, "sw/other": {"state": "sleeping"}, "sw/fallback": {"state": "occurring"}}}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "behaviour": "With no explicitDur, a set on currentTime past the content's intrinsic duration, here the 5 s its natural end has shown, is ignored",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "185", "assertion": "If the value assigned to currentTime is outside the media object's duration range, the start action for the attribution event is ignored"},
+    {"clause": "A.3.9", "page": "127", "assertion": "The duration of an event can be intrinsic to the media object"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/259",
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 5, "input": {"report": "v", "state": "sleeping"}, "state": {"v": {"state": "sleeping"}}},
+    {"input": {"start": "v"}},
+    {"at": 6, "input": {"set": "v", "interface": "currentTime", "value": "8"}, "state": {"v": {"state": "occurring", "properties": {"currentTime": "1"}, "occurrences": {"attribution:currentTime": 0}}}, "outputs": {"v": null}}
+  ]
+}

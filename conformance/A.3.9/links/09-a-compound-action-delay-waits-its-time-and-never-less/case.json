@@ -1,0 +1,12 @@
+{
+  "behaviour": "A Link's compoundAction delay holds the whole compound back for exactly its time from when the Link's condition held",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "A compoundAction's delay specifies that the compound action should be applied after the specified delay"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/554",
+  "steps": [
+    {"input": {"start": "go"}, "state": {"t": {"state": "sleeping"}}, "outputs": {"t": null}},
+    {"at": 0.9, "state": {"t": {"state": "sleeping"}}},
+    {"at": 1, "state": {"t": {"state": "occurring"}}, "outputs": {"t": {"action": "start"}}}
+  ]
+}

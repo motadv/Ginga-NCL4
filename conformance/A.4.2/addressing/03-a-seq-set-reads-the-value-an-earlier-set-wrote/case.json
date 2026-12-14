@@ -1,0 +1,11 @@
+{
+  "behaviour": "In one seq, a set whose value is $from reads the value an earlier set of the same seq assigned",
+  "norm": [
+    {"clause": "A.3.9", "page": "132", "assertion": "A $ value is the value of the property its bind reaches"},
+    {"clause": "A.3.9", "page": "133", "assertion": "A seq compoundAction runs its actions in order; the project reads a set's $ value when that set is handled, not when the Link fires"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/555",
+  "steps": [
+    {"input": {"start": "trig"}, "state": {"a": {"properties": {"x": "5"}}, "b": {"properties": {"y": "5"}}}}
+  ]
+}

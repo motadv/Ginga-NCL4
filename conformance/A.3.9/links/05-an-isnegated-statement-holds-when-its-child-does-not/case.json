@@ -1,0 +1,13 @@
+{
+  "behaviour": "A compoundStatement with isNegated holds when its child does not",
+  "norm": [
+    {"clause": "A.3.9", "page": "134", "assertion": "A compoundStatement's isNegated attribute negates its child element before the Boolean operation is evaluated"}
+  ],
+  "steps": [
+    {"input": {"start": "gate"}},
+    {"input": {"start": "goNegated"}, "state": {"byNegated": {"state": "sleeping"}}},
+    {"input": {"stop": "goNegated"}},
+    {"input": {"stop": "gate"}},
+    {"input": {"start": "goNegated"}, "state": {"byNegated": {"state": "occurring"}}}
+  ]
+}

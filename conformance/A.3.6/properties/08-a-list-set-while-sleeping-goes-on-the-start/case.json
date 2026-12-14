@@ -1,0 +1,19 @@
+{
+  "behaviour": "A list set while the media sleeps sends nothing and goes out with its start",
+  "norm": [
+    {
+      "clause": "A.3.6",
+      "page": "119",
+      "assertion": "A list property assigns its members together"
+    },
+    {
+      "clause": "A.4.2.6",
+      "page": "182",
+      "assertion": "A set while the media sleeps applies at its next start"
+    }
+  ],
+  "steps": [
+    {"input": {"set": "m", "interface": "bounds", "value": "10%,20%,30%,40%"}, "outputs": {"m": null}},
+    {"input": {"start": "m"}, "outputs": {"m": {"action": "start", "properties": {"left": "10%", "top": "20%", "width": "30%", "height": "40%", "zIndex": 0}}}}
+  ]
+}

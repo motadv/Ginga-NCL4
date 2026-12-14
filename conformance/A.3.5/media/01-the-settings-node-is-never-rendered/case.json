@@ -1,0 +1,14 @@
+{
+  "behaviour": "The settings node has no content to display: no Player is told of it, even while its presentation occurs",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "115",
+      "assertion": "The settings node has no content for display"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"settings": {"state": "occurring", "properties": {"transparency": "0.5"}}}, "outputs": {"settings": null}},
+    {"input": {"stop": "settings"}, "state": {"settings": {"state": "sleeping"}}, "outputs": {"settings": null}}
+  ]
+}

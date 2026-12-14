@@ -1,0 +1,27 @@
+{
+  "behaviour": "A geometry set following its rule is assigned and notified; only width and height must be non-negative",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "A property value breaking its rule in Table A.21 is not assigned"
+    },
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "Pixel values may carry the px qualifier"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "m", "interface": "left", "value": "10"}, "state": {"m": {"properties": {"left": "10"}, "occurrences": {"attribution:left": 1}}}},
+    {"input": {"set": "m", "interface": "left", "value": "-10"}, "state": {"m": {"properties": {"left": "-10"}, "occurrences": {"attribution:left": 2}}}},
+    {"input": {"set": "m", "interface": "left", "value": "10px"}, "state": {"m": {"properties": {"left": "10px"}, "occurrences": {"attribution:left": 3}}}},
+    {"input": {"set": "m", "interface": "top", "value": "-10px"}, "state": {"m": {"properties": {"top": "-10px"}, "occurrences": {"attribution:top": 1}}}},
+    {"input": {"set": "m", "interface": "right", "value": "12.5%"}, "state": {"m": {"properties": {"right": "12.5%"}, "occurrences": {"attribution:right": 1}}}},
+    {"input": {"set": "m", "interface": "bottom", "value": "0px"}, "state": {"m": {"properties": {"bottom": "0px"}, "occurrences": {"attribution:bottom": 1}}}},
+    {"input": {"set": "m", "interface": "width", "value": "0"}, "state": {"m": {"properties": {"width": "0"}, "occurrences": {"attribution:width": 1}}}},
+    {"input": {"set": "m", "interface": "width", "value": "100px"}, "state": {"m": {"properties": {"width": "100px"}, "occurrences": {"attribution:width": 2}}}},
+    {"input": {"set": "m", "interface": "height", "value": "30%"}, "state": {"m": {"properties": {"height": "30%"}, "occurrences": {"attribution:height": 1}}}}
+  ]
+}

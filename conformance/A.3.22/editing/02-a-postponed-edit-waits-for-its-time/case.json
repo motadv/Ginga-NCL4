@@ -1,0 +1,26 @@
+{
+  "behaviour": "An edit carrying a time in seconds is scheduled, then applied that long after the Engine took it",
+  "norm": [
+    {
+      "clause": "D.5.6",
+      "page": "387",
+      "assertion": "An edit may carry a time reference: a number of seconds to postpone it (ADR editing)"
+    },
+    {
+      "clause": "D.5.6",
+      "page": "386",
+      "assertion": "Each edit is answered: scheduled, applied or ignored (ADR editing)"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "175",
+      "assertion": "setPropertyValue sets a value to a property of a node"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "2", "time": 2}}, "state": {"box": {"properties": {"level": "1"}}}, "editResults": [{"command": "setPropertyValue", "outcome": "scheduled"}]},
+    {"at": 1.9, "state": {"box": {"properties": {"level": "1"}}}},
+    {"at": 2, "state": {"box": {"properties": {"level": "2"}}, "marker": {"state": "occurring"}}, "editResults": [{"command": "setPropertyValue", "outcome": "applied"}]}
+  ]
+}

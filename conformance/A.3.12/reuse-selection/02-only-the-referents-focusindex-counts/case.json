@@ -1,0 +1,18 @@
+{
+  "behaviour": "Only the Referent's focusIndex makes the shared object focusable: a Referrer declaring one does not",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "A media takes Focus by its focusIndex"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "inA/a"}, "focus": null, "outputs": {"show": {"action": "start"}}}
+  ]
+}

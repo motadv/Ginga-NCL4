@@ -1,0 +1,22 @@
+{
+  "behaviour": "After the instance ends every member reads the values it ended with; the next start takes its own starting members' values, then each attribution made meanwhile",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer adds its own <property> elements to the Referent's; the project reads which starting members add them, the first in document order winning"
+    },
+    {
+      "clause": "A.4.2.6",
+      "page": "182",
+      "assertion": "A set while the media sleeps applies at its next start"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "gradA/ga"}},
+    {"input": {"set": "inB/b", "interface": "visible", "value": "true"}},
+    {"input": {"stop": "show"}, "state": {"show": {"properties": {"soundLevel": "0", "visible": "true"}}, "inA/a": {"properties": {"soundLevel": "0", "visible": "true"}}, "inB/b": {"properties": {"soundLevel": "0", "visible": "true"}}, "gradA/ga": {"properties": {"soundLevel": "0", "visible": "true"}}, "gradB/gb": {"properties": {"soundLevel": "0", "visible": "true"}}}},
+    {"input": {"set": "inA/a", "interface": "zIndex", "value": "4"}},
+    {"input": {"start": "gradB/gb"}, "state": {"show": {"properties": {"soundLevel": "100%", "bounds": "0,0,10,10", "visible": "false", "zIndex": "4"}}, "inA/a": {"properties": {"soundLevel": "100%", "bounds": "0,0,10,10", "visible": "false", "zIndex": "4"}}, "inB/b": {"properties": {"soundLevel": "100%", "bounds": "0,0,10,10", "visible": "false", "zIndex": "4"}}, "gradA/ga": {"properties": {"soundLevel": "100%", "bounds": "0,0,10,10", "visible": "false", "zIndex": "4"}}, "gradB/gb": {"properties": {"soundLevel": "100%", "bounds": "0,0,10,10", "visible": "false", "zIndex": "4"}}}}
+  ]
+}

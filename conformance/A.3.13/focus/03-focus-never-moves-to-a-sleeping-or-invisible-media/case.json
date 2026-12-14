@@ -1,0 +1,18 @@
+{
+  "behaviour": "Focus does not move to a media that is not presented or is invisible",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus never goes to a media that is not presented or not visible"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "CURSOR_RIGHT"}},
+    {"input": {"key": "CURSOR_RIGHT"}, "focus": {"path": "b2", "state": "focused"}},
+    {"input": {"set": "b3", "interface": "visible", "value": "false"}},
+    {"input": {"start": "b3"}},
+    {"input": {"key": "CURSOR_RIGHT"}, "focus": {"path": "b2", "state": "focused"}}
+  ]
+}

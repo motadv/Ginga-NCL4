@@ -1,0 +1,20 @@
+{
+  "behaviour": "A Link delay and a postponed stopDocument due at one instant run in the order they were scheduled: the delay, scheduled first, starts its media before the stop halts it",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "172",
+      "assertion": "stopDocument halts every ongoing event of the document"
+    },
+    {
+      "clause": "D.5.6",
+      "page": "387",
+      "assertion": "An edit may carry a time reference: a number of seconds to postpone it; the project reads that work due at one instant runs in the order it was scheduled (ADR one-ordered-reaction)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "stopDocument", "time": 2}}, "editResults": [{"command": "stopDocument", "outcome": "scheduled"}]},
+    {"at": 2, "state": {"m": {"state": "sleeping"}, "n": {"state": "sleeping", "occurrences": {"presentation": 1}}}}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "behaviour": "A media two compositions below the body starts through a chain of ports, and its Events, properties and natural end are its own",
+  "norm": [
+    {
+      "clause": "A.3.6",
+      "page": "118",
+      "assertion": "A port maps a composite's interface to an interface of one of its components"
+    },
+    {
+      "clause": "A.4.2.9",
+      "page": "182",
+      "assertion": "A natural end stops the presentation event"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"menu/items/icon": {"state": "occurring", "properties": {"seen": "1"}}, "after": {"state": "sleeping"}}, "outputs": {"menu/items/icon": {"action": "start", "src": "icon.mp4"}}},
+    {"input": {"set": "menu/items/icon", "interface": "left", "value": "10%"}, "state": {"menu/items/icon": {"occurrences": {"attribution:left": 1}}}, "outputs": {"menu/items/icon": {"properties": {"left": "10%"}}}},
+    {"input": {"report": "menu/items/icon", "state": "sleeping"}, "state": {"menu/items/icon": {"state": "sleeping"}, "after": {"state": "occurring"}}}
+  ]
+}

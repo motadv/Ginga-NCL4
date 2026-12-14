@@ -1,0 +1,17 @@
+{
+  "bundle": "switch",
+  "title": "A settings change while the switch is presented leaves its choice",
+  "tests": "A settings change while the switch is presented leaves its choice (A.3.10 p.136).",
+  "steps": [
+    { "expect": {"e2eSwitch/green/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "expect": {"e2eSwitch/imageSwitch/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "RED", "see": "After RED, IMAGE 1 (red) stays top left and IMAGE 2 (blue) does not appear." },
+    { "never": {"e2eSwitch/imageSwitch/blue/presentationEvent/state": "occurring"}, "within": [0, 1000], "see": "After RED, IMAGE 1 (red) stays top left and IMAGE 2 (blue) does not appear." },
+    { "expect": {"stage": {"imageSwitch/red": {}, "imageSwitch/blue": null}}, "see": "After RED, IMAGE 1 (red) stays top left and IMAGE 2 (blue) does not appear." },
+    { "capture": true, "see": "After RED, IMAGE 1 (red) stays top left and IMAGE 2 (blue) does not appear." },
+    { "key": "GREEN", "see": "IMAGE 1 (red) disappears from the top left." },
+    { "expect": {"e2eSwitch/imageSwitch/red/presentationEvent/state": "sleeping"}, "see": "IMAGE 1 (red) disappears from the top left." },
+    { "key": "YELLOW", "see": "IMAGE 2 (blue) appears top left in IMAGE 1’s place." },
+    { "expect": {"e2eSwitch/imageSwitch/blue/presentationEvent/state": "occurring"}, "see": "IMAGE 2 (blue) appears top left in IMAGE 1’s place." }
+  ]
+}

@@ -1,0 +1,2 @@
+/* A swatch in the text's own colour, so a pixel shows the fontColor the Player drew. */
+div { border-left: 60px solid currentColor; padding-left: 12px; }

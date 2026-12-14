@@ -1,0 +1,26 @@
+{
+  "behaviour": "A pixel value with its px qualifier is the same geometry as without it",
+  "norm": [
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "Pixel values may carry the px qualifier"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "m", "interface": "left", "value": "10px"}, "outputs": {"m": {"properties": {"left": "10px", "top": null, "width": null, "height": null}}}},
+    {"input": {"stop": "m"}},
+    {"input": {"start": "m"}},
+    {"input": {"set": "m", "interface": "top", "value": "-10px"}, "outputs": {"m": {"properties": {"left": null, "top": "-10px", "width": null, "height": null}}}},
+    {"input": {"stop": "m"}},
+    {"input": {"start": "m"}},
+    {"input": {"set": "m", "interface": "width", "value": "100px"}, "outputs": {"m": {"properties": {"left": null, "top": null, "width": "100px", "height": null}}}},
+    {"input": {"stop": "m"}},
+    {"input": {"start": "m"}},
+    {"input": {"set": "m", "interface": "bounds", "value": "10px,10px,100px,100px"}, "outputs": {"m": {"properties": {"left": "10px", "top": "10px", "width": "100px", "height": "100px"}}}},
+    {"input": {"stop": "m"}},
+    {"input": {"start": "m"}},
+    {"input": {"set": "m", "interface": "size", "value": "50%,100px"}, "outputs": {"m": {"properties": {"left": null, "top": null, "width": "50%", "height": "100px"}}}}
+  ]
+}

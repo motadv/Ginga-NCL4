@@ -1,0 +1,12 @@
+{
+  "behaviour": "A child starting puts its composite occurring, and that composite its own, up to the body, each notifying starts; a second child starting changes no composite",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "A composite's presentation event is occurring while a child's presentation event is occurring"},
+    {"clause": "A.4.4", "page": "186", "assertion": "Whenever a node's presentation event goes to occurring, its parent composite's goes to occurring too"}
+  ],
+  "steps": [
+    {"input": {"start": "outer/inner/m"}, "state": {"outer/inner/m": {"state": "occurring"}, "outer/inner": {"state": "occurring"}, "outer": {"state": "occurring"}, "main": {"state": "occurring"}, "outerBegan": {"state": "occurring"}}},
+    {"input": {"stop": "outerBegan"}},
+    {"input": {"start": "outer/inner/n"}, "state": {"outer/inner": {"state": "occurring", "occurrences": {"presentation": 0}}, "outer": {"state": "occurring"}, "outerBegan": {"state": "sleeping"}}}
+  ]
+}

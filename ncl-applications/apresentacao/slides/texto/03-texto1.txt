@@ -1,0 +1,1 @@
+O .ncl vira um molde: mude vídeos, imagens ou textos e crie outra aplicação sem tocar na lógica.

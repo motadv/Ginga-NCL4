@@ -1,0 +1,56 @@
+...@_theme
+
+shape: sequence-diagram
+
+player: "Player" {
+  class: player
+}
+engine: "Engine\n(Shell + Kernel)" {
+  class: kernel
+}
+host: "Shell:\nNCLua host" {
+  class: shell_hub
+}
+
+reclaim: "3. Return Key control" {
+  shape: edge-group
+  style.fill: "#f8fafc"
+  style.stroke: "#cbd5e1"
+  style.font-size: 18
+
+  player -> engine: "Key BACK" { style.font-size: 18 }
+  engine -> player: "currentKeyMaster := \"\";\nFocus returns to carousel" { style.font-size: 18 }
+}
+
+assess: "4. Synchronous A.4.5 assessment & checkout" {
+  shape: edge-group
+  style.fill: "#f8fafc"
+  style.stroke: "#cbd5e1"
+  style.font-size: 18
+
+  player -> engine: "Key GREEN" { style.font-size: 18 }
+
+  sync_call: "Synchronous query (same Reaction, ≤ 500 ms)" {
+    shape: edge-group
+    style.fill: "#fef3c7"
+    style.stroke: "#d97706"
+    style.font-size: 18
+    engine -> host: "Assess carousel.basketEmpty?" { style.font-size: 18 }
+    host -> engine: "\"false\"" { style.font-size: 18 }
+    engine -> host: "Read carousel.total?" { style.font-size: 18 }
+    host -> engine: "\"288\"" { style.font-size: 18 }
+  }
+
+  engine -> player: "Publish checkout start\n& total := 288" { style.font-size: 18 }
+  engine -> host: "After publish: launch checkout\nwith total = 288" { style.font-size: 18 }
+}
+
+close_shop: "5. Close shop" {
+  shape: edge-group
+  style.fill: "#f8fafc"
+  style.stroke: "#cbd5e1"
+  style.font-size: 18
+
+  player -> engine: "Key BACK (Engine holds keys)" { style.font-size: 18 }
+  engine -> player: "Stop shop; restore show.bounds\nto full screen" { style.font-size: 18 }
+}

@@ -1,0 +1,8 @@
+{
+  "service": "tv-service-01",
+  "app": "demo",
+  "currentApp": "aop/tv-service-01/currentApp",
+  "path": "aop/tv-service-01/demo/path",
+  "doc": "aop/tv-service-01/demo/doc",
+  "edit": "aop/tv-service-01/demo/doc/edit"
+}

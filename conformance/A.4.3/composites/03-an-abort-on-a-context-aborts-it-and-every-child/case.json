@@ -1,0 +1,18 @@
+{
+  "behaviour": "An abort on a context aborts the context itself, notifying aborts and counting no occurrence, and aborts every child's presentation, occurring or paused, none of them counting an occurrence",
+  "norm": [
+    {"clause": "A.4.3.5", "page": "186", "assertion": "An abort on a context or body is applied to every child node's presentation event"},
+    {"clause": "A.4.4", "page": "187", "assertion": "A composite's aborts occurs only when an instruction is applied to it directly"},
+    {"clause": "A.3.9", "page": "127", "assertion": "An abort moves the event to sleeping without incrementing occurrences"}
+  ],
+  "steps": [
+    {"input": {"start": "scene"}},
+    {"input": {"start": "scene/b"}},
+    {"input": {"pause": "scene/b"}},
+    {"input": {"abort": "scene"}, "state": {"scene": {"state": "sleeping", "occurrences": {"presentation": 0}}, "scene/a": {"state": "sleeping", "occurrences": {"presentation": 0}}, "scene/b": {"state": "sleeping", "occurrences": {"presentation": 0}}, "scene/nested": {"state": "sleeping"}, "scene/nested/c": {"state": "sleeping", "occurrences": {"presentation": 0}}, "sceneAborted": {"state": "occurring"}, "sceneEnded": {"state": "sleeping"}}, "outputs": {"scene/a": {"action": "abort"}, "scene/b": {"action": "abort"}, "scene/nested/c": {"action": "abort"}, "scene/idle": null}},
+    {"input": {"stop": "sceneAborted"}},
+    {"input": {"start": "scene"}},
+    {"input": {"pause": "scene"}},
+    {"input": {"abort": "scene"}, "state": {"scene": {"state": "sleeping", "occurrences": {"presentation": 0}}, "sceneAborted": {"state": "occurring"}, "sceneEnded": {"state": "sleeping"}}}
+  ]
+}

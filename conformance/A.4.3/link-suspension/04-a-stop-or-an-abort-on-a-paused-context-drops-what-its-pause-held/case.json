@@ -1,0 +1,21 @@
+{
+  "behaviour": "A stop or an abort on a paused context drops the Link evaluations its pause held, so their delayed action never runs, not even after a later start",
+  "norm": [
+    {"clause": "A.4.3.6", "page": "186", "assertion": "A paused composition's link evaluations stay suspended until a resume, stop, or abort action is issued"},
+    {"clause": "A.4.3.4", "page": "186", "assertion": "On a stop, the composition's links being evaluated or paused are suspended, and no further actions shall be triggered"},
+    {"clause": "A.4.3.5", "page": "186", "assertion": "On an abort, the composition's links being evaluated or paused are suspended, and no further actions shall be triggered"}
+  ],
+  "steps": [
+    {"input": {"start": "scene/a"}},
+    {"at": 1, "input": {"pause": "scene"}},
+    {"at": 2, "input": {"stop": "scene"}, "state": {"scene": {"state": "sleeping"}}},
+    {"at": 3, "input": {"start": "scene/b"}},
+    {"at": 10, "state": {"scene": {"properties": {"later": "0"}}}},
+    {"input": {"stop": "scene"}},
+    {"at": 11, "input": {"start": "scene/a"}},
+    {"at": 12, "input": {"pause": "scene"}},
+    {"at": 13, "input": {"abort": "scene"}, "state": {"scene": {"state": "sleeping"}}},
+    {"at": 14, "input": {"start": "scene/b"}},
+    {"at": 20, "state": {"scene": {"properties": {"later": "0"}}}}
+  ]
+}

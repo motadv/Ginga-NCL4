@@ -1,0 +1,34 @@
+{
+  "behaviour": "A property the NCL media declares reaches the child interface its body port names: the child's change is the media's attribution, and a parent set reaches the child",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "A <media> of type application/x-ginga-NCL presents a whole NCL document"
+    },
+    {
+      "clause": "A.3.6",
+      "page": "118",
+      "assertion": "A <property> declares a node interface, which a port may map"
+    },
+    {
+      "clause": "A.3.9",
+      "page": "125",
+      "assertion": "An attribution event is the assignment of a value to a <property> the node declares"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {
+      "document/childBody/target": {"properties": {"level": "1"}},
+      "marker": {"state": "occurring"},
+      "document": {"occurrences": {"attribution:level": 1}}
+    }},
+    {"input": {"set": "document", "interface": "level", "value": "2"}, "state": {
+      "document/childBody/target": {"properties": {"level": "2"}},
+      "document": {"properties": {"level": "2"}}
+    }},
+    {"input": {"start": "go"}, "state": {
+      "reader": {"state": "occurring"}
+    }}
+  ]
+}

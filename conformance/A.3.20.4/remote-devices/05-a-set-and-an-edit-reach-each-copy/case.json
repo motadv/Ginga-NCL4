@@ -1,0 +1,23 @@
+{
+  "behaviour": "A set and an edit's setPropertyValue on the authored node reach every copy, and leave the sleeping authored node's own value alone",
+  "norm": [
+    {"clause": "A.3.20.4", "page": "161", "assertion": "An action on a replicated node reaches each of its copies rather than the sleeping authored node (ADR multi-device)"},
+    {"clause": "A.3.20.4", "page": "160", "assertion": "The authored node stays and its copies are ordinary nodes with their own properties"},
+    {"clause": "A.3.22.2", "page": "176", "assertion": "A setPropertyValue edit changes a presented node's property as a set does"}
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"devices": {"class": "class_id", "devices": ["class_id(1)", "class_id(2)"]}}},
+    {"input": {"start": "m"}},
+    {"input": {"set": "m", "interface": "left", "value": "10%"}, "state": {
+      "m": {"properties": {"left": "0"}},
+      "mRD00": {"properties": {"left": "10%"}},
+      "mRD01": {"properties": {"left": "10%"}}
+    }},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "m", "propertyId": "left", "value": "20%"}}, "state": {
+      "m": {"properties": {"left": "0"}},
+      "mRD00": {"properties": {"left": "20%"}},
+      "mRD01": {"properties": {"left": "20%"}}
+    }}
+  ]
+}

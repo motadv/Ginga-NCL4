@@ -1,0 +1,11 @@
+{
+  "bundle": "canvas",
+  "title": "event.timer calls the script back, and each callback's flush draws a step of a slide",
+  "tests": "event.timer calls the script back, and each callback's flush draws a step of a slide (ABNT NBR 25608 D.5.2 p.383, D.4.6 p.379, ADR nclua).",
+  "steps": [
+    { "expect": {"stage": {"luaSlide": {"geometry": {"left": "50%", "top": "55%", "width": "400px", "height": "100px"}, "visible": true}}}, "see": "A yellow bar stands at the left of a navy card, bottom right of the stage's middle." },
+    { "pixels": {"680,446": "#ffff00", "1000,446": "#000080"}, "see": "A yellow bar stands at the left of a navy card, bottom right of the stage's middle." },
+    { "pixels": {"680,446": "#000080", "1000,446": "#ffff00"}, "within": [0, 3000], "see": "About 1 s after the card appears, the bar slides smoothly to the card's right edge in about half a second, and stops there." },
+    { "capture": true, "see": "The yellow bar stands at the right of the navy card." }
+  ]
+}

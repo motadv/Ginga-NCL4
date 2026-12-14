@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<title>ncl4 e2e watch</title>
+<style>
+    :root {
+        color-scheme: dark;
+        --page: #111315;
+        --side: #202327;
+        --main: #1a1c1f;
+        --remote: #282c31;
+        --edge: #363b42;
+        --hover: #2c3036;
+        --key: #343940;
+        --key-edge: #41474f;
+        --text: #e7e9ec;
+        --muted: #9ba1a9;
+        --faint: #6a7078;
+        --accent: #5b9cf5;
+        --accent-soft: #34507f;
+        --current: #262d3a;
+        --ok: #6cc28a;
+        --fail: #f0796f;
+        --fail-soft: #3a2424;
+        --log: #141618;
+    }
+    :root[data-theme="light"] {
+        color-scheme: light;
+        --page: #e3e6ea;
+        --side: #f2f3f5;
+        --main: #f8f9fa;
+        --remote: #e9ecef;
+        --edge: #d3d8de;
+        --hover: #e4e7eb;
+        --key: #ffffff;
+        --key-edge: #cbd1d8;
+        --text: #1d2125;
+        --muted: #5f666e;
+        --faint: #9aa1a9;
+        --accent: #2f6fe0;
+        --accent-soft: #8fb0ea;
+        --current: #e3e9f4;
+        --ok: #2f8a4c;
+        --fail: #c13f37;
+        --fail-soft: #fbe7e5;
+        --log: #ffffff;
+    }
+    /* A theme switch fades the panel's colours instead of snapping them; the Player is left out. */
+    :root.theming body, :root.theming .panel, :root.theming .panel *:not(.lit) {
+        transition: background-color 280ms ease, color 280ms ease, border-color 280ms ease, box-shadow 280ms ease, fill 280ms ease !important;
+    }
+    * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+    html, body { height: 100%; margin: 0; }
+    body { background: var(--page); color: var(--text); font: 13px/1.45 system-ui, sans-serif; }
+    button { font: inherit; color: inherit; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .i { display: block; width: 12px; height: 12px; fill: currentColor; flex: none; }
+
+    /* The panel takes the window's height for the Watch instructions and the log; the Player keeps its size, level with the panel's top. */
+    .watch { display: flex; align-items: stretch; justify-content: center; gap: 16px; height: 100%; padding: 16px; min-width: max-content; }
+    /* The Player looks the same in either theme, as in an unwatched run. */
+    .player { flex: none; align-self: flex-start; width: 1280px; height: 720px; background: #000; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px #2c3036; color-scheme: light; }
+    .player iframe { display: block; width: 1280px; height: 720px; border: 0; color-scheme: light; }
+
+    .panel {
+        flex: none; display: grid; grid-template-columns: 176px 1fr; width: 520px; min-height: 720px;
+        border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--edge);
+    }
+
+    /* Left column: remote, speeds, Again and Done. */
+    .side { display: flex; flex-direction: column; gap: 12px; padding: 13px; background: var(--side); border-right: 1px solid var(--edge); }
+    .remote {
+        display: flex; flex-direction: column; align-items: center; gap: 13px;
+        padding: 10px 10px 15px; background: var(--remote); border: 1px solid var(--edge); border-radius: 18px;
+    }
+    .screen {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        width: 100%; height: 76px; padding: 4px 8px; border-radius: 9px;
+        background: var(--key); border: 1.5px solid transparent; text-align: center;
+        transition: border-color 150ms, background-color 150ms;
+    }
+    .screen.showing { border-color: var(--accent); background: var(--current); }
+    .screen-icon { font-size: 26px; line-height: 30px; height: 30px; }
+    .screen-line { font-size: 12px; font-weight: 600; line-height: 1.25; max-width: 100%; overflow-wrap: anywhere; }
+    .screen > * { transition: opacity 150ms; }
+    .screen:not(.showing) > * { opacity: 0; }
+
+    .key {
+        display: grid; place-items: center; width: 32px; height: 28px; border-radius: 6px;
+        background: var(--key); border: 1px solid var(--key-edge); color: var(--muted);
+        font-size: 11px; font-weight: 600; user-select: none;
+        transition: background-color 90ms, color 90ms, border-color 90ms, box-shadow 90ms;
+    }
+    /* Even sizes keep an icon on whole pixels inside the key's 30×26 inner box. */
+    .key .i { width: 10px; height: 10px; }
+    /* A press shows in colour and glow only: scaling the key would move its label off whole pixels. */
+    .key.lit { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: inset 0 0 0 1px #fff4, 0 0 10px var(--accent); }
+    .dpad { display: grid; grid-template-columns: repeat(3, 32px); grid-template-rows: repeat(3, 28px); gap: 6px; }
+    .dpad .up { grid-area: 1 / 2; }
+    .dpad .left { grid-area: 2 / 1; }
+    .dpad .ok { grid-area: 2 / 2; color: var(--text); }
+    .dpad .right { grid-area: 2 / 3; }
+    .dpad .down { grid-area: 3 / 2; }
+    .dpad .left .i { transform: rotate(-90deg); }
+    .dpad .right .i { transform: rotate(90deg); }
+    .dpad .down .i { transform: rotate(180deg); }
+    .key.back { width: 60px; }
+    .key.back .i { width: 14px; height: 14px; }
+    .colours { display: flex; gap: 10px; }
+    .colours .key { width: 20px; height: 20px; border-radius: 50%; border: 0; }
+    .colours .red { background: #d23b33; }
+    .colours .green { background: #2f9a48; }
+    .colours .yellow { background: #d4a80f; }
+    .colours .blue { background: #2f6fe0; }
+    .colours .key.lit { box-shadow: 0 0 0 2px var(--remote), 0 0 0 4px var(--text); filter: brightness(1.3); }
+    .digits { display: grid; grid-template-columns: repeat(3, 32px); gap: 5px; }
+    .digits .key { color: var(--text); }
+    .digits .zero { grid-column: 2; }
+
+    .speeds { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--edge); border-radius: 8px; }
+    .speeds button {
+        display: flex; flex-direction: column; align-items: center; flex: 1 0 auto;
+        padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 12px; cursor: pointer;
+    }
+    /* A hidden bold copy reserves the selected width, so picking a speed never shifts the row. */
+    .speeds button::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+    .speeds button:hover:not(.active) { background: var(--hover); color: var(--text); }
+    .speeds button.active { background: var(--key); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--key-edge); }
+    .ends button {
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+        height: 34px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 7px; background: var(--side); cursor: pointer;
+    }
+    .ends button:not(#done):hover { background: var(--hover); }
+    .countdown { height: 3px; border-radius: 2px; background: var(--edge); overflow: hidden; }
+    .countdown > div { width: 0; height: 100%; background: var(--accent); }
+    .ends { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+    .ends button { height: 37px; font-weight: 600; }
+    #done { border: 0; background: var(--accent-soft); color: #fff; }
+    #done.next { background: var(--accent); }
+    #done:hover { filter: brightness(1.08); }
+
+    /* Right column: what is playing, what to watch for and what happened. */
+    .main { display: flex; flex-direction: column; min-height: 0; padding: 14px; background: var(--main); }
+    header { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; }
+    h1 { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 700; }
+    .theme {
+        position: relative; width: 28px; height: 28px; border: 1px solid var(--edge); border-radius: 7px;
+        background: var(--main); color: var(--muted); cursor: pointer;
+    }
+    .theme:hover { background: var(--hover); color: var(--text); }
+    .theme .i { position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; transition: opacity 280ms ease, transform 280ms ease; }
+    :root[data-theme="light"] .theme .sun, :root:not([data-theme="light"]) .theme .moon { opacity: 0; transform: rotate(-90deg) scale(.5); }
+    .meta { grid-column: 1 / -1; color: var(--muted); font-size: 11px; line-height: 1.5; cursor: help; }
+    .meta span { white-space: nowrap; }
+    .status { display: flex; align-items: center; gap: 7px; margin-top: 9px; font-size: 12px; color: var(--muted); }
+    .status::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .status.opening::before { background: var(--faint); }
+    .status.ended::before { background: var(--ok); }
+    .status.ended.failed::before { background: var(--fail); }
+    .status.failed b { color: var(--fail); }
+    h2 { margin: 16px 0 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+    /* A long Watch list scrolls at half the column, so the log keeps room to grow. */
+    .instructions { flex: 0 1 auto; min-height: 60px; max-height: 50%; margin: 0 -4px 0 0; padding: 0 4px 0 0; list-style: none; overflow-y: auto; }
+    .instructions li { display: flex; gap: 8px; padding: 5px 8px 5px 6px; border-left: 3px solid transparent; border-radius: 4px; color: var(--muted); }
+    .instructions li + li { margin-top: 2px; }
+    .instructions .mark { flex: none; width: 12px; font-size: 11px; line-height: 19px; text-align: center; }
+    .instructions li.done { color: var(--faint); }
+    .instructions li.done .mark { color: var(--ok); }
+    .instructions li.current { border-left-color: var(--accent); background: var(--current); color: var(--text); font-weight: 600; }
+    .instructions li.current .mark { color: var(--accent); }
+    .instructions li.failed { background: var(--fail-soft); color: var(--fail); }
+
+    .log-box { display: flex; flex: 1 1 0; min-height: 140px; background: var(--log); border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
+    .log { flex: 1; margin: 0; padding: 6px 8px; list-style: none; overflow-y: auto; font: 11.5px/1.5 ui-monospace, 'DejaVu Sans Mono', monospace; }
+    .log li { display: grid; grid-template-columns: 36px 18px 1fr; column-gap: 4px; }
+    .log .at { color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; }
+    .log .icon { text-align: center; }
+    .log .what { overflow-wrap: anywhere; }
+    .log .what.ok, .log .what.fail { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .log .ok { color: var(--ok); }
+    .log .fail { color: var(--fail); }
+    .log .unsampled { color: var(--faint); }
+    .log .what.unsampled + .reason { color: var(--faint); }
+    .log .reason { grid-column: 3; color: var(--fail); opacity: .85; overflow-wrap: anywhere; }
+    /* A list cut by its edge fades there, so a half row reads as more to scroll. */
+    .more-above { mask-image: linear-gradient(transparent, #000 18px); }
+    .more-below { mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+    .more-above.more-below { mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute">
+    <!-- The triangle's centroid sits at the viewBox centre, so a rotated arrow stays centred in its key. -->
+    <symbol id="i-arrow" viewBox="0 0 10 10"><path d="M5 1.4 9 6.8H1z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 16 16"><path d="M6 3.5 2.5 7 6 10.5M3 7h7a3.5 3.5 0 0 1 0 7H8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3.2H9.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 .8v2M8 13.2v2M.8 8h2M13.2 8h2M2.9 2.9l1.4 1.4M11.7 11.7l1.4 1.4M2.9 13.1l1.4-1.4M11.7 4.3l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8z"/></symbol>
+</svg>
+<main class="watch">
+    <section class="player"><iframe name="player" title="Player" allow="autoplay; fullscreen" src="about:blank"></iframe></section>
+    <section class="panel">
+        <div class="side">
+            <div class="remote">
+                <div class="screen" id="screen"><span class="screen-icon" id="screen-icon"></span><span class="screen-line" id="screen-line"></span></div>
+                <div class="dpad">
+                    <div class="key up" data-key="CURSOR_UP"><svg class="i"><use href="#i-arrow"/></svg></div>
+                    <div class="key left" data-key="CURSOR_LEFT"><svg class="i"><use href="#i-arrow"/></svg></div>
+                    <div class="key ok" data-key="ENTER">OK</div>
+                    <div class="key right" data-key="CURSOR_RIGHT"><svg class="i"><use href="#i-arrow"/></svg></div>
+                    <div class="key down" data-key="CURSOR_DOWN"><svg class="i"><use href="#i-arrow"/></svg></div>
+                </div>
+                <div class="key back" data-key="BACK"><svg class="i"><use href="#i-back"/></svg></div>
+                <div class="colours">
+                    <div class="key red" data-key="RED"></div>
+                    <div class="key green" data-key="GREEN"></div>
+                    <div class="key yellow" data-key="YELLOW"></div>
+                    <div class="key blue" data-key="BLUE"></div>
+                </div>
+                <div class="digits">
+                    <div class="key" data-key="1">1</div><div class="key" data-key="2">2</div><div class="key" data-key="3">3</div>
+                    <div class="key" data-key="4">4</div><div class="key" data-key="5">5</div><div class="key" data-key="6">6</div>
+                    <div class="key" data-key="7">7</div><div class="key" data-key="8">8</div><div class="key" data-key="9">9</div>
+                    <div class="key zero" data-key="0">0</div>
+                </div>
+            </div>
+            <div class="speeds">
+                <button data-speed="normal" data-label="Normal">Normal</button>
+                <button data-speed="fast" data-label="Fast">Fast</button>
+            </div>
+            <div class="countdown"><div id="bar"></div></div>
+            <div class="ends">
+                <button id="again"><svg class="i"><use href="#i-restart"/></svg><span id="again-label"></span></button>
+                <button id="done">Done →</button>
+            </div>
+        </div>
+        <div class="main">
+            <header>
+                <h1 id="title">Opening the stack…</h1>
+                <button class="theme" id="theme"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button>
+                <div class="meta" id="meta"></div>
+            </header>
+            <div class="status opening" id="status">opening</div>
+            <h2>Watch for</h2>
+            <ul class="instructions" id="instructions"></ul>
+            <h2>Log · seconds from the start</h2>
+            <div class="log-box"><ol class="log" id="log"></ol></div>
+        </div>
+    </section>
+</main>
+<script>
+    const SCREEN_MS = 1500;
+    const KEY_LIT_MS = 300;
+    const THEME_FADE_MS = 300;
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+    const emit = (event) => window.__e2eWatchEvent?.(event);
+
+    const systemLight = matchMedia('(prefers-color-scheme: light)');
+    let chosenTheme;
+    let fadeTimer;
+    function applyTheme(fade) {
+        const theme = chosenTheme ?? (systemLight.matches ? 'light' : 'dark');
+        const root = document.documentElement;
+        if (fade) {
+            clearTimeout(fadeTimer);
+            root.classList.add('theming');
+            fadeTimer = setTimeout(() => root.classList.remove('theming'), THEME_FADE_MS);
+        }
+        root.dataset.theme = theme;
+        $('theme').title = theme === 'light' ? 'Dark theme' : 'Light theme';
+    }
+    systemLight.addEventListener('change', () => applyTheme(true));
+    $('theme').addEventListener('click', () => {
+        chosenTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        applyTheme(true);
+    });
+    applyTheme(false);
+
+    const state = { speed: 'normal', phase: 'opening', failures: 0, step: 0, steps: 0, position: '', current: -1, lines: [], outcomes: [] };
+    let screenTimer;
+    const keyTimers = new Map();
+    const keyOf = (key) => document.querySelector(`.key[data-key="${CSS.escape(key)}"]`);
+
+    function renderControls() {
+        for (const button of document.querySelectorAll('.speeds button')) button.classList.toggle('active', button.dataset.speed === state.speed);
+        const ended = state.phase === 'ended';
+        $('again-label').textContent = ended ? 'Again' : 'Restart';
+        $('again').title = ended ? 'Play this Scenario again' : 'Restart this Scenario from the top';
+        $('done').classList.toggle('next', ended);
+        $('done').title = 'Move on to the next Scenario';
+        renderStatus();
+    }
+
+    function renderStatus() {
+        const { phase } = state;
+        const failed = phase === 'ended' && state.failures > 0;
+        $('status').className = `status ${phase}${failed ? ' failed' : ''}`;
+        const text = el('span');
+        if (phase === 'ended') text.append('ended · ', el('b', '', `${state.failures} ✗`));
+        else text.append(`${phase}${state.step ? ` · step ${state.step}/${state.steps}` : ''}`);
+        if (state.position) text.append(` · ${state.position}`);
+        $('status').replaceChildren(text);
+    }
+
+    function renderInstructions() {
+        const list = $('instructions');
+        list.replaceChildren(...state.lines.map((see, index) => {
+            const outcome = state.outcomes[index];
+            const current = index === state.current && !outcome;
+            const item = el('li', outcome ?? (current ? 'current' : ''));
+            const mark = outcome === 'done' ? '✓' : outcome === 'failed' ? '✗' : current ? '▶' : '';
+            item.append(el('span', 'mark', mark), el('span', 'see', see));
+            return item;
+        }));
+        // The current line sits mid-list, so the lines just done and the ones coming next both show.
+        list.querySelector('.current')?.scrollIntoView({ block: 'center' });
+        markEdges(list);
+    }
+
+    function markEdges(list) {
+        list.classList.toggle('more-above', list.scrollTop > 1);
+        list.classList.toggle('more-below', list.scrollHeight - list.scrollTop - list.clientHeight > 1);
+    }
+
+    // The log follows new rows only while it is scrolled to the end, so a viewer can read back.
+    function appendLog(at, mark, tone, text, reason) {
+        const log = $('log');
+        const following = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
+        const row = el('li');
+        const what = Object.assign(el('span', `what ${tone}`, text), { title: text });
+        row.append(el('span', 'at', Number(at).toFixed(2)), el('span', `icon ${tone}`, mark), what);
+        if (reason) row.append(el('span', 'reason', reason));
+        log.append(row);
+        if (following) log.scrollTop = log.scrollHeight;
+        markEdges(log);
+    }
+
+    function lightKey(key) {
+        const button = keyOf(key);
+        if (!button) return;
+        clearTimeout(keyTimers.get(key));
+        button.classList.add('lit');
+        keyTimers.set(key, setTimeout(() => button.classList.remove('lit'), KEY_LIT_MS));
+    }
+
+    function showScreen(icon, line) {
+        $('screen-icon').textContent = icon;
+        $('screen-line').textContent = line;
+        $('screen').classList.add('showing');
+        clearTimeout(screenTimer);
+        screenTimer = setTimeout(blankScreen, SCREEN_MS);
+    }
+
+    function blankScreen() {
+        clearTimeout(screenTimer);
+        $('screen').classList.remove('showing');
+    }
+
+    function fillBar(ms) {
+        const bar = $('bar');
+        bar.style.transition = 'none';
+        bar.style.width = '0';
+        if (!ms) return;
+        void bar.offsetWidth;
+        bar.style.transition = `width ${ms}ms linear`;
+        bar.style.width = '100%';
+    }
+
+    for (const button of document.querySelectorAll('.speeds button')) {
+        button.title = { normal: '1.5 s before each input', fast: '0.3 s before each input' }[button.dataset.speed];
+        button.addEventListener('click', () => {
+            state.speed = button.dataset.speed;
+            renderControls();
+            emit({ type: 'speed', speed: state.speed });
+        });
+    }
+    $('again').addEventListener('click', () => emit({ type: 'again' }));
+    $('done').addEventListener('click', () => emit({ type: 'done' }));
+    for (const list of [$('instructions'), $('log')]) list.addEventListener('scroll', () => markEdges(list), { passive: true });
+    renderControls();
+
+    window.__e2eWatch = {
+        begin(view) {
+            Object.assign(state, {
+                speed: view.speed, phase: 'opening', failures: 0,
+                step: 0, steps: view.steps, position: view.position, current: -1,
+                lines: view.lines, outcomes: view.lines.map(() => undefined),
+            });
+            document.title = `${view.id} · ncl4 e2e watch`;
+            $('title').textContent = view.title;
+            $('meta').replaceChildren(...view.meta.split(' · ').flatMap((part, index) => [...(index ? [' · '] : []), el('span', '', part)]));
+            $('meta').title = view.tests;
+            $('log').replaceChildren();
+            markEdges($('log'));
+            blankScreen();
+            fillBar(0);
+            renderControls();
+            renderInstructions();
+        },
+        step({ line, step }) {
+            Object.assign(state, { phase: 'playing', step, current: line });
+            renderStatus();
+            renderInstructions();
+        },
+        line({ index, outcome }) {
+            state.outcomes[index] = outcome;
+            renderInstructions();
+        },
+        input({ at, type, key, icon, line, screen }) {
+            appendLog(at, icon, '', line);
+            if (type !== 'key') return showScreen(icon, screen);
+            lightKey(key);
+            blankScreen();
+        },
+        check({ at, ok, sampled = true, what, reason }) {
+            if (!sampled) return appendLog(at, '–', 'unsampled', what, 'not sampled while watching');
+            appendLog(at, ok ? '✓' : '✗', ok ? 'ok' : 'fail', what, reason);
+        },
+        waiting({ kind, ms }) { fillBar(kind === 'input' ? ms : 0); },
+        end({ failures }) {
+            Object.assign(state, { phase: 'ended', failures, current: -1 });
+            fillBar(0);
+            renderControls();
+            renderInstructions();
+        },
+    };
+</script>
+</body>
+</html>

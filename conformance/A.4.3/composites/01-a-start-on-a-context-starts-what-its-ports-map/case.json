@@ -1,0 +1,12 @@
+{
+  "behaviour": "A start on a context starts the events its ports map, down through nested contexts, and no other child; a start naming one port starts only that port's event",
+  "norm": [
+    {"clause": "A.4.3.3", "page": "185", "assertion": "A start on a context or body is applied to every presentation event its ports map"},
+    {"clause": "A.4.3.3", "page": "185", "assertion": "A start naming a port as its interface starts the presentation from that port"}
+  ],
+  "steps": [
+    {"input": {"start": "scene"}, "state": {"scene": {"state": "occurring"}, "scene/a": {"state": "occurring"}, "scene/nested": {"state": "occurring"}, "scene/nested/c": {"state": "occurring"}, "scene/b": {"state": "sleeping"}, "scene/idle": {"state": "sleeping"}}, "outputs": {"scene/a": {"action": "start"}, "scene/nested/c": {"action": "start"}, "scene/b": null, "scene/idle": null}},
+    {"input": {"stop": "scene"}},
+    {"input": {"start": "scene", "interface": "pNested"}, "state": {"scene": {"state": "occurring"}, "scene/nested/c": {"state": "occurring"}, "scene/a": {"state": "sleeping"}}, "outputs": {"scene/nested/c": {"action": "start"}, "scene/a": null}}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "why": "one Reaction's publications, in the Wire contract's publish order, with every leaf of the projection",
+  "service": "tv-service-01",
+  "app": "demo",
+  "published": [
+    {"topic": "aop/tv-service-01/demo/doc/nodes", "retain": true, "payload": [
+      {"id": "show", "type": "body"},
+      {"id": "settings", "type": "media", "mime": "application/x-ginga-settings"},
+      {"id": "menu", "type": "context"},
+      {"id": "menu/video1", "type": "media", "mime": "video/mp4", "src": "media/clip.mp4", "device": "class_id(1)"}
+    ]},
+    {"topic": "aop/tv-service-01/demo/doc/head", "retain": true, "payload": {"fonts": [
+      {"family": "Tiresias", "src": "fonts/tiresias.ttf", "style": "normal", "weight": "bold"}
+    ]}},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/interfaces", "retain": true, "payload": [
+      {"id": "chorus", "kind": "area"}, {"id": "left", "kind": "property"}
+    ]},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/left/attributionEvent/value", "retain": true, "payload": {"fraction": 0.1, "px": 20}},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/zIndex/attributionEvent/value", "retain": true, "payload": 2},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/visible/attributionEvent/value", "retain": true, "payload": true},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/focusBorderColor/attributionEvent/value", "retain": true, "payload": "blue"},
+    {"topic": "aop/tv-service-01/demo/doc/show/settings/application.currentFocus/attributionEvent/value", "retain": true, "payload": 1},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/currentTime/attributionEvent/value", "retain": true, "payload": 12.5},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/preparationEvent/prepared", "retain": true, "payload": true},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/presentationEvent/state", "retain": true, "payload": "occurring"},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/chorus/presentationEvent/state", "retain": true, "payload": "sleeping"},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/presentationEvent/occurrences", "retain": true, "payload": 3},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/selectionEvent/ENTER/user", "retain": true, "payload": "anonymous"},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/focus", "retain": true, "payload": "selected"},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/old/focus", "retain": true},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/chorus/presentationEvent/actionNotification", "retain": false, "payload": {"action": "start", "from": 4.2}},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/presentationEvent/actionNotification", "retain": false, "payload": {"action": "stop", "freeze": true}},
+    {"topic": "aop/tv-service-01/demo/doc/show/menu/video1/preparationEvent/actionNotification", "retain": false, "payload": {"action": "pause"}},
+    {"topic": "aop/tv-service-01/demo/doc/edit/result", "retain": false, "payload": {"id": "7", "scope": "document", "command": "setPropertyValue", "outcome": "applied"}}
+  ]
+}

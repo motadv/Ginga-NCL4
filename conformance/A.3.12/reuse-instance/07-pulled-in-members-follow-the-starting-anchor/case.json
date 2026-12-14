@@ -1,0 +1,24 @@
+{
+  "behaviour": "When the start that begins the instance names an area, the content plays only that range, each pulled-in member presents its own copy of the area and notifies its begin, and the area's end ends every member",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.4.2.9",
+      "page": "182",
+      "assertion": "A start on an area plays only that area's range and ends at its end"
+    },
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer inherits its Referent's children; the project has a pulled-in member with an area of the same id present it as its Main event"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "show", "interface": "mid"}, "state": {"show": {"events": {"presentation:mid": "occurring"}}, "inA/a": {"state": "occurring", "events": {"presentation:mid": "occurring"}}, "inA/aMid": {"state": "occurring"}}, "outputs": {"show": {"action": "start", "anchor": "mid"}}},
+    {"at": 3, "state": {"inA/a": {"state": "sleeping", "occurrences": {"presentation:mid": 1}}, "show": {"state": "sleeping"}}}
+  ]
+}

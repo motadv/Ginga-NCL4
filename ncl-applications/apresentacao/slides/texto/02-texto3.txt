@@ -1,0 +1,1 @@
+Elos ligam condições a ações: um botão, um gesto ou um segundo do vídeo disparam o próximo passo.

@@ -1,0 +1,21 @@
+{
+  "behaviour": "ENTER on the focused media moves its selection event to occurring at the press, firing onSelection, and back to sleeping at the release",
+  "norm": [
+    {
+      "clause": "A.3.9",
+      "page": "128",
+      "assertion": "A selection event remains occurring while its anchor is being selected"
+    },
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER selects the media in Focus"
+    }
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/563",
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "ENTER", "type": "press"}, "state": {"b1": {"events": {"selection[ENTER]": "occurring"}}, "b1Selected": {"state": "occurring"}}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {"b1": {"events": {"selection[ENTER]": "sleeping"}, "occurrences": {"selection[ENTER]": 1}}}}
+  ]
+}

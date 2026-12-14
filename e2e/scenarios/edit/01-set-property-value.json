@@ -1,0 +1,14 @@
+{
+  "bundle": "edit",
+  "title": "A setPropertyValue edit moves the media and fires the link on its attribution",
+  "tests": "A setPropertyValue edit moves the media and fires the link on its attribution (A.3.22.2 p.175 Table A.38, ADR editing).",
+  "steps": [
+    { "expect": {"e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "edit": {"command": "setPropertyValue", "id": "e2e-edit-01", "nodeId": "red", "propertyId": "top", "value": "55%"}, "see": "IMAGE 1 (red) jumps down into the lower half, keeping its size." },
+    { "expect": {"e2eEdit/red/top/attributionEvent/value": {"fraction": 0.55, "px": 0}}, "see": "IMAGE 1 (red) jumps down into the lower half, keeping its size." },
+    { "expect": {"e2eEdit/blue/presentationEvent/state": "occurring"}, "see": "IMAGE 2 (blue) appears top right while IMAGE 1 (red) stays bottom left." },
+    { "expect": {"editResults": {"e2e-edit-01": {"id": "e2e-edit-01", "scope": "document", "command": "setPropertyValue", "outcome": "applied"}}}, "see": "IMAGE 2 (blue) appears top right while IMAGE 1 (red) stays bottom left." },
+    { "expect": {"stage": {"red": {"geometry": {"left": "2%", "top": "55%", "width": "22.5%", "height": "38%"}}, "blue": {}}}, "see": "IMAGE 2 (blue) appears top right while IMAGE 1 (red) stays bottom left." },
+    { "capture": true, "see": "IMAGE 2 (blue) appears top right while IMAGE 1 (red) stays bottom left." }
+  ]
+}

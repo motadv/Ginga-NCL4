@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCL Launcher</title>
+<style>
+  body { font: 15px system-ui, sans-serif; margin: 2rem; background: #111; color: #eee; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; gap: .75rem; align-items: center; margin: .3rem 0; }
+  li.current b { color: #6c6; }
+  button { font: inherit; cursor: pointer; }
+  form { display: inline; }
+</style>
+</head>
+<body>
+<h1>NCL Launcher</h1>
+<p>Current app: <output id="current">{{.Current}}</output>
+  <form method="post" action="/clear"><button>Clear</button></form></p>
+<ul>
+{{- range .Apps}}
+  <li{{if eq .ID $.Current}} class="current"{{end}}><b>{{.ID}}</b>
+    <form method="post" action="/launch/{{.ID}}"><button>Launch</button></form></li>
+{{- end}}
+</ul>
+</body>
+</html>

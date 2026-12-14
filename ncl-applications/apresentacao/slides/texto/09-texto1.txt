@@ -1,0 +1,1 @@
+Todo cenário com N = 10, inclusive abrir a aplicação.

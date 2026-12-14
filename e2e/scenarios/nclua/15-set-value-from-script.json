@@ -1,0 +1,13 @@
+{
+  "bundle": "nclua",
+  "title": "A set's $role value is read from a property only the script computes",
+  "tests": "A set's $role value is read from a property only the script computes (A.3.9 p.132, A.4.5 p.188, ADR nclua).",
+  "steps": [
+    {"expect": {"e2eNCLua/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left."},
+    {"key": "1", "see": "After 1, IMAGE 6 (teal) appears bottom, second from the left."},
+    {"expect": {"e2eNCLua/luaAreas/presentationEvent/state": "occurring", "e2eNCLua/teal/presentationEvent/state": "occurring"}, "see": "After 1, IMAGE 6 (teal) appears bottom, second from the left."},
+    {"key": "7", "see": "After 7, IMAGE 2 (blue) appears top, second from the left."},
+    {"expect": {"e2eNCLua/luaAreas/score/attributionEvent/value": 14, "e2eNCLua/luaAreas/score/attributionEvent/state": "sleeping", "e2eNCLua/blue/presentationEvent/state": "occurring"}, "see": "After 7, IMAGE 2 (blue) appears top, second from the left."},
+    {"capture": true, "see": "After 7, IMAGE 2 (blue) appears top, second from the left."}
+  ]
+}

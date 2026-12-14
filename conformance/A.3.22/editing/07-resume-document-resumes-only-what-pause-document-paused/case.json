@@ -1,0 +1,16 @@
+{
+  "behaviour": "pauseDocument pauses every occurring event; resumeDocument resumes those and leaves an object paused before it paused",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "171",
+      "assertion": "pauseDocument pauses every ongoing event; resumeDocument resumes every event that pauseDocument paused"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"pause": "marker"}, "state": {"marker": {"state": "paused"}}},
+    {"input": {"edit": {"command": "pauseDocument"}}, "state": {"box": {"state": "paused"}}, "outputs": {"box": {"action": "pause"}}},
+    {"input": {"edit": {"command": "resumeDocument"}}, "state": {"box": {"state": "occurring"}, "marker": {"state": "paused"}}, "outputs": {"box": {"action": "resume"}, "marker": null}, "editResults": [{"command": "resumeDocument", "outcome": "applied"}]}
+  ]
+}

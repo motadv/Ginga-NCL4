@@ -1,0 +1,5 @@
+{
+ "behaviour": "An assessment of Void and its negation are unknown; a condition holds only when true (ADR Void, #591)",
+ "norm": [{"clause":"A.3.9","page":"134","assertion":"Statements compare values and compound them; ADR Void preserves an absent value as unknown, including under isNegated"}],
+ "steps": [{"input":{"run":true},"state":{"a":{"state":"sleeping"}}}]
+}

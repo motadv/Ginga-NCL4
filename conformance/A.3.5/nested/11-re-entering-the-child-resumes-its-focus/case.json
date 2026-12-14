@@ -1,0 +1,34 @@
+{
+  "behaviour": "Re-entering a Nested document resumes its own Focus at the child's currentFocus, so the next arrow moves from where the child was left",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "Focus control returns to the NCL formatter on BACK and is transferred again when the media is selected"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "114",
+      "assertion": "Each document has its own application.currentFocus"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"document/childBody/settings": {"properties": {"application.currentFocus": "1"}}}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "press"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "release"}, "state": {"document/childBody/settings": {"properties": {"application.currentFocus": "2"}}}},
+    {"input": {"key": "BACK", "type": "press"}},
+    {"input": {"key": "BACK", "type": "release"}, "state": {
+      "settings": {"properties": {"application.currentKeyMaster": ""}},
+      "document/childBody/settings": {"properties": {"application.currentFocus": "2", "application.currentKeyMaster": ""}}
+    }},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}, "state": {
+      "settings": {"properties": {"application.currentKeyMaster": "document"}},
+      "document/childBody/settings": {"properties": {"application.currentFocus": "2"}}
+    }},
+    {"input": {"key": "CURSOR_LEFT", "type": "press"}},
+    {"input": {"key": "CURSOR_LEFT", "type": "release"}, "state": {"document/childBody/settings": {"properties": {"application.currentFocus": "1"}}}}
+  ]
+}

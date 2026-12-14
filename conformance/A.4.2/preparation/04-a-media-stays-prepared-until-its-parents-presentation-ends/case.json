@@ -1,0 +1,14 @@
+{
+  "behaviour": "A media stays prepared across its presentations while its parent is presented, and is released when the parent's presentation ends, so its next start prepares it again",
+  "norm": [
+    {"clause": "A.4.2.10", "page": "183", "assertion": "The buffered content stays stored after the preparation concludes, for subsequent presentation events"},
+    {"clause": "A.3.9", "page": "126", "assertion": "When the resources of a preparation are released, prepared goes false; ADR per-node-topics reads that they are released when the parent composition's presentation ends"}
+  ],
+  "steps": [
+    {"input": {"start": "ctx"}, "outputs": {"ctx/v": {"preparation": "prepare", "action": "start"}}},
+    {"at": 1, "input": {"stop": "ctx/v"}},
+    {"input": {"start": "ctx/v"}, "state": {"ctx/v": {"occurrences": {"preparation": 1}}}, "outputs": {"ctx/v": {"action": "start", "preparation": null}}},
+    {"at": 2, "input": {"stop": "ctx"}, "outputs": {"ctx/v": {"action": "stop", "preparation": "discard"}}},
+    {"input": {"start": "ctx"}, "state": {"ctx/v": {"occurrences": {"preparation": 2}}}, "outputs": {"ctx/v": {"preparation": "prepare", "action": "start"}}}
+  ]
+}

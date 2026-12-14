@@ -1,0 +1,13 @@
+{
+  "behaviour": "Before the instance's first start, each member reads the values it would start with alone",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer adds its own <property> elements to the Referent's; the project reads which starting members add them, the first in document order winning"
+    }
+  ],
+  "steps": [
+    {"input": {}, "state": {"inB/b": {"properties": {"left": "20%"}}, "a": {"properties": {"left": "10%"}}}}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "bundle": "edit",
+  "title": "A removeNode's result lists the port and link that bound the removed media",
+  "tests": "A removeNode's result lists the port and link that bound the removed media (A.3.22.2 p.174 Table A.38, ADR Void, #591).",
+  "steps": [
+    { "expect": {"e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "edit": {"command": "removeNode", "id": "e2e-edit-12", "nodeId": "red"}, "see": "After the edit, IMAGE 1 (red) goes, and IMAGE 2 (blue) never appears." },
+    { "expect": {"editResults": {"e2e-edit-12": {"id": "e2e-edit-12", "command": "removeNode", "outcome": "applied", "voided": {"links": ["lRedTopSetStartsBlue"], "ports": ["pRed"]}}}}, "see": "After the edit, IMAGE 1 (red) goes, and IMAGE 2 (blue) never appears." },
+    { "expect": {"stage": {"red": null, "blue": null}}, "see": "After the edit, IMAGE 1 (red) goes, and IMAGE 2 (blue) never appears." }
+  ]
+}

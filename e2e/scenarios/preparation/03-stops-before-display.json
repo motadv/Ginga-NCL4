@@ -1,0 +1,12 @@
+{
+  "bundle": "preparation",
+  "title": "A bare start's preparation stops before its display begins",
+  "tests": "A bare start's preparation stops before its display begins (A.4.2.10 p.184; ADR per-node-topics).",
+  "steps": [
+    { "expect": {"e2ePreparation/teal/presentationEvent/state": "occurring"}, "see": "IMAGE 6 (teal) appears in the top-left slot." },
+    { "key": "GREEN", "see": "After GREEN, VIDEO B (orange) appears bottom left and plays from 00:00:00." },
+    { "expect": {"e2ePreparation/videoB/presentationEvent/state": "occurring"}, "see": "After GREEN, VIDEO B (orange) appears bottom left and plays from 00:00:00." },
+    { "expect": {"e2ePreparation/videoB/preparationEvent/state": "sleeping"}, "see": "After GREEN, VIDEO B (orange) appears bottom left and plays from 00:00:00." },
+    { "expect": {"stage": {"videoB": {"play": {"paused": false}}}}, "see": "After GREEN, VIDEO B (orange) appears bottom left and plays from 00:00:00." }
+  ]
+}

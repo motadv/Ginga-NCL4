@@ -1,0 +1,15 @@
+{
+  "bundle": "edit",
+  "title": "A removed link no longer fires",
+  "tests": "A removed link no longer fires (A.3.22.2 p.174 Table A.38, ADR editing).",
+  "steps": [
+    { "expect": {"e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "edit": {"command": "removeLink", "id": "e2e-edit-10-link", "linkId": "lRedTopSetStartsBlue"}, "see": "IMAGE 1 (red) is top left." },
+    { "expect": {"editResults": {"e2e-edit-10-link": {"id": "e2e-edit-10-link", "command": "removeLink", "outcome": "applied"}}}, "see": "IMAGE 1 (red) is top left." },
+    { "edit": {"command": "setPropertyValue", "id": "e2e-edit-10-set", "nodeId": "red", "propertyId": "top", "value": "55%"}, "see": "After the edits, IMAGE 1 (red) jumps down to the lower half of the stage, and IMAGE 2 (blue) never appears." },
+    { "expect": {"e2eEdit/red/top/attributionEvent/value": {"fraction": 0.55, "px": 0}}, "see": "After the edits, IMAGE 1 (red) jumps down to the lower half of the stage, and IMAGE 2 (blue) never appears." },
+    { "expect": {"editResults": {"e2e-edit-10-set": {"id": "e2e-edit-10-set", "outcome": "applied"}}}, "see": "After the edits, IMAGE 1 (red) jumps down to the lower half of the stage, and IMAGE 2 (blue) never appears." },
+    { "never": {"e2eEdit/blue/presentationEvent/state": "occurring"}, "within": [0, 1000], "see": "After the edits, IMAGE 1 (red) jumps down to the lower half of the stage, and IMAGE 2 (blue) never appears." },
+    { "expect": {"stage": {"red": {"geometry": {"top": "55%"}}, "blue": null}}, "see": "After the edits, IMAGE 1 (red) jumps down to the lower half of the stage, and IMAGE 2 (blue) never appears." }
+  ]
+}

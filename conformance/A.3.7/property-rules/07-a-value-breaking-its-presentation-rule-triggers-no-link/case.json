@@ -1,0 +1,37 @@
+{
+  "behaviour": "A set of a color, fit, scroll, font, reusePlayer or playerLife breaking its rule is not assigned, so no waiting link fires; a valid one is",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "A property value breaking its rule in Table A.21 is not assigned"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "m"}},
+    {"input": {"set": "m", "interface": "background", "value": "none"}, "state": {"m_background": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "fontColor", "value": "transparent"}, "state": {"m_fontColor": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "fit", "value": "fil"}, "state": {"m_fit": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "scroll", "value": "auto"}, "state": {"m_scroll": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "fontStyle", "value": "oblique"}, "state": {"m_fontStyle": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "fontVariant", "value": "small_caps"}, "state": {"m_fontVariant": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "fontWeight", "value": "700"}, "state": {"m_fontWeight": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "reusePlayer", "value": "yes"}, "state": {"m_reusePlayer": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "playerLife", "value": "kill"}, "state": {"m_playerLife": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "fontFamily", "value": ""}, "state": {"m_fontFamily": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "fontSize", "value": ""}, "state": {"m_fontSize": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "fontSize", "value": "1.4em"}, "state": {"m_fontSize": {"state": "sleeping"}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "background", "value": "navy"}, "state": {"m_background": {"state": "occurring"}, "m": {"properties": {"background": "navy"}}}},
+    {"input": {"set": "m", "interface": "fontColor", "value": "#FFFFFF"}, "state": {"m_fontColor": {"state": "occurring"}, "m": {"properties": {"fontColor": "#FFFFFF"}}}},
+    {"input": {"set": "m", "interface": "fit", "value": "slice"}, "state": {"m_fit": {"state": "occurring"}, "m": {"properties": {"fit": "slice"}}}},
+    {"input": {"set": "m", "interface": "scroll", "value": "both"}, "state": {"m_scroll": {"state": "occurring"}, "m": {"properties": {"scroll": "both"}}}},
+    {"input": {"set": "m", "interface": "fontStyle", "value": "italic"}, "state": {"m_fontStyle": {"state": "occurring"}, "m": {"properties": {"fontStyle": "italic"}}}},
+    {"input": {"set": "m", "interface": "fontVariant", "value": "small-caps"}, "state": {"m_fontVariant": {"state": "occurring"}, "m": {"properties": {"fontVariant": "small-caps"}}}},
+    {"input": {"set": "m", "interface": "fontWeight", "value": "bold"}, "state": {"m_fontWeight": {"state": "occurring"}, "m": {"properties": {"fontWeight": "bold"}}}},
+    {"input": {"set": "m", "interface": "reusePlayer", "value": "true"}, "state": {"m_reusePlayer": {"state": "occurring"}, "m": {"properties": {"reusePlayer": "true"}}}},
+    {"input": {"set": "m", "interface": "playerLife", "value": "keep"}, "state": {"m_playerLife": {"state": "occurring"}, "m": {"properties": {"playerLife": "keep"}}}},
+    {"input": {"set": "m", "interface": "fontFamily", "value": "Arial"}, "state": {"m_fontFamily": {"state": "occurring"}, "m": {"properties": {"fontFamily": "Arial"}}}},
+    {"input": {"set": "m", "interface": "fontSize", "value": "12px"}, "state": {"m_fontSize": {"state": "occurring"}, "m": {"properties": {"fontSize": "12px"}}}},
+    {"input": {"set": "m", "interface": "style", "value": "s.css"}, "state": {"m_style": {"state": "occurring"}, "m": {"properties": {"style": "s.css"}}}}
+  ]
+}

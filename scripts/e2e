@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# e2e — run the end-to-end Scenarios in e2e/ against the stack (see e2e/README.md).
+set -euo pipefail
+cd "$(dirname "$0")/../e2e"
+command -v node >/dev/null || { echo "e2e: needs Node 24 or newer (https://nodejs.org)" >&2; exit 1; }
+[ "$(node -p 'process.versions.node.split(".")[0]')" -ge 24 ] || { echo "e2e: needs Node 24 or newer, found $(node --version) (https://nodejs.org)" >&2; exit 1; }
+# Reinstall when the lockfile changed since the last install, or there was none.
+[ package-lock.json -ot node_modules/.package-lock.json ] || npm ci --silent --no-audit --no-fund
+exec node src/cli.js "$@"

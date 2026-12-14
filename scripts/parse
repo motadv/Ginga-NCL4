@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# parse — validate one or more NCL documents with ncl-parse (no broker needed).
+# Usage: scripts/parse [--log-level debug|info|warn|error] <file.ncl> [file.ncl ...]
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+args=()
+for arg in "$@"; do
+	if [ -e "$arg" ]; then
+		args+=("$(realpath "$arg")")
+	else
+		args+=("$arg")
+	fi
+done
+
+cd "$root/engine"
+exec "$root/scripts/in-container" dev go run ./cmd/ncl-parse "${args[@]}"

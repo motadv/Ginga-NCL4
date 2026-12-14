@@ -1,0 +1,15 @@
+{
+  "behaviour": "With a Player, the members a Reuse group's start presents when its display begins are the ones whose values the start carried, even if a switch's choice changed while it waited",
+  "norm": [
+    {"clause": "A.3.12", "page": "139", "assertion": "Descendants of a switch are scheduled only if all the necessary rules for presenting them are satisfied; the project reads which starting members add their values"},
+    {"clause": "A.3.9", "page": "127", "assertion": "A start waits for the content to be shown; ADR main-player-timing reads the START as sent with its starting values"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/325",
+  "player": true,
+  "steps": [
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"start": "show"}, "outputs": {"show": {"action": "start", "properties": {"left": "0"}}}},
+    {"input": {"set": "settings", "interface": "lang", "value": "en"}},
+    {"input": {"shown": "show"}, "state": {"show": {"state": "occurring"}, "sw/swA": {"state": "sleeping"}, "sw": {"state": "sleeping"}}}
+  ]
+}

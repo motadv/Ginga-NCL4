@@ -1,0 +1,12 @@
+{
+  "behaviour": "When a switch ends, its resolution is released before its Links react, so a Link that starts it again on its end evaluates its rules again",
+  "norm": [
+    {"clause": "A.3.10", "page": "136", "assertion": "From the moment a switch is evaluated it is considered resolved until the end of its presentation, while its presentation event is occurring or paused"},
+    {"clause": "A.3.10", "page": "136", "assertion": "The resolution lasts until the end of the switch's presentation; ADR one-ordered-reaction releases it before the ending transition reaches Links, so a start on onEnd evaluates the switch again"}
+  ],
+  "steps": [
+    {"input": {"start": "pick"}, "state": {"pick/en": {"state": "occurring"}, "pick/pt": {"state": "sleeping"}}},
+    {"input": {"set": "settings", "interface": "lang", "value": "pt"}},
+    {"input": {"stop": "pick/en"}, "state": {"pick": {"state": "occurring"}, "pick/en": {"state": "sleeping"}, "pick/pt": {"state": "occurring"}}}
+  ]
+}

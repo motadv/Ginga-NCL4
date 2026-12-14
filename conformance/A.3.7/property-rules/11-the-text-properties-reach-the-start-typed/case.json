@@ -1,0 +1,18 @@
+{
+  "behaviour": "A media starts with every Text property and its background typed, the Engine's default where the document writes none, and a set restyles it while it occurs",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "121–123",
+      "assertion": "A media's presentation carries background, fontFamily, fontStyle, fontSize, fontVariant, fontWeight, fontColor and style"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "outputs": {
+      "bare": {"action": "start", "properties": {"background": "transparent", "fontFamily": ["Noto Sans"], "fontSize": 22, "fontStyle": "normal", "fontVariant": "normal", "fontWeight": "normal", "fontColor": "black", "style": ""}},
+      "styled": {"action": "start", "properties": {"background": "#102030", "fontFamily": ["Tiresias", "sans-serif"], "fontSize": 30, "fontStyle": "normal", "fontVariant": "normal", "fontWeight": "bold", "fontColor": "navy", "style": "css/text.css"}}
+    }},
+    {"input": {"set": "bare", "interface": "fontColor", "value": "red"}, "outputs": {"bare": {"properties": {"fontColor": "red"}}}},
+    {"input": {"set": "bare", "interface": "fontSize", "value": "40"}, "outputs": {"bare": {"properties": {"fontSize": 40}}}}
+  ]
+}

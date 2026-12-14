@@ -1,0 +1,4 @@
+#!/bin/sh
+# AGENTS.md §Git Conventions: a single-line message, so no body and no Co-Authored-By trailer.
+lines=$(grep -v '^#' "$1" | grep -c '[^[:space:]]')
+[ "$lines" -eq 1 ] || { echo "commit-msg: use a single line, with no body or Co-Authored-By trailer (AGENTS.md)"; exit 1; }

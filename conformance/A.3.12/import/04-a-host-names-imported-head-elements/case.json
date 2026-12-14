@@ -1,0 +1,14 @@
+{
+  "behaviour": "A host's own switch, descriptor and link name imported head elements as alias#id, each read in the Imported document",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "138",
+      "assertion": "A host refers to an imported document's element as alias#id"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "own"}, "outputs": {"own/ownEn": {"action": "start"}, "own/ownPt": null}},
+    {"input": {"start": "icon"}, "outputs": {"banner": {"action": "start", "properties": {"left": "5%"}}}}
+  ]
+}

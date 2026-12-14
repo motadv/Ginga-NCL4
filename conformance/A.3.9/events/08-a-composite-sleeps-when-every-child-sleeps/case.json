@@ -1,0 +1,23 @@
+{
+  "behaviour": "A composite goes to sleeping, notifying stops and counting an occurrence, once every child sleeps, whether the last child stops, ends or aborts",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "A composite's presentation event is sleeping when no child's presentation event is occurring or paused"},
+    {"clause": "A.4.4", "page": "186", "assertion": "When every child node's presentation event is sleeping, the composite's is sleeping too"},
+    {"clause": "A.3.9", "page": "127", "assertion": "A presentation event going from occurring to sleeping by an action that ends it, or at its natural end, increments occurrences"},
+    {"clause": "A.4.4", "page": "187", "assertion": "A composite is not required to infer aborts from its children; ADR one-ordered-reaction reads that derivation never infers one, so a composite whose last child aborts stops"}
+  ],
+  "steps": [
+    {"input": {"start": "scene/a"}},
+    {"input": {"start": "scene/b"}},
+    {"input": {"start": "scene/nested/c"}},
+    {"input": {"stop": "scene/a"}, "state": {"scene": {"state": "occurring"}, "sceneEnded": {"state": "sleeping"}}},
+    {"at": 1, "input": {"report": "scene/b", "state": "sleeping"}, "state": {"scene": {"state": "occurring"}, "sceneEnded": {"state": "sleeping"}}},
+    {"input": {"stop": "scene/nested/c"}, "state": {"scene/nested": {"state": "sleeping", "occurrences": {"presentation": 1}}, "scene": {"state": "sleeping", "occurrences": {"presentation": 1}}, "sceneEnded": {"state": "occurring"}, "sceneAborted": {"state": "sleeping"}}},
+    {"input": {"stop": "sceneEnded"}},
+    {"input": {"start": "scene/a"}},
+    {"at": 2, "input": {"report": "scene/a", "state": "sleeping"}, "state": {"scene": {"state": "sleeping", "occurrences": {"presentation": 2}}, "sceneEnded": {"state": "occurring"}}},
+    {"input": {"stop": "sceneEnded"}},
+    {"input": {"start": "scene/b"}},
+    {"input": {"abort": "scene/b"}, "state": {"scene": {"state": "sleeping", "occurrences": {"presentation": 3}}, "sceneEnded": {"state": "occurring"}, "sceneAborted": {"state": "sleeping"}}}
+  ]
+}

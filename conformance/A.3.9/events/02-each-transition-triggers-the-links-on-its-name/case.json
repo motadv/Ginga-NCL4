@@ -1,0 +1,25 @@
+{
+  "behaviour": "Each transition triggers the Links waiting on its Table A.22 name: a stop from paused is stops, an abort from paused is aborts",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "Table A.22: sleeping to occurring is starts, occurring or paused to sleeping by stop is stops, by abort is aborts, occurring to paused is pauses, paused to occurring is resumes"},
+    {"clause": "A.3.9", "page": "129", "assertion": "onBegin, onEnd, onAbort, onPause and onResume wait on starts, stops, aborts, pauses and resumes"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}, "state": {"began": {"state": "occurring"}, "ended": {"state": "sleeping"}, "aborted": {"state": "sleeping"}, "paused": {"state": "sleeping"}, "resumed": {"state": "sleeping"}}},
+    {"input": {"pause": "v"}, "state": {"paused": {"state": "occurring"}, "resumed": {"state": "sleeping"}}},
+    {"input": {"resume": "v"}, "state": {"resumed": {"state": "occurring"}, "ended": {"state": "sleeping"}}},
+    {"input": {"stop": "v"}, "state": {"ended": {"state": "occurring"}, "aborted": {"state": "sleeping"}}},
+    {"input": {"stop": "ended"}},
+    {"input": {"stop": "paused"}},
+    {"input": {"start": "v"}},
+    {"input": {"pause": "v"}, "state": {"paused": {"state": "occurring"}}},
+    {"input": {"stop": "v"}, "state": {"ended": {"state": "occurring"}, "aborted": {"state": "sleeping"}}},
+    {"input": {"stop": "ended"}},
+    {"input": {"start": "v"}},
+    {"input": {"abort": "v"}, "state": {"aborted": {"state": "occurring"}, "ended": {"state": "sleeping"}}},
+    {"input": {"stop": "aborted"}},
+    {"input": {"start": "v"}},
+    {"input": {"pause": "v"}},
+    {"input": {"abort": "v"}, "state": {"aborted": {"state": "occurring"}, "ended": {"state": "sleeping"}}}
+  ]
+}

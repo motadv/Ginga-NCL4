@@ -1,0 +1,20 @@
+<!--
+  Legend, OPEN state: the pose->action panel. Authored on the same 340x220 canvas
+  as legend-closed.svg so the two align in the shared legendRegion. Box and
+  type are sized to read clearly over the video; every row stays inside the box. The pose glyphs (✋ 👍 ☝) are text
+  placeholders; a gesture-focused icon pack is being sourced separately.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="220" viewBox="0 0 340 220" fill="none">
+  <rect x="4" y="4" width="332" height="212" rx="16" fill="#000000" fill-opacity="0.78" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+  <text x="24" y="40" font-family="sans-serif" font-size="22" font-weight="700" fill="#ffffff">Hand poses</text>
+  <line x1="24" y1="54" x2="316" y2="54" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+
+  <text x="24" y="98" font-family="sans-serif" font-size="26" fill="#ffffff">✋</text>
+  <text x="62" y="97" font-family="sans-serif" font-size="18" fill="#ffffff">OPEN_PALM &#8594; Pause</text>
+
+  <text x="24" y="146" font-family="sans-serif" font-size="26" fill="#ffffff">👍</text>
+  <text x="62" y="145" font-family="sans-serif" font-size="18" fill="#ffffff">THUMBS_UP &#8594; Resume</text>
+
+  <text x="24" y="194" font-family="sans-serif" font-size="26" fill="#ffffff">☝</text>
+  <text x="62" y="193" font-family="sans-serif" font-size="18" fill="#ffffff">POINTING_UP &#8594; this legend</text>
+</svg>

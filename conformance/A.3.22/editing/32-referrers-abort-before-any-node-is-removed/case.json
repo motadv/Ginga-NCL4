@@ -1,0 +1,5 @@
+{
+ "behaviour":"All presented Referrers abort before the Referent is removed, so onAbort assessments still read the old tree (ADR Void, #591)",
+ "norm":[{"clause":"A.3.22.2","page":"174","assertion":"ADR Void aborts the removed node and each presented Referrer first; Links react before removal"}],
+ "steps":[{"input":{"run":true}},{"input":{"edit":{"command":"removeNode","nodeId":"a"}},"state":{"marker":{"state":"occurring"}}}]
+}

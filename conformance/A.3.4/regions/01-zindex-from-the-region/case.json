@@ -1,0 +1,14 @@
+{
+  "behaviour": "A media on a region takes the region's zIndex, and 0 when the region gives none",
+  "norm": [
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "zIndex is a region attribute, whose default is 0"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "m7"}, "outputs": {"m7": {"action": "start", "properties": {"zIndex": 7}}}},
+    {"input": {"start": "m0"}, "outputs": {"m0": {"action": "start", "properties": {"zIndex": 0}}}}
+  ]
+}

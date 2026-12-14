@@ -1,0 +1,14 @@
+{
+  "bundle": "nclua",
+  "title": "The script's stop of its own area ends it and fires the area's onEnd",
+  "tests": "The script's stop of its own area ends it and fires the area's onEnd (A.4.5 pp.187-188, ABNT NBR 25608 D.5.5 p.386, A.3.9 p.129 Table A.23, ADR nclua).",
+  "steps": [
+    {"expect": {"e2eNCLua/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left."},
+    {"key": "BLUE", "see": "About half a second after BLUE, IMAGE 5 (orange) appears bottom left, and nothing appears for the script."},
+    {"expect": {"e2eNCLua/luaAreas/menu/presentationEvent/state": "occurring"}, "see": "About half a second after BLUE, IMAGE 5 (orange) appears bottom left, and nothing appears for the script."},
+    {"never": {"e2eNCLua/orange/presentationEvent/state": "occurring"}, "within": [0, 300], "see": "About half a second after BLUE, IMAGE 5 (orange) appears bottom left, and nothing appears for the script."},
+    {"expect": {"e2eNCLua/luaAreas/menu/presentationEvent/state": "sleeping", "e2eNCLua/luaAreas/menu/presentationEvent/occurrences": 1, "e2eNCLua/orange/presentationEvent/state": "occurring"}, "see": "About half a second after BLUE, IMAGE 5 (orange) appears bottom left, and nothing appears for the script."},
+    {"expect": {"stage": {"orange": {}, "luaAreas": null}}, "see": "About half a second after BLUE, IMAGE 5 (orange) appears bottom left, and nothing appears for the script."},
+    {"capture": true, "see": "About half a second after BLUE, IMAGE 5 (orange) appears bottom left, and nothing appears for the script."}
+  ]
+}

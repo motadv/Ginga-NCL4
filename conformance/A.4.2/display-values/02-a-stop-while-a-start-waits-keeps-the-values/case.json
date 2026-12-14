@@ -1,0 +1,23 @@
+{
+  "behaviour": "A stop while a start waits for its display drops the start; the media keeps the values it took and the set",
+  "norm": [
+    {
+      "clause": "A.4.2.6",
+      "page": "182",
+      "assertion": "A start instruction for an attribution event sets the property and notifies its attribution; a presentation's values begin with its start and its Event with its display (ADR main-player-timing)"
+    },
+    {
+      "clause": "A.3.9",
+      "page": "127",
+      "assertion": "A sleeping Event has no transition to notify"
+    }
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"shown": "a"}},
+    {"input": {"stop": "b"}, "outputs": {"b": {"action": "stop"}}},
+    {"input": {"shown": "b"}, "state": {"b": {"state": "sleeping", "occurrences": {"presentation": 0}, "properties": {"left": "40%"}}}}
+  ]
+}

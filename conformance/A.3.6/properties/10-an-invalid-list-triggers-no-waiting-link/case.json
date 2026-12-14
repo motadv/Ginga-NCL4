@@ -1,0 +1,22 @@
+{
+  "behaviour": "A list breaking its rule is not assigned, so no link waits on its attribution; a valid one is",
+  "norm": [
+    {
+      "clause": "A.3.6",
+      "page": "119",
+      "assertion": "A list property assigns its members together"
+    },
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "A property value breaking its rule in Table A.21 is not assigned"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "m"}},
+    {"input": {"set": "m", "interface": "bounds", "value": "1,2,3"}, "state": {"mSet": {"state": "sleeping"}}},
+    {"input": {"set": "m", "interface": "bounds", "value": "0,0,-1,10"}, "state": {"mSet": {"state": "sleeping"}}},
+    {"input": {"set": "m", "interface": "bounds", "value": "0,0,150%,10%"}, "state": {"mSet": {"state": "sleeping"}}},
+    {"input": {"set": "m", "interface": "bounds", "value": "1,2,3,4"}, "state": {"mSet": {"state": "occurring"}}}
+  ]
+}

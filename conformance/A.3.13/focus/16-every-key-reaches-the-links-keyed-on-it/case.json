@@ -1,0 +1,24 @@
+{
+  "behaviour": "Every key, navigation and ENTER included, reaches the links keyed on it on every presented media with nothing in Focus, but no link naming no key",
+  "norm": [
+    {
+      "clause": "A.3.9",
+      "page": "129",
+      "assertion": "A selection condition with a key is met by that key on the presented media"
+    },
+    {
+      "clause": "A.3.18",
+      "page": "148",
+      "assertion": "Table A.29 lists the keys a selection may name"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": null},
+    {"input": {"key": "RED"}},
+    {"input": {"key": "BACK"}},
+    {"input": {"key": "7"}},
+    {"input": {"key": "BLUE"}},
+    {"input": {"key": "ENTER"}},
+    {"input": {"key": "CURSOR_UP"}, "state": {"onRed": {"state": "occurring"}, "onBack": {"state": "occurring"}, "onSeven": {"state": "occurring"}, "onEnter": {"state": "occurring"}, "onUp": {"state": "occurring"}, "onGreen": {"state": "sleeping"}, "onBlue": {"state": "sleeping"}, "onAny": {"state": "sleeping"}}}
+  ]
+}

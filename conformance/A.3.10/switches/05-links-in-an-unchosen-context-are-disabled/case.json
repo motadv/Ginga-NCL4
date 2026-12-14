@@ -1,0 +1,10 @@
+{
+  "behaviour": "The links of a context the switch chose react; those of a context it did not choose do nothing, even when one of its media is started",
+  "norm": [
+    {"clause": "A.3.10", "page": "136", "assertion": "The links recursively contained in a context child of a switch are considered only if that context is selected; otherwise they are disabled and shall not interfere with the presentation"}
+  ],
+  "steps": [
+    {"input": {"start": "sw"}, "state": {"sw/enCtx/a": {"state": "occurring"}, "sw/enCtx/b": {"state": "occurring"}, "sw/ptCtx": {"state": "sleeping"}}},
+    {"input": {"start": "sw/ptCtx/c"}, "state": {"sw/ptCtx/d": {"state": "sleeping"}}, "outputs": {"sw/ptCtx/d": null}}
+  ]
+}

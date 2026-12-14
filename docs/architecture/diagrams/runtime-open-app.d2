@@ -1,0 +1,34 @@
+...@_theme
+
+shape: sequence-diagram
+
+launcher: "AoP\n(Launcher in standalone)" {
+  class: platform
+}
+broker: "MQTT\nbroker" {
+  class: broker
+}
+engine: "Engine\n(Shell + Kernel)" {
+  class: kernel
+}
+player: "Player" {
+  class: player
+}
+
+player -> broker: "Retain Display record\n(display/{id}; Last Will clears)" { style.font-size: 18 }
+launcher -> broker: "Retain path & currentApp" { style.font-size: 18 }
+broker -> engine: "currentApp, path" { style.font-size: 18 }
+broker -> player: "currentApp, path" { style.font-size: 18 }
+
+engine -> launcher: "HTTP GET Document graph" { style.font-size: 18 }
+engine -> engine: "Parse & bind\n(error → log Diagnostics, stop)" { style.font-size: 18 }
+
+broker -> engine: "Retained Display record\n(releases held <body> start)" { style.font-size: 18 }
+engine -> broker: "Projection (nodes, head, values)\n+ prepare & start Commands" { style.font-size: 18 }
+broker -> player: "Projection &\nCommands" { style.font-size: 18 }
+
+player -> launcher: "HTTP GET media" { style.font-size: 18 }
+player -> broker: "preparation {stops},\nthen displayBegan" { style.font-size: 18 }
+broker -> engine: "Both reports" { style.font-size: 18 }
+engine -> engine: "Mark Prepared; release Pending\nstart → occurring; onBegin Links fire" { style.font-size: 18 }
+engine -> broker: "state: occurring + follow-ups\n(wait PUBACKs, then Metric)" { style.font-size: 18 }

@@ -1,0 +1,17 @@
+{
+  "bundle": "focus",
+  "title": "A repeated focusIndex goes to the first in document order",
+  "tests": "A repeated focusIndex goes to the first in document order (A.3.13 p.140, Conformance A.3.13/focus/08).",
+  "steps": [
+    { "expect": {"stage": {"red": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "The white outline starts around IMAGE 1 (red), top left." },
+    { "key": "CURSOR_DOWN", "see": "The white outline moves to IMAGE 3 (green), bottom left." },
+    { "expect": {"stage": {"green": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "The white outline moves to IMAGE 3 (green), bottom left." },
+    { "key": "CURSOR_UP", "see": "The white outline returns to IMAGE 1 (red), top left." },
+    { "expect": {"stage": {"red": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "The white outline returns to IMAGE 1 (red), top left." },
+    { "key": "GREEN", "see": "IMAGE 3 (green) disappears from the bottom left." },
+    { "expect": {"stage": {"green": null}}, "see": "IMAGE 3 (green) disappears from the bottom left." },
+    { "key": "CURSOR_DOWN", "see": "The white outline moves to IMAGE 4 (purple), bottom middle." },
+    { "expect": {"stage": {"purple": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "The white outline moves to IMAGE 4 (purple), bottom middle." },
+    { "capture": true, "see": "The white outline moves to IMAGE 4 (purple), bottom middle." }
+  ]
+}

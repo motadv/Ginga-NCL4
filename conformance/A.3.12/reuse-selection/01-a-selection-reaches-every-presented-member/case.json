@@ -1,0 +1,19 @@
+{
+  "behaviour": "ENTER on the shared object in Focus notifies the Selection of every presented member under its own name",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER selects the media in Focus"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "gradA/ga"}},
+    {"input": {"key": "ENTER"}, "state": {"showSelected": {"state": "occurring"}, "inA/aSelected": {"state": "occurring"}, "gradA/gaSelected": {"state": "occurring"}, "gradB/gbSelected": {"state": "sleeping"}, "show": {"occurrences": {"selection[ENTER]": 1}}, "inA/a": {"occurrences": {"selection[ENTER]": 1}}, "gradA/ga": {"occurrences": {"selection[ENTER]": 1}}}, "focus": {"path": "show", "state": "selected"}}
+  ]
+}

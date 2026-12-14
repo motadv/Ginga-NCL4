@@ -1,0 +1,34 @@
+{
+  "behaviour": "A geometry set breaking its rule assigns nothing: the value stays, nothing is sent and its attribution is not notified",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "A property value breaking its rule in Table A.21 is not assigned"
+    },
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "left, top, right and bottom are a percentage or pixels; width and height are non-negative"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "m", "interface": "width", "value": "-5"}, "state": {"m": {"properties": {"width": "50%"}, "occurrences": {"attribution:width": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "height", "value": "-1px"}, "state": {"m": {"properties": {"height": "60%"}, "occurrences": {"attribution:height": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "left", "value": "150%"}, "state": {"m": {"properties": {"left": "1%"}, "occurrences": {"attribution:left": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "top", "value": "-1%"}, "state": {"m": {"properties": {"top": "2%"}, "occurrences": {"attribution:top": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "top", "value": "1.5"}, "state": {"m": {"properties": {"top": "2%"}, "occurrences": {"attribution:top": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "right", "value": "abc"}, "state": {"m": {"properties": {"right": "3%"}, "occurrences": {"attribution:right": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "bottom", "value": ""}, "state": {"m": {"properties": {"bottom": "4%"}, "occurrences": {"attribution:bottom": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "left", "value": "10 px"}, "state": {"m": {"properties": {"left": "1%"}, "occurrences": {"attribution:left": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "width", "value": "1.5px"}, "state": {"m": {"properties": {"width": "50%"}, "occurrences": {"attribution:width": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "left", "value": "+10"}, "state": {"m": {"properties": {"left": "1%"}, "occurrences": {"attribution:left": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "top", "value": "+10px"}, "state": {"m": {"properties": {"top": "2%"}, "occurrences": {"attribution:top": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "left", "value": "12.5px"}, "state": {"m": {"properties": {"left": "1%"}, "occurrences": {"attribution:left": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "left", "value": "3/4"}, "state": {"m": {"properties": {"left": "1%"}, "occurrences": {"attribution:left": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "left", "value": "1/3%"}, "state": {"m": {"properties": {"left": "1%"}, "occurrences": {"attribution:left": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "left", "value": "0x10"}, "state": {"m": {"properties": {"left": "1%"}, "occurrences": {"attribution:left": 0}}}, "outputs": {"m": null}},
+    {"input": {"set": "m", "interface": "width", "value": "100.5%"}, "state": {"m": {"properties": {"width": "50%"}, "occurrences": {"attribution:width": 0}}}, "outputs": {"m": null}}
+  ]
+}

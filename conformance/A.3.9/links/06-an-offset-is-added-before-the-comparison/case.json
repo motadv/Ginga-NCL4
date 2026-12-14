@@ -1,0 +1,10 @@
+{
+  "behaviour": "An attributeAssessment's offset is added to the value it reads before the comparison",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "An offset value can be added to an attributeAssessment before comparison"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/552",
+  "steps": [
+    {"input": {"start": "go"}, "state": {"t": {"state": "occurring"}, "u": {"state": "sleeping"}}}
+  ]
+}

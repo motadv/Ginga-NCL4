@@ -1,0 +1,9 @@
+{
+  "behaviour": "A role bound many times with the seq qualifier acts on its binds in the order they are declared, so the last set on a property is the one that stays",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "Table A.27: with the seq qualifier all actions shall be executed sequentially in the order provided by the bind declarations"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"up": {"properties": {"level": "3"}}, "down": {"properties": {"level": "1"}}}}
+  ]
+}

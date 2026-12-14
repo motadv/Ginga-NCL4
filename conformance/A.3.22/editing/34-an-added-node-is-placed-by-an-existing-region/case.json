@@ -1,0 +1,20 @@
+{
+  "behaviour": "A media an addNode edit adds is placed by the region its descriptor names and that region's parents, as a media written there is",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "addNode, removeNode, addInterface, removeInterface, addLink and removeLink edit a composite of the document"
+    },
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "A region's position and size are relative to its parent region"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "outputs": {"box": {"properties": {"left": "50%", "top": "50%", "width": "40%", "height": "50%"}}}},
+    {"input": {"edit": {"command": "addNode", "xmlNode": "<media id=\"extra\" src=\"extra.png\" descriptor=\"inCorner\"><property name=\"left\" value=\"25%\"/><property name=\"height\" value=\"20%\"/></media>"}}, "editResults": [{"command": "addNode", "outcome": "applied"}]},
+    {"input": {"start": "extra"}, "outputs": {"extra": {"action": "start", "properties": {"left": "30%", "top": "50%", "width": "40%", "height": "20%"}}}}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "behaviour": "With a Player, a started media stays sleeping and its playhead holds until the Player shows the content; its areas are timed from then",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "A media's presentation event goes to occurring when the display of its information units begins; ADR main-player-timing reads that the Player says when"},
+    {"clause": "A.3.6", "page": "117", "assertion": "An area's begin is a position in the content shown"}
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}, "state": {"v": {"state": "sleeping"}}, "outputs": {"v": {"action": "start"}}},
+    {"at": 2, "input": {"shown": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:a": "sleeping"}}}},
+    {"at": 2.9, "state": {"v": {"events": {"presentation:a": "sleeping"}}}},
+    {"at": 3, "state": {"v": {"events": {"presentation:a": "occurring"}}}}
+  ]
+}

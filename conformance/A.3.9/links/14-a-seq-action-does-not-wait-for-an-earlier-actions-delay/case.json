@@ -1,0 +1,13 @@
+{
+  "behaviour": "In a seq, an action after a simpleAction with a delay is initiated at once, while the earlier action still waits its delay",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "With the sequential operator actions shall be initiated in the specified order, but an action does not need to wait for the previous one to be completed before starting"},
+    {"clause": "A.3.9", "page": "133", "assertion": "The project reads a simpleAction's delay as a Bind delay, counted from when its action begins, and moves a seq forward by the Link-level delay only, so a later action can run before an earlier action's delayed bind"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/556",
+  "steps": [
+    {"input": {"start": "now"}},
+    {"input": {"start": "go"}, "state": {"now": {"state": "sleeping"}, "later": {"state": "sleeping"}}},
+    {"at": 2, "state": {"later": {"state": "occurring"}}}
+  ]
+}

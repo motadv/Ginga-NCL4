@@ -1,0 +1,11 @@
+{
+  "bundle": "import",
+  "title": "The Imported document's own body is not presented",
+  "tests": "The Imported document's own body is not presented (A.3.12 p.138, Conformance A.3.12/import).",
+  "steps": [
+    { "expect": {"e2eImport/pairAgain/green/presentationEvent/state": "occurring"}, "see": "IMAGE 4 (purple), IMAGE 2 (blue), IMAGE 6 (teal) and IMAGE 3 (green) are on the stage." },
+    { "see": "IMAGE 5 (orange) never appears: the bottom third slot from the left stays empty.", "expect": {"stage": {"purple": {}, "blue": {}, "pairAgain/teal": {}, "pairAgain/green": {}, "*": null}} },
+    { "within": [1000, 1200], "see": "IMAGE 5 (orange) never appears: the bottom third slot from the left stays empty.", "expect": {"stage": {"purple": {}, "blue": {}, "pairAgain/teal": {}, "pairAgain/green": {}, "*": null}} },
+    { "capture": true, "see": "IMAGE 5 (orange) never appears: the bottom third slot from the left stays empty." }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "behaviour": "A pause or resume on any member pauses or resumes every presented member, sending one pause or resume for the object; a start on a member that has not joined is ignored while the instance is paused",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.4.2.4",
+      "page": "181",
+      "assertion": "A pause pauses the object's main event"
+    },
+    {
+      "clause": "A.4.2.1",
+      "page": "180",
+      "assertion": "A start on an object already being presented, paused or not, is ignored"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "inA/a"}},
+    {"input": {"pause": "inA/a"}, "state": {"show": {"state": "paused"}, "inA/a": {"state": "paused"}}, "outputs": {"show": {"action": "pause"}, "inA/a": null}},
+    {"input": {"start": "gradA/ga"}, "state": {"gradA/ga": {"state": "sleeping"}, "show": {"state": "paused"}}, "outputs": {"show": null}},
+    {"input": {"resume": "show"}, "state": {"show": {"state": "occurring"}, "inA/a": {"state": "occurring"}}, "outputs": {"show": {"action": "resume"}}}
+  ]
+}

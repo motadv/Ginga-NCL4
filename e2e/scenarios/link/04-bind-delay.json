@@ -1,0 +1,14 @@
+{
+  "bundle": "link",
+  "title": "A bindParam's delay replaces the linkParam's for its own bind alone",
+  "tests": "A bindParam's delay replaces the linkParam's for its own bind alone (A.3.8 p.124, A.3.9 pp.133-134; Conformance A.3.9/links).",
+  "steps": [
+    { "expect": {"e2eLink/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "YELLOW", "see": "For about 1 s after YELLOW, IMAGE 1 (red) stays top left and the bottom row stays empty." },
+    { "never": {"e2eLink/teal/presentationEvent/state": "occurring"}, "within": [0, 900], "see": "For about 1 s after YELLOW, IMAGE 1 (red) stays top left and the bottom row stays empty." },
+    { "expect": {"e2eLink/orange/presentationEvent/state": "occurring"}, "within": [100, 200], "see": "About 1 s after YELLOW, IMAGE 5 (orange) appears bottom middle." },
+    { "expect": {"e2eLink/teal/presentationEvent/state": "occurring"}, "within": [1900, 2100], "see": "About 2 s later, 3 s after YELLOW, IMAGE 6 (teal) appears bottom right." },
+    { "expect": {"stage": {"orange": {}, "teal": {}}}, "see": "About 2 s later, 3 s after YELLOW, IMAGE 6 (teal) appears bottom right." },
+    { "capture": true, "see": "About 2 s later, 3 s after YELLOW, IMAGE 6 (teal) appears bottom right." }
+  ]
+}

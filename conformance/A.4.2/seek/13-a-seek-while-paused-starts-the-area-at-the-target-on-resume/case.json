@@ -1,0 +1,15 @@
+{
+  "behaviour": "An area that begins exactly at a seek's target stays sleeping while the media is paused and starts at the resume, at the same moment another media seeked to it while playing starts its area",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "184", "assertion": "A currentTime assignment behaves as a stop then a start of the media's anchors; the project reads an area beginning exactly at the target as staying sleeping while the seek keeps the media paused, its start due at the resume (#654)"},
+    {"clause": "A.4.2.1", "page": "180", "assertion": "A monitored event whose start time is not before the main event's start time notifies starts; its start is notified when the playhead reaches it, here at the resume (#654)"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"input": {"start": "w"}},
+    {"at": 2, "input": {"pause": "v"}, "state": {"v": {"state": "paused", "events": {"presentation:a": "sleeping"}}, "aBegan": {"state": "sleeping"}}},
+    {"at": 2, "input": {"set": "v", "interface": "currentTime", "value": "5"}, "state": {"v": {"state": "paused", "events": {"presentation:a": "sleeping"}, "properties": {"currentTime": "5"}}, "aBegan": {"state": "sleeping"}}},
+    {"at": 3, "input": {"set": "w", "interface": "currentTime", "value": "5"}, "state": {"w": {"state": "occurring", "events": {"presentation:b": "occurring"}, "properties": {"currentTime": "5"}}, "bBegan": {"state": "occurring"}, "aBegan": {"state": "sleeping"}}},
+    {"at": 3, "input": {"resume": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:a": "occurring"}}, "w": {"state": "occurring", "events": {"presentation:b": "occurring"}}, "aBegan": {"state": "occurring"}, "bBegan": {"state": "occurring"}}}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "behaviour": "A <property> geometry replaces its region's, so it is measured against that region's parent",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "123",
+      "assertion": "A <property> overrides the region's attribute of the same name"
+    },
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "A region's position and size are relative to its parent region"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "mOwn"}, "outputs": {"mOwn": {"properties": {"left": "10%+10px", "width": "30%"}}}}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "behaviour": "Pausing and resuming a media with occurring areas preserves the relative notification order between its occurring areas and the media",
+  "norm": [
+    {"clause": "A.4.2.4", "page": "181", "assertion": "The main event and all monitored events in the occurring state go to paused and notify pauses; the project reads that occurring areas notify in declaration order before the media (ADR one-ordered-reaction)"},
+    {"clause": "A.4.2.5", "page": "182", "assertion": "The main event and all monitored events in the paused state go to occurring and notify resumes; the project reads that paused areas notify in declaration order before the media (ADR one-ordered-reaction)"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 2, "input": {"pause": "v"}, "state": {"v": {"state": "paused", "events": {"presentation:a": "paused", "presentation:b": "paused"}}, "log": {"properties": {"pauseOrder": "abv"}}}},
+    {"at": 3, "input": {"resume": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:a": "occurring", "presentation:b": "occurring"}}, "log": {"properties": {"resumeOrder": "abv"}}}}
+  ]
+}

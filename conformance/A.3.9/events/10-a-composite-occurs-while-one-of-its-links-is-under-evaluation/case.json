@@ -1,0 +1,13 @@
+{
+  "behaviour": "A composite stays occurring while one of its Links waits on a delay after the last child sleeps, so its onEnd and a second onBegin never fire around the delayed start",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "A composite's presentation event is occurring while at least one child link of the composite is being evaluated"},
+    {"clause": "A.4.4", "page": "186", "assertion": "When every child sleeps the composite sleeps; the case reads this together with A.3.9's Link clause, which A.4.4 does not repeat, so a Link under evaluation keeps the composite occurring"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/143",
+  "steps": [
+    {"input": {"start": "scene/a"}},
+    {"at": 1, "input": {"stop": "scene/a"}, "state": {"scene": {"state": "occurring", "occurrences": {"presentation": 0}}, "sceneEnded": {"state": "sleeping"}}},
+    {"at": 3, "input": {}, "state": {"scene/later": {"state": "occurring"}, "scene": {"state": "occurring", "occurrences": {"presentation": 0}}, "sceneEnded": {"state": "sleeping"}}}
+  ]
+}

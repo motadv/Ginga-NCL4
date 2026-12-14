@@ -1,0 +1,12 @@
+# Broker configuration
+broker:
+  url: "tcp://localhost:7856"
+  client_id: "ncl_engine"
+  topic_prefix: "aop"
+
+ncl:
+  filepath: "../ncl-applications/demo/main.ncl"
+
+app:
+  service_id: "tv-service-01"
+  app_id: "app-video-01"

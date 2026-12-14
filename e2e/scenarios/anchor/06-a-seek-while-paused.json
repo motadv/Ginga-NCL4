@@ -1,0 +1,19 @@
+{
+  "bundle": "anchor",
+  "title": "A seek while the video is paused leaves it paused and starts the panel at the target only on resume",
+  "tests": "A seek on a paused media moves only the playhead, stopping the area it leaves and holding the area that begins at the target until the resume (A.4.2.11 p.184, A.4.2.1 p.180, A.4.2.5 p.182; #654).",
+  "steps": [
+    { "expect": {"e2eAnchor/videoA/presentationEvent/state": "occurring"}, "see": "VIDEO A (blue) plays top left, its burned-in time running." },
+    { "expect": {"e2eAnchor/red/presentationEvent/state": "occurring"}, "within": [0, 2700], "see": "At 00:00:02, IMAGE 1 (red) appears top right as VIDEO A's first step begins." },
+    { "expect": {"stage": {"red": {}, "videoA": {"play": {"currentTime": {"between": [2.0, 2.6]}}}}}, "see": "At 00:00:02, IMAGE 1 (red) appears top right as VIDEO A's first step begins." },
+    { "key": "RED", "see": "After RED, VIDEO A (blue) freezes top left with its 2-4 s step still playing, IMAGE 1 (red) top right." },
+    { "expect": {"e2eAnchor/videoA/presentationEvent/state": "paused", "e2eAnchor/videoA/segA/presentationEvent/state": "paused"}, "see": "After RED, VIDEO A (blue) freezes top left with its 2-4 s step still playing, IMAGE 1 (red) top right." },
+    { "expect": {"stage": {"red": {}, "videoA": {"play": {"paused": true}}}}, "see": "After RED, VIDEO A (blue) freezes top left with its 2-4 s step still playing, IMAGE 1 (red) top right." },
+    { "key": "BLUE", "see": "After BLUE, VIDEO A (blue) shows its 00:00:04 frame, still paused, and both IMAGE 1 (red) and IMAGE 5 (orange) are out of the top-right slot." },
+    { "expect": {"stage": {"red": null, "orange": null, "videoA": {"play": {"paused": true, "currentTime": {"between": [3.9, 4.1]}}}}}, "within": [0, 1500], "see": "After BLUE, VIDEO A (blue) shows its 00:00:04 frame, still paused, and both IMAGE 1 (red) and IMAGE 5 (orange) are out of the top-right slot." },
+    { "key": "YELLOW", "see": "After YELLOW, VIDEO A (blue) plays from 00:00:04 and IMAGE 5 (orange) appears top right." },
+    { "expect": {"e2eAnchor/orange/presentationEvent/state": "occurring"}, "see": "After YELLOW, VIDEO A (blue) plays from 00:00:04 and IMAGE 5 (orange) appears top right." },
+    { "expect": {"stage": {"orange": {}, "red": null, "videoA": {"play": {"paused": false, "currentTime": {"between": [4.0, 5.5]}}}}}, "see": "After YELLOW, VIDEO A (blue) plays from 00:00:04 and IMAGE 5 (orange) appears top right." },
+    { "capture": true, "see": "After YELLOW, VIDEO A (blue) plays from 00:00:04 and IMAGE 5 (orange) appears top right." }
+  ]
+}

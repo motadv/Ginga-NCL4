@@ -1,0 +1,24 @@
+{
+  "behaviour": "A gradSame member started while the instance plays joins at its content time: its Main event and the area in progress occur with no begin notified, an area already ended counts an occurrence, nothing is sent, and its sleeping parent still notifies its begin",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.4.2.1",
+      "page": "179–180",
+      "assertion": "Events before the offset count an occurrence and notify nothing; events spanning it occur without notifying starts. The project joins a gradSame member like a start with the instance's content time as Offset-time"
+    },
+    {
+      "clause": "A.4.4",
+      "page": "186",
+      "assertion": "A sleeping composite goes to occurring when a child does; the project notifies the composite's starts even when the child's start is silent"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "show"}},
+    {"at": 4, "input": {"start": "gradA/ga"}, "state": {"gradA/ga": {"state": "occurring", "events": {"presentation:mid": "occurring", "presentation:intro": "sleeping"}, "occurrences": {"presentation:intro": 1}}, "gradA/gaBegin": {"state": "sleeping"}, "gradA": {"state": "occurring"}, "gradABegin": {"state": "occurring"}}, "outputs": {"show": null, "gradA/ga": null}}
+  ]
+}

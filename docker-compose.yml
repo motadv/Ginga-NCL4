@@ -1,0 +1,184 @@
+name: ncl4
+
+# The Multimodal component, shared by its headless and debug forms. Both are
+# opt-in profiles: a service that grabs the camera on every `docker compose up`
+# is hostile when you are only working on the engine. Turn it on for a session
+# with `--profile multimodal`, or permanently by setting COMPOSE_PROFILES in
+# .env.
+x-multimodal: &multimodal
+  build:
+    context: ./platform/multimodal
+  # One shared image name for both forms. Without it Compose auto-names an image
+  # per service (ncl4-multimodal, ncl4-multimodal-debug), so building one leaves
+  # the other on a stale image — the trap that ran old imshow code under a
+  # display that no longer existed. One name, one build, both services.
+  image: ncl4-multimodal
+  restart: unless-stopped
+  depends_on:
+    - broker
+  devices:
+    # The host camera. Change CAMERA_DEVICE in .env if yours is not video0.
+    - "${CAMERA_DEVICE:-/dev/video0}:/dev/video0"
+  group_add:
+    # The camera node is mode 0660, owned by the host's video group; the
+    # container process must be in that group by *numeric* GID (group names
+    # differ across bases). It varies by host — Ubuntu/Debian 44, Fedora 39.
+    # Find yours with `getent group video | cut -d: -f3` and set CAMERA_GID
+    # in .env. Default 44 matches the image's own base.
+    - "${CAMERA_GID:-44}"
+
+services:
+  broker:
+    image: eclipse-mosquitto
+    container_name: ncl4-broker
+    restart: unless-stopped
+    ports:
+      - "${BROKER_MQTT_PORT:-7856}:7856"
+      - "${BROKER_WS_PORT:-7857}:7857"
+    volumes:
+      - ./platform/broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  engine:
+    build:
+      context: ./engine
+    container_name: ncl4-engine
+    restart: unless-stopped
+    depends_on:
+      - broker
+    ports:
+      # The /debug/pprof trace endpoint, which NCL_METRICS turns on; local only, as it has no authentication.
+      - "127.0.0.1:${ENGINE_DEBUG_PORT:-7859}:6060"
+    environment:
+      BROKER_URL: tcp://broker:7856
+      SERVICE_ID: ${SERVICE_ID:-tv-service-01}
+      # The Launcher stands in for the AoP, which says the app through currentApp and path.
+      NCL_LIFECYCLE: dynamic
+      # Publish the Engine's Spans on aop/<svc>/metrics (ADR per-node-topics).
+      NCL_METRICS: "1"
+      # The Player always runs beside it, so a <body> waits for its Display record (ADR main-player-timing).
+      NCL_PLAYER: expected
+
+  player:
+    build:
+      context: ./player
+    container_name: ncl4-player
+    restart: unless-stopped
+    ports:
+      - "${PLAYER_HTTP_PORT:-7855}:80"
+    volumes:
+      - ./player/config/standalone.json:/usr/share/nginx/html/config.json:ro
+
+  # The AoP's stand-in, so the Engine and the Player cannot tell standalone from AoP mode.
+  launcher:
+    build:
+      context: ./platform/launcher
+    container_name: ncl4-launcher
+    restart: unless-stopped
+    depends_on:
+      - broker
+    ports:
+      - "${LAUNCHER_HTTP_PORT:-7858}:7858"
+    environment:
+      BROKER_URL: tcp://broker:7856
+      SERVICE_ID: ${SERVICE_ID:-tv-service-01}
+      ENGINE_BASE_URL: http://launcher:7858/apps
+      APP: ${APP:-demo}
+    volumes:
+      - ./ncl-applications:/apps:ro
+      # The e2e harness's bundles, a second root; an app in ncl-applications/ wins.
+      - ./e2e/bundles:/e2e-apps:ro
+
+  multimodal:
+    <<: *multimodal
+    container_name: ncl4-multimodal
+    profiles: ["multimodal"]
+    environment:
+      # Headless: the preview is a browser MJPEG stream, never a native window.
+      # If the host DISPLAY leaks in, cv2's Qt highgui tries to reach an
+      # unreachable X server and segfaults (exit 139). This cv2 build ships only
+      # the xcb Qt plugin, so QT_QPA_PLATFORM=offscreen has nothing to fall back
+      # to — emptying DISPLAY is what actually stops it attempting a connection.
+      DISPLAY: ""
+      BROKER_URL: tcp://broker:7856
+      # SERVICE_ID and nothing else: the multimodal topic branch is
+      # service-scoped because camera permission is granted per service, so a
+      # recognizer must never learn which app is live.
+      SERVICE_ID: ${SERVICE_ID:-tv-service-01}
+
+  # Same image, same camera, plus the browser preview: the annotated camera feed
+  # is served as an MJPEG stream. Open http://localhost:7861/ — no X11, no
+  # display, nothing on the host but a browser.
+  multimodal-debug:
+    <<: *multimodal
+    container_name: ncl4-multimodal-debug
+    profiles: ["multimodal-debug"]
+    command: ["--debug"]
+    environment:
+      DISPLAY: ""  # headless; empties any leaked host DISPLAY (see multimodal above)
+      BROKER_URL: tcp://broker:7856
+      SERVICE_ID: ${SERVICE_ID:-tv-service-01}
+    ports:
+      - "${MULTIMODAL_PREVIEW_PORT:-7861}:7861"
+    # Dev convenience: the source is mounted over the image's copy, read-only, so
+    # a Python edit takes effect on `docker compose restart multimodal-debug`
+    # with no rebuild. Rebuild only when requirements.txt or the Dockerfile
+    # changes. The headless `multimodal` service deliberately has no mount — it
+    # runs the built image as shipped.
+    volumes:
+      - ./platform/multimodal/handpose:/app/handpose:ro
+      - ./platform/multimodal/config.yaml:/app/config.yaml:ro
+      # Writable, unlike the two above: the debug-only calibration walk (press c
+      # in the preview) drops its captured landmark JSONL here, on the host, in a
+      # gitignored dir. If writes are denied, the container runs as uid 10001, so
+      # `mkdir -p platform/multimodal/calibration && chmod 777 platform/multimodal/calibration`.
+      - ./platform/multimodal/calibration:/app/calibration
+
+  # The recognizer's unit tests, on `make multimodal-test`: no camera, no network, the source as it is on disk.
+  multimodal-test:
+    build:
+      context: ./platform/multimodal
+    image: ncl4-multimodal
+    profiles: ["tools"]
+    network_mode: none
+    entrypoint: ["python", "-m", "unittest", "discover", "-s", "tests"]
+    volumes:
+      - ./platform/multimodal:/app:ro
+
+  # The docs at http://localhost:7860/, on `make docs`.
+  docs:
+    build:
+      context: ./scripts/containers/docs
+    image: ncl4-docs
+    container_name: ncl4-docs
+    profiles: ["docs"]
+    restart: unless-stopped
+    ports:
+      - "${DOCS_HTTP_PORT:-7860}:80"
+    volumes:
+      - ./docs:/docs:ro
+
+  # The toolchains scripts/in-container runs a command in. Each mounts the repo at its host path and runs as
+  # the host user, so paths typed on the host work and what a command writes is the user's.
+  dev:
+    build:
+      context: ./scripts/containers/dev
+    image: ncl4-dev
+    profiles: ["tools"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    # The host's name, so scripts/bench compares timings only with a Baseline from the same machine.
+    hostname: "${HOST_NAME:-ncl4-dev}"
+    volumes:
+      - .:${NCL4_ROOT:-/ncl4}
+      - go-cache:/cache
+
+  tools:
+    build:
+      context: ./scripts/containers/tools
+    image: ncl4-tools
+    profiles: ["tools"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      - .:${NCL4_ROOT:-/ncl4}
+
+volumes:
+  go-cache:

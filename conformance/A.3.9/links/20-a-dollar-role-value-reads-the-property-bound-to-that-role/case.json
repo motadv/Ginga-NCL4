@@ -1,0 +1,9 @@
+{
+  "behaviour": "An attribution whose value is $origin assigns the value of the property bound to role origin, a role the connector does not declare",
+  "norm": [
+    {"clause": "A.3.9", "page": "132", "assertion": "value=\"$anyName\" takes the value of the property linked to role anyName by a <bind> of the link; that bind implicitly declares an attribution attributeAssessment of the role"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"target": {"properties": {"level": "7"}}}}
+  ]
+}

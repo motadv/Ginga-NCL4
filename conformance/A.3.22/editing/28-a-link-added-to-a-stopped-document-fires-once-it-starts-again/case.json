@@ -1,0 +1,23 @@
+{
+  "behaviour": "A node and a link added while the document is stopped are part of it when it starts again: the link starts the node",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "169",
+      "assertion": "An editing command from the DTV service changes the document itself (ADR editing)"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "addNode, removeNode, addInterface, removeInterface, addLink and removeLink edit a composite of the document"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "stopDocument"}}},
+    {"input": {"edit": {"command": "addNode", "xmlNode": "<media id=\"extra\" src=\"extra.png\"/>"}}, "editResults": [{"command": "addNode", "outcome": "applied"}]},
+    {"input": {"edit": {"command": "addLink", "xmlLink": "<link id=\"lExtra\" xconnector=\"onEndAttributionStart\"><bind role=\"onEndAttribution\" component=\"box\" interface=\"level\"/><bind role=\"start\" component=\"extra\"/></link>"}}, "editResults": [{"command": "addLink", "outcome": "applied"}]},
+    {"input": {"edit": {"command": "startDocument"}}},
+    {"input": {"set": "box", "interface": "level", "value": "2"}, "state": {"extra": {"state": "occurring"}}}
+  ]
+}

@@ -1,0 +1,89 @@
+...@_theme
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 0
+  }
+}
+
+direction: right
+
+viewer: "Viewer" {
+  class: person
+}
+
+ginga: "Ginga-NCL  [Software system]" {
+  class: box_system
+
+  player: "Player\nStatic browser page\n\nRenders Base device &\ncanvases; reports\nplayback & keys" {
+    class: player
+    style.font-size: 22
+  }
+  engine: "Engine\nGo · ncl-engine\n\nParses App bundle;\nruns NCL semantics,\nNCLua & live edits" {
+    class: kernel
+    style.font-size: 22
+  }
+}
+
+broker: "MQTT broker\nMosquitto" {
+  class: broker
+  style.font-size: 22
+}
+
+neighbours: "External neighbours  (standalone)" {
+  class: box_neutral
+
+  launcher: "Launcher\nGo · ncl-launch serve\n«AoP & PBM stand-in»" {
+    class: platform
+    style.font-size: 22
+  }
+  mm: "Multimodal\nPython service\n«Interaction Modules»" {
+    class: player
+    style.font-size: 22
+  }
+  bridge: "WebServices bridge\n«designed around»" {
+    class: designed
+    style.font-size: 22
+  }
+}
+
+viewer -> ginga.player: "watches,\nkeys" {
+  class: e_in
+  style.font-size: 20
+}
+viewer -> neighbours.mm: "camera, mic" {
+  class: e_in
+  style.font-size: 20
+}
+
+ginga.engine <-> broker: "MQTT/TCP\ndoc, reports, keys,\nedits, metrics" {
+  class: e_mqtt
+  style.font-size: 20
+}
+ginga.player <-> broker: "MQTT/WS\ndoc, display,\nreports, keys, canvas" {
+  class: e_mqtt
+  style.font-size: 20
+}
+
+broker <- neighbours.launcher: "currentApp, path;\ndocument edits" {
+  class: e_mqtt
+  style.font-size: 20
+}
+broker <- neighbours.mm: "Recognitions" {
+  class: e_mqtt
+  style.font-size: 20
+}
+broker <- neighbours.bridge: "presentation\nedits" {
+  class: e_designed
+  style.font-size: 20
+}
+
+ginga.engine -> neighbours.launcher: "HTTP:\nApp bundle" {
+  class: e_http
+  style.font-size: 20
+}
+ginga.player -> neighbours.launcher: "HTTP:\nmedia files" {
+  class: e_http
+  style.font-size: 20
+}

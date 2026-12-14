@@ -1,0 +1,17 @@
+{
+  "behaviour": "A switch is resolved from its start until its presentation ends: a rule change meanwhile, a start on it again, its pause and resume, and a start through its switchPort all keep its member; its next start resolves it again",
+  "norm": [
+    {"clause": "A.3.10", "page": "136", "assertion": "From the moment a switch is evaluated it is considered resolved until the end of its presentation, while its presentation event is occurring or paused"},
+    {"clause": "A.4.2.1", "page": "180", "assertion": "A start on what is already presented is ignored"}
+  ],
+  "steps": [
+    {"input": {"start": "sw"}, "state": {"sw/en": {"state": "occurring"}}},
+    {"input": {"set": "settings", "interface": "lang", "value": "pt"}},
+    {"input": {"start": "sw"}, "state": {"sw/en": {"state": "occurring"}, "sw/pt": {"state": "sleeping"}}, "outputs": {"sw/pt": null}},
+    {"input": {"start": "trig"}, "state": {"sw/en": {"state": "occurring", "occurrences": {"presentation": 0}}, "sw/pt": {"state": "sleeping"}}, "outputs": {"sw/pt": null}},
+    {"input": {"pause": "sw/en"}, "state": {"sw": {"state": "paused"}}},
+    {"input": {"resume": "sw/en"}, "state": {"sw": {"state": "occurring"}, "sw/en": {"state": "occurring"}, "sw/pt": {"state": "sleeping"}}},
+    {"input": {"stop": "sw/en"}, "state": {"sw": {"state": "sleeping"}}},
+    {"input": {"start": "sw"}, "state": {"sw/en": {"state": "sleeping"}, "sw/pt": {"state": "occurring"}}}
+  ]
+}

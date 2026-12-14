@@ -1,0 +1,11 @@
+{
+  "behaviour": "On a discrete media or a composite, currentTime reads 0 and a set on it has no effect",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "185", "assertion": "Used in discrete media nodes or compositions, currentTime is always 0 and assignments have no effect"}
+  ],
+  "steps": [
+    {"input": {"start": "ctx"}},
+    {"at": 3, "input": {"set": "ctx/img", "interface": "currentTime", "value": "2"}, "state": {"ctx/img": {"properties": {"currentTime": "0"}, "occurrences": {"attribution:currentTime": 0}}}, "outputs": {"ctx/img": null}},
+    {"input": {"set": "ctx", "interface": "currentTime", "value": "2"}, "state": {"ctx": {"properties": {"currentTime": "0"}, "occurrences": {"attribution:currentTime": 0}}}, "outputs": {"ctx/img": null, "ctx": null}}
+  ]
+}

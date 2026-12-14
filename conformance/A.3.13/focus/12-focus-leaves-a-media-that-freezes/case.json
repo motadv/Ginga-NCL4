@@ -1,0 +1,19 @@
+{
+  "behaviour": "Focus leaves the media in Focus when it freezes, for the next one eligible",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus never goes to a media that is not presented or not visible"
+    },
+    {
+      "clause": "A.3.7",
+      "page": "121",
+      "assertion": "A media with freeze holds its last frame after its natural end"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": {"path": "m1", "state": "focused"}},
+    {"input": {"report": "m1", "state": "sleeping"}, "focus": {"path": "m2", "state": "focused"}, "outputs": {"m1": {"action": "freeze"}}}
+  ]
+}

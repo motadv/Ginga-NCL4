@@ -1,0 +1,12 @@
+{
+  "bundle": "focus",
+  "title": "Focus lost goes to the lowest focusIndex",
+  "tests": "Focus lost goes to the lowest focusIndex (A.3.13 p.140).",
+  "steps": [
+    { "expect": {"e2eFocus/red/focus": "focused"}, "see": "The white border starts round IMAGE 1 (red), top left." },
+    { "key": "BLUE", "see": "After BLUE, IMAGE 1 (red) goes and the white border moves to IMAGE 2 (blue), top right." },
+    { "expect": {"e2eFocus/red/presentationEvent/state": "sleeping"}, "see": "After BLUE, IMAGE 1 (red) goes and the white border moves to IMAGE 2 (blue), top right." },
+    { "expect": {"e2eFocus/blue/focus": "focused"}, "see": "After BLUE, IMAGE 1 (red) goes and the white border moves to IMAGE 2 (blue), top right." },
+    { "expect": {"stage": {"red": null, "blue": {"highlight": {"color": "white"}}, "*": {"highlight": null}}}, "see": "After BLUE, IMAGE 1 (red) goes and the white border moves to IMAGE 2 (blue), top right." }
+  ]
+}

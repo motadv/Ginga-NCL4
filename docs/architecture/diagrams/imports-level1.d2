@@ -1,0 +1,60 @@
+# Generated from engine/structure/rules.go by `scripts/docs-gen`.
+
+...@_theme
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 0
+  }
+}
+
+direction: right
+
+cmd_: "cmd/" {
+  class: platform
+}
+Shell: "Shell" {
+  class: shell
+}
+Kernel: "Kernel" {
+  class: kernel
+}
+Parser: "Parser" {
+  class: parser
+}
+ncl_document: "ncl/document" {
+  class: contract
+}
+ncl_diagnostic: "ncl/diagnostic" {
+  class: contract
+}
+wire: "wire" {
+  class: external_ref
+}
+config: "config" {
+  class: platform
+}
+verification: "verification" {
+  class: platform
+}
+
+cmd_ -> Shell { class: e_uses }
+cmd_ -> Kernel { class: e_uses }
+cmd_ -> Parser { class: e_uses }
+cmd_ -> ncl_document { class: e_uses }
+cmd_ -> ncl_diagnostic { class: e_uses }
+cmd_ -> config { class: e_uses }
+Shell -> Kernel { class: e_primary }
+Shell -> Parser: "bundle, edit" { class: e_primary }
+Shell -> ncl_document: "bundle" { class: e_uses }
+Shell -> ncl_diagnostic: "bundle,\nmetrics, edit, shell" { class: e_uses }
+Shell -> wire: "broker" { class: e_primary }
+Kernel -> Parser: "editing" { class: e_primary }
+Kernel -> ncl_document: "all except kernel" { class: e_primary }
+Kernel -> ncl_diagnostic: "all except kernel,\nview" { class: e_uses }
+Parser -> ncl_document: "parser,\nbind, boundrule" { class: e_primary }
+Parser -> ncl_diagnostic { class: e_uses }
+verification -> Shell: "conformance" { class: e_uses }
+verification -> Kernel: "all except\nstructure" { class: e_uses }
+verification -> ncl_diagnostic: "conformance" { class: e_uses }

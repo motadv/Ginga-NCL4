@@ -1,0 +1,19 @@
+{
+  "behaviour": "A start on anchor b of a media aborts the preparation of its anchor a still occurring",
+  "norm": [
+    {"clause": "A.4.2.10", "page": "184", "assertion": "A start on anchor A' invalidates an ongoing preparation of another anchor A of the same media with an aborts transition"},
+    {"clause": "A.3.9", "page": "126", "assertion": "A release of the preparation's resources while it is occurring is an aborts"}
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}},
+    {"input": {"report": "go", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "go"}, "state": {"v": {"events": {"preparation:a": "occurring"}}}},
+    {"at": 1, "input": {"start": "again"}},
+    {"input": {"report": "again", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "again"}, "state": {"v": {"events": {"preparation:a": "sleeping", "preparation:b": "occurring"}, "occurrences": {"preparation:a": 0}}}, "outputs": {"v": {"preparation": "prepare", "anchor": "b"}}},
+    {"input": {"report": "aAborted", "event": "preparation", "state": "sleeping"}},
+    {"input": {"shown": "aAborted"}, "state": {"aAborted": {"state": "occurring"}}}
+  ]
+}

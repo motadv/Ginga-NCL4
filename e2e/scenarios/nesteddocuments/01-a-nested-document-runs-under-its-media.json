@@ -1,0 +1,11 @@
+{
+  "bundle": "nesteddocuments",
+  "title": "A Nested document runs under the media that presents it",
+  "tests": "An NCL media presents a whole Nested document whose nodes are ordinary topics under the media's wire path, and a child body-port transition is the embedding media's area transition (A.3.5 pp.112-114, A.3.9 p.129; ADR nested-ncl-documents).",
+  "steps": [
+    { "expect": {"e2eNested/document/presentationEvent/state": "occurring", "e2eNested/document/childBody/green/presentationEvent/state": "occurring"}, "see": "IMAGE 3 (green) appears top left: the Nested document's own media runs under the media that presents it." },
+    { "expect": {"e2eNested/red/presentationEvent/state": "occurring"}, "within": [0, 500], "see": "At once, IMAGE 1 (red) appears top right: the child's port start reached the embedding media's area anchor." },
+    { "expect": {"stage": {"document/childBody/green": {"geometry": {"left": "7%", "top": "14%", "width": "16%", "height": "16%"}}, "red": {"geometry": {"left": "55%", "top": "10%", "width": "40%", "height": "40%"}}}}, "see": "IMAGE 3 (green) sits inside the media's region, a fifth of its width and height inset by a fifth, while IMAGE 1 (red) stays top right." },
+    { "capture": true, "see": "IMAGE 3 (green) top left and IMAGE 1 (red) top right, both from one Nested document and its parent." }
+  ]
+}

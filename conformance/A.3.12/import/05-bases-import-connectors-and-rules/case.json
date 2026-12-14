@@ -1,0 +1,14 @@
+{
+  "behaviour": "A link and a switch name a connector and a rule their bases import through <importBase>",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "137",
+      "assertion": "An <importBase> brings the base of another document into this one's"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "video"}, "outputs": {"banner": {"action": "start"}}},
+    {"input": {"start": "own"}, "outputs": {"own/ownEn": {"action": "start"}, "own/ownPt": null}}
+  ]
+}

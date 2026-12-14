@@ -1,0 +1,14 @@
+{
+  "bundle": "edit",
+  "title": "An edit with a time of 2 s is scheduled, then applied 2 s after the Engine takes it",
+  "tests": "An edit with a time of 2 s is scheduled, then applied 2 s after the Engine takes it (ABNT NBR 25608 D.5.6 p.387, ADR editing).",
+  "steps": [
+    { "expect": {"e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "edit": {"command": "setPropertyValue", "id": "e2e-edit-02", "nodeId": "red", "propertyId": "left", "value": "51%", "time": 2}, "see": "IMAGE 1 (red) stays top left for about 2 s." },
+    { "expect": {"editResults": {"e2e-edit-02": {"id": "e2e-edit-02", "outcome": "scheduled"}}}, "within": [0, 500], "see": "IMAGE 1 (red) still sits at the top left." },
+    { "expect": {"e2eEdit/red/left/attributionEvent/value": {"fraction": 0.51, "px": 0}}, "within": [1500, 2500], "see": "About 2 s after the edit, IMAGE 1 (red) jumps right to the middle of the stage." },
+    { "expect": {"editResults": {"e2e-edit-02": {"id": "e2e-edit-02", "outcome": "applied"}}}, "see": "About 2 s after the edit, IMAGE 1 (red) jumps right to the middle of the stage." },
+    { "expect": {"stage": {"red": {"geometry": {"left": "51%", "top": "10%"}}}}, "see": "About 2 s after the edit, IMAGE 1 (red) jumps right to the middle of the stage." },
+    { "capture": true, "see": "About 2 s after the edit, IMAGE 1 (red) jumps right to the middle of the stage." }
+  ]
+}

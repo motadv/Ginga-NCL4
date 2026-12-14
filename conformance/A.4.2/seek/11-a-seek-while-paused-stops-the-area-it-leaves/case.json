@@ -1,0 +1,13 @@
+{
+  "behaviour": "A seek while the media is paused keeps it paused, while the area it leaves goes to sleeping, notifies stops and counts an occurrence of that area",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "184", "assertion": "A currentTime assignment behaves as a stop then a start of the media's anchors; the project reads a seek on a paused media as moving only the playhead, leaving the media paused (#654)"},
+    {"clause": "A.4.2.2", "page": "180", "assertion": "On a stop, monitored events in the occurring or paused state with end times equal to or before the main event's end go to sleeping and notify stops; the project performs that stop at the seek while the media stays paused (#654)"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 2, "input": {"pause": "v"}, "state": {"v": {"state": "paused", "events": {"presentation:a": "paused"}}, "aEnded": {"state": "sleeping"}}},
+    {"at": 3, "input": {"set": "v", "interface": "currentTime", "value": "7"}, "state": {"v": {"state": "paused", "events": {"presentation:a": "sleeping"}, "occurrences": {"presentation:a": 1}, "properties": {"currentTime": "7"}}, "aEnded": {"state": "occurring"}}},
+    {"at": 4, "input": {"resume": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:a": "sleeping"}}, "aEnded": {"state": "occurring"}}}
+  ]
+}

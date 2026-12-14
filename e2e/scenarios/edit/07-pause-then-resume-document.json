@@ -1,0 +1,15 @@
+{
+  "bundle": "edit",
+  "title": "pauseDocument pauses the body and resumeDocument resumes it",
+  "tests": "pauseDocument pauses the body and resumeDocument resumes it (A.3.22.2 p.171 Table A.38, A.4.3.6–A.4.3.7 p.186, ADR editing).",
+  "steps": [
+    { "expect": {"e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) stays top left through the pause and the resume." },
+    { "edit": {"command": "pauseDocument", "id": "e2e-edit-07-pause"}, "see": "IMAGE 1 (red) stays top left through the pause and the resume." },
+    { "expect": {"e2eEdit/red/presentationEvent/state": "paused"}, "see": "IMAGE 1 (red) stays top left through the pause and the resume." },
+    { "expect": {"editResults": {"e2e-edit-07-pause": {"id": "e2e-edit-07-pause", "outcome": "applied"}}}, "see": "IMAGE 1 (red) stays top left through the pause and the resume." },
+    { "edit": {"command": "resumeDocument", "id": "e2e-edit-07-resume"}, "see": "IMAGE 1 (red) stays top left through the pause and the resume." },
+    { "expect": {"e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) stays top left through the pause and the resume." },
+    { "expect": {"editResults": {"e2e-edit-07-resume": {"id": "e2e-edit-07-resume", "outcome": "applied"}}}, "see": "IMAGE 1 (red) stays top left through the pause and the resume." },
+    { "expect": {"stage": {"red": {"geometry": {"left": "2%", "top": "10%"}}}}, "see": "IMAGE 1 (red) stays top left through the pause and the resume." }
+  ]
+}

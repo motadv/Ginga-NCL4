@@ -1,0 +1,21 @@
+{
+  "behaviour": "An assessment whose code raises an error reads the property's value, and the error aborts the object after that reaction",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "An assessment of an imperative object's <property> queries the code: an attribute's value, or a section of code's result (ADR nclua)"
+    },
+    {
+      "clause": "D.3.2",
+      "page": "362",
+      "assertion": "An exception the script does not capture aborts its media object"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}},
+    {"input": {"set": "lua", "interface": "total", "value": "14"}},
+    {"input": {"start": "trigger"}, "state": {"assessed": {"state": "occurring"}}},
+    {"input": {}, "state": {"lua": {"state": "sleeping"}, "aborted": {"state": "occurring"}}}
+  ]
+}

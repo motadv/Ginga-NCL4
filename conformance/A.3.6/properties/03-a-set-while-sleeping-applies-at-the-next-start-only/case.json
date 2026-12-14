@@ -1,0 +1,21 @@
+{
+  "behaviour": "A set made while the media sleeps sends nothing and applies at its next start; a later start goes back to the declared values",
+  "norm": [
+    {
+      "clause": "A.4.2.6",
+      "page": "182",
+      "assertion": "A set while the media sleeps applies at its next start"
+    },
+    {
+      "clause": "A.3.6",
+      "page": "118",
+      "assertion": "A presentation starts from the declared values"
+    }
+  ],
+  "steps": [
+    {"input": {"set": "v", "interface": "transparency", "value": "80%"}, "outputs": {"v": null}},
+    {"input": {"start": "v"}, "outputs": {"v": {"action": "start", "properties": {"transparency": 0.8}}}},
+    {"input": {"stop": "v"}},
+    {"input": {"start": "v"}, "outputs": {"v": {"action": "start", "properties": {"transparency": 0.3}}}}
+  ]
+}

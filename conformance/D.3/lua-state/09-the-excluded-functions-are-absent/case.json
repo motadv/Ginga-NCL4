@@ -1,0 +1,18 @@
+{
+  "behaviour": "The functions D.3.1 excludes, and io, are absent from a script's Lua state",
+  "norm": [
+    {
+      "clause": "D.3.1",
+      "page": "361",
+      "assertion": "loadlib, os.clock, execute, exit, getenv, remove, rename, tmpname, setlocale and the whole debug module are removed"
+    },
+    {
+      "clause": "D.3.2",
+      "page": "361",
+      "assertion": "A script reaches only its App bundle, so io is not opened (the project's reading)"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}, "state": {"lua": {"properties": {"heard": "none"}}}}
+  ]
+}

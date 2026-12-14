@@ -1,0 +1,16 @@
+{
+  "behaviour": "A natural end, at the explicitDur or reported by the Player, is a stops: it counts an occurrence and triggers onEnd, and a reported end is not sent back to the Player",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "A presentation event goes from occurring to sleeping at the natural end of its duration, and occurrences is incremented"},
+    {"clause": "A.3.9", "page": "127", "assertion": "Table A.22: occurring to sleeping by stop or natural end is stops"},
+    {"clause": "A.4.2.9", "page": "182", "assertion": "At the natural end of a presentation the main event goes to sleeping and its stops is notified"},
+    {"clause": "A.4.1", "page": "177", "assertion": "The engine's API is left to the implementer; ADR engine-and-peripherals reads that a transition the Player reported is not sent back to it as an action"}
+  ],
+  "steps": [
+    {"input": {"start": "timed"}},
+    {"at": 1.9, "input": {}, "state": {"timed": {"state": "occurring", "occurrences": {"presentation": 0}}, "timedEnded": {"state": "sleeping"}}},
+    {"at": 2, "input": {}, "state": {"timed": {"state": "sleeping", "occurrences": {"presentation": 1}}, "timedEnded": {"state": "occurring"}, "timedAborted": {"state": "sleeping"}}},
+    {"input": {"start": "v"}},
+    {"at": 5, "input": {"report": "v", "state": "sleeping"}, "state": {"v": {"state": "sleeping", "occurrences": {"presentation": 1}}, "vEnded": {"state": "occurring"}, "vAborted": {"state": "sleeping"}}, "outputs": {"v": null}}
+  ]
+}

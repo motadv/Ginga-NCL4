@@ -1,0 +1,24 @@
+{
+  "behaviour": "A press with no type has no release to wait for, so it binds the key to no one",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER on an NCLua object in Focus gives it key control; currentKeyMaster names it, and BACK returns control; ADR per-node-topics reads how presses and releases reach the master"
+    },
+    {
+      "clause": "D.5.3",
+      "page": "385",
+      "assertion": "A script receives key events as press and release while it holds key control"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "CURSOR_RIGHT"}},
+    {"input": {"key": "CURSOR_LEFT"}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "press"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "release"}, "state": {"lua": {"properties": {"heard": "press/CURSOR_RIGHT release/CURSOR_RIGHT"}}}}
+  ]
+}

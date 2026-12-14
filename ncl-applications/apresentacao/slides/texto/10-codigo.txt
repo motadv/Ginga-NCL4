@@ -1,0 +1,15 @@
+<!-- cada slide é um documento importado... -->
+<importNCL alias="s10" documentURI="slides/10-revelacao.ncl" />
+<!-- ...reusado como um contexto -->
+<context id="revelacao" refer="s10#slide" />
+
+<!-- a seta → é um elo -->
+<link xconnector="conn#onKeyStartStop">
+    <linkParam name="key" value="CURSOR_RIGHT" />
+    <bind role="onSelection" component="benchmarks" interface="pPage" />
+    <bind role="start" component="revelacao" />
+    <bind role="stop" component="benchmarks" />
+</link>
+
+<!-- e a pergunta encolhendo ali em cima? um set com duração -->
+<simpleAction role="set" value="$value" duration="1.5s" />

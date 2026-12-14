@@ -1,0 +1,16 @@
+{
+  "behaviour": "A hand pose bound to a spatial area with no begin or end is heard wherever the media is presented, as that area spans the whole content",
+  "norm": [
+    {"clause": "A.3.6", "page": "117", "assertion": "An <area> defines a temporal portion of the content through its begin and end attributes; without them it spans the content it names"},
+    {"clause": "A.3.18", "page": "149", "assertion": "Table A.29: onHandPoseRecognition fires while the object associated with that role is being presented or in focus"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 1, "state": {"v": {"events": {"presentation:tile": "occurring"}}, "areaHeard": {"state": "sleeping"}}},
+    {"input": {"recognize": {"modality": "handPose", "key": "OPEN_PALM"}}, "state": {"areaHeard": {"state": "occurring"}, "mediaHeard": {"state": "occurring"}}},
+    {"at": 2, "input": {"stop": "v"}, "state": {"v": {"state": "sleeping", "events": {"presentation:tile": "sleeping"}}}},
+    {"input": {"stop": "areaHeard"}},
+    {"input": {"stop": "mediaHeard"}},
+    {"at": 2.5, "input": {"recognize": {"modality": "handPose", "key": "OPEN_PALM"}}, "state": {"areaHeard": {"state": "sleeping"}, "mediaHeard": {"state": "sleeping"}}}
+  ]
+}

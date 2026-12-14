@@ -1,0 +1,20 @@
+{
+  "behaviour": "A Referrer whose instance is new is its own Presentation instance, so it runs the initialization code in a Lua state of its own",
+  "norm": [
+    {
+      "clause": "D.3.2",
+      "page": "361",
+      "assertion": "The initialization code runs only once for each instance; the project reads it as one Lua state per Presentation instance, living while the object is not sleeping"
+    },
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A new Referrer is a presentation of its own"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}},
+    {"input": {"start": "lua", "interface": "menu"}, "state": {"lua": {"properties": {"heard": "2"}}}},
+    {"input": {"start": "ctx2/own"}, "state": {"ctx2/own": {"properties": {"heard": "1"}}, "lua": {"properties": {"heard": "2"}}}}
+  ]
+}

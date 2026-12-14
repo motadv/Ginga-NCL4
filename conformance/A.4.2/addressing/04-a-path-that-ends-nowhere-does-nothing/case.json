@@ -1,0 +1,15 @@
+{
+  "behaviour": "A path through a switch with no member, or through a switchPort with no mapping for the chosen member, ends nowhere: a start or stop along it does nothing, and a set whose $ value is read along it assigns nothing",
+  "norm": [
+    {"clause": "A.4.4", "page": "187", "assertion": "A switch started with no default component and no rule evaluated true does not enter occurring"},
+    {"clause": "A.3.10", "page": "135", "assertion": "A switchPort connects to anchors of the chosen component; the project reads a path with no member or no mapping for it as ending nowhere, and an action along it as doing nothing"},
+    {"clause": "A.3.9", "page": "133", "assertion": "When a $ value cannot be obtained, no assignment is made"}
+  ],
+  "steps": [
+    {"input": {"start": "tNone"}, "state": {"none": {"state": "sleeping"}, "none/noneEn": {"state": "sleeping"}}, "outputs": {"none/noneEn": null}},
+    {"input": {"start": "tUnmapped"}, "state": {"part/partPt": {"state": "sleeping"}, "part/partEn": {"state": "sleeping"}}, "outputs": {"part/partPt": null, "part/partEn": null}},
+    {"input": {"start": "part"}, "state": {"part/partPt": {"state": "occurring"}}},
+    {"input": {"start": "tStop"}, "state": {"part/partPt": {"state": "occurring"}}, "outputs": {"part/partPt": null}},
+    {"input": {"start": "tRead"}, "state": {"target": {"properties": {"level": "0"}}}}
+  ]
+}

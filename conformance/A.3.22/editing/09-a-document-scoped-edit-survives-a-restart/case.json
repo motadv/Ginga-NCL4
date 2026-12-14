@@ -1,0 +1,21 @@
+{
+  "behaviour": "A document-scoped setPropertyValue revises the document, so a restart of the presentation keeps its value",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "169",
+      "assertion": "An editing command from the DTV service changes the document itself; one from an NCLua object or the WebServices changes only its presentation, the original document preserved (ADR editing)"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "175",
+      "assertion": "setPropertyValue sets a value to a property of a node"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "2"}}, "state": {"box": {"properties": {"level": "2"}}}},
+    {"input": {"edit": {"command": "stopDocument"}}},
+    {"input": {"edit": {"command": "startDocument"}}, "state": {"box": {"properties": {"level": "2"}}}}
+  ]
+}

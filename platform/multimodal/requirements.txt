@@ -1,0 +1,12 @@
+# Upper bound deliberate, and verified against the published wheels: the legacy
+# `solutions` API this service uses (`mp.solutions.hands`) is present up to
+# 0.10.21 and gone from 0.10.30 onwards, leaving only `tasks` — which needs a
+# separately downloaded model blob (tracked on GitHub issues).
+mediapipe >= 0.10.14, < 0.10.30
+# Camera capture, and the JPEG encode + frame drawing behind the --debug browser
+# preview. No native window any more, so the headless build would do — kept as-is
+# only because mediapipe already pulls the full opencv-contrib wheel alongside it.
+opencv-python >= 4.9.0
+# 2.x for the current callback API; VERSION1 is deprecated.
+paho-mqtt >= 2.0.0
+PyYAML >= 6.0

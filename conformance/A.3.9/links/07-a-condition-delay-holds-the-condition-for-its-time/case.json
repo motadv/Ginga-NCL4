@@ -1,0 +1,15 @@
+{
+  "behaviour": "A condition with a delay becomes true that long after its transition, for a simpleCondition and for a compoundCondition, and never earlier",
+  "norm": [
+    {"clause": "A.3.9", "page": "131", "assertion": "A simpleCondition's delay makes the condition true after a delay period from the moment the transition occurs"},
+    {"clause": "A.3.9", "page": "131", "assertion": "A compoundCondition's delay makes it true after a delay period from the moment its children's expression becomes true"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/553",
+  "steps": [
+    {"input": {"start": "go"}, "state": {"bySimple": {"state": "sleeping"}, "byCompound": {"state": "sleeping"}}},
+    {"at": 0.9, "state": {"byCompound": {"state": "sleeping"}}},
+    {"at": 1, "state": {"byCompound": {"state": "occurring"}, "bySimple": {"state": "sleeping"}}},
+    {"at": 1.9, "state": {"bySimple": {"state": "sleeping"}}},
+    {"at": 2, "state": {"bySimple": {"state": "occurring"}}}
+  ]
+}

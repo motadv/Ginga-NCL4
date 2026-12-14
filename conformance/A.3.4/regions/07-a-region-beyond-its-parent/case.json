@@ -1,0 +1,14 @@
+{
+  "behaviour": "A region's percentage has no 100% cap: a media placed there reads it as written",
+  "norm": [
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "A region's size is a percentage of its parent's or a number of pixels, with no upper limit; the project keeps that rule when the value becomes its media's"
+    }
+  ],
+  "steps": [
+    {"input": {}, "state": {"m": {"properties": {"width": "150%"}}}},
+    {"input": {"start": "m"}, "outputs": {"m": {"properties": {"left": "1920px", "width": "150%"}}}}
+  ]
+}

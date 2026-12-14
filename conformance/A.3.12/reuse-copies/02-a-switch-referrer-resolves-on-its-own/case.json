@@ -1,0 +1,12 @@
+{
+  "behaviour": "A switch Referrer presents its own copy with its own resolution: it resolves when it starts, while the Referent keeps the member it froze",
+  "norm": [
+    {"clause": "A.3.12", "page": "139", "assertion": "A Referrer inherits every attribute and child of its Referent; the project gives a switch Referrer its own copy of each child and rule"},
+    {"clause": "A.3.10", "page": "136", "assertion": "A switch is resolved from its evaluation until its presentation ends"}
+  ],
+  "steps": [
+    {"input": {"start": "sw"}, "state": {"sw/en": {"state": "occurring"}}},
+    {"input": {"set": "settings", "interface": "lang", "value": "pt"}},
+    {"input": {"start": "other/swAgain"}, "state": {"other/swAgain": {"state": "occurring"}, "other/swAgain/pt": {"state": "occurring"}, "other/swAgain/en": {"state": "sleeping"}, "sw/en": {"state": "occurring"}, "sw/pt": {"state": "sleeping"}}}
+  ]
+}

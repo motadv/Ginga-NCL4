@@ -1,0 +1,44 @@
+...@_theme
+
+shape: sequence-diagram
+
+player: "Player" {
+  class: player
+}
+engine: "Engine\n(Shell + Kernel)" {
+  class: kernel
+}
+host: "Shell:\nNCLua host" {
+  class: shell_hub
+}
+
+open_shop: "1. Open shop & launch carousel" {
+  shape: edge-group
+  style.fill: "#f8fafc"
+  style.stroke: "#cbd5e1"
+  style.font-size: 18
+
+  player -> engine: "Key RED (while offer is on screen)" { style.font-size: 18 }
+  engine -> player: "Start shop, stop offer,\nset show.bounds (MQTT batch)" { style.font-size: 18 }
+  engine -> host: "After publish: launch carousel;\ndeliver pending product=\"sneakers\",\nthen start" { style.font-size: 18 }
+  host -> player: "…/carousel/canvas {ops: […]}\n(via MQTT, bypasses Kernel)" { style.font-size: 18 }
+}
+
+keymaster: "2. Hand over Key control & buy a product" {
+  shape: edge-group
+  style.fill: "#f8fafc"
+  style.stroke: "#cbd5e1"
+  style.font-size: 18
+
+  player -> engine: "Key ENTER (carousel focused)" { style.font-size: 18 }
+  engine -> engine: "currentKeyMaster := \"carousel\"\n(this ENTER stays with Engine)" { style.font-size: 18 }
+
+  player -> engine: "Key CURSOR_RIGHT" { style.font-size: 18 }
+  engine -> host: "Route to currentKeyMaster\n(no Engine Focus move)" { style.font-size: 18 }
+  host -> player: "event.timer (30 ms) →\n…/carousel/canvas {ops: […]}" { style.font-size: 18 }
+
+  player -> engine: "Key ENTER on product" { style.font-size: 18 }
+  engine -> host: "Deliver ENTER" { style.font-size: 18 }
+  host -> engine: "Post buy start & stop (via Inbox)" { style.font-size: 18 }
+  engine -> player: "onEnd buy → start 2 s\nadded toast Command" { style.font-size: 18 }
+}

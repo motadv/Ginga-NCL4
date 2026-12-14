@@ -1,0 +1,11 @@
+{
+  "bundle": "import",
+  "title": "A context reused from an Imported document brings its link along",
+  "tests": "A context reused from an Imported document brings its link along (A.3.12 p.139, Conformance A.3.12/reuse-copies).",
+  "steps": [
+    { "expect": {"e2eImport/pairAgain/teal/presentationEvent/state": "occurring"}, "see": "IMAGE 6 (teal) appears bottom left." },
+    { "expect": {"e2eImport/pairAgain/green/presentationEvent/state": "occurring"}, "see": "Then IMAGE 3 (green) appears beside it, bottom, second from the left." },
+    { "expect": {"stage": {"pairAgain/teal": {"geometry": {"left": "2%", "top": "55%"}}, "pairAgain/green": {"geometry": {"left": "26.5%", "top": "55%"}}}}, "see": "Then IMAGE 3 (green) appears beside it, bottom, second from the left." },
+    { "capture": true, "see": "Then IMAGE 3 (green) appears beside it, bottom, second from the left." }
+  ]
+}

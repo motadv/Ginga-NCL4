@@ -1,0 +1,20 @@
+{
+  "behaviour": "With a Player, the shared object is prepared and started with the values its starting member adds",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer adds its own <property> elements to the Referent's; the project reads which starting members add them, the first in document order winning"
+    },
+    {
+      "clause": "A.4.2.10",
+      "page": "183",
+      "assertion": "A media is prepared before its start"
+    }
+  ],
+  "player": true,
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"display": "player-1", "width": 1280, "height": 720}, "outputs": {"blue": {"action": "start", "properties": {"left": "51%", "top": "20%"}, "preparation": "prepare"}}}
+  ]
+}

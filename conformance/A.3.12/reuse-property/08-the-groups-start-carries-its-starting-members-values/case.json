@@ -1,0 +1,13 @@
+{
+  "behaviour": "The shared object's start carries the values its starting member adds, the Referent's winning",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer adds its own <property> elements to the Referent's; the project reads which starting members add them, the first in document order winning"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "outputs": {"blue": {"action": "start", "properties": {"left": "51%", "top": "20%"}}}}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "behaviour": "Every member that starts the shared instance adds its <property> values, the Referent's winning over a member's, and the start carries them",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "A Referrer adds its own <property> elements to the Referent's; the project reads which starting members add them, the first in document order winning"
+    },
+    {
+      "clause": "A.3.6",
+      "page": "118",
+      "assertion": "A presentation starts from the declared values"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "gradA/ga"}, "state": {"show": {"properties": {"soundLevel": "0", "visible": "false", "zIndex": "1"}}, "inA/a": {"properties": {"soundLevel": "0", "visible": "false", "zIndex": "1"}}, "inB/b": {"properties": {"soundLevel": "0", "visible": "false", "zIndex": "1"}}, "gradA/ga": {"properties": {"soundLevel": "0", "visible": "false", "zIndex": "1"}}, "gradB/gb": {"properties": {"soundLevel": "0", "visible": "false", "zIndex": "1"}}}, "outputs": {"show": {"action": "start", "properties": {"zIndex": 1, "transparency": 0.5, "visible": false, "soundLevel": 0}}}}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "bundle": "nclua",
+  "title": "The script's own stop ends its object naturally and fires onEnd",
+  "tests": "The script's own stop ends its object naturally and fires onEnd (A.4.5 p.187, ABNT NBR 25608 D.5.5 p.386, A.3.9 p.129 Table A.23, ADR nclua).",
+  "steps": [
+    { "expect": {"e2eNCLua/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "GREEN", "see": "About 1 s after GREEN, IMAGE 3 (green) appears at the top, third from the left." },
+    { "expect": {"e2eNCLua/luaEnds/presentationEvent/state": "occurring"}, "see": "About 1 s after GREEN, IMAGE 3 (green) appears at the top, third from the left." },
+    { "expect": {"e2eNCLua/luaEnds/presentationEvent/state": "sleeping"}, "see": "About 1 s after GREEN, IMAGE 3 (green) appears at the top, third from the left.", "within": [1000, 1600] },
+    { "expect": {"e2eNCLua/green/presentationEvent/state": "occurring"}, "within": [0, 100], "see": "About 1 s after GREEN, IMAGE 3 (green) appears at the top, third from the left." },
+    { "expect": {"stage": {"green": {}, "luaEnds": null}}, "see": "About 1 s after GREEN, IMAGE 3 (green) appears at the top, third from the left." },
+    { "capture": true, "see": "About 1 s after GREEN, IMAGE 3 (green) appears at the top, third from the left." }
+  ]
+}

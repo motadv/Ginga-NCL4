@@ -1,0 +1,25 @@
+{
+  "behaviour": "A document a script paused stays paused after the script's resumeDocument, and only a transport resumeDocument resumes it",
+  "norm": [
+    {
+      "clause": "A.4.1",
+      "page": "178",
+      "assertion": "Transport-system editing commands take priority: a document a script paused is resumed only by a transport resumeDocument"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "171",
+      "assertion": "pauseDocument pauses every ongoing event; resumeDocument resumes every event that pauseDocument paused"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "169",
+      "assertion": "An editing command from the DTV service changes the document itself; one from an NCLua object or the WebServices changes only its presentation, the original document preserved (ADR editing)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"set": "lua", "interface": "go", "value": "1"}, "state": {"box": {"state": "paused"}}, "editResults": [{"command": "pauseDocument", "outcome": "applied"}, {"command": "resumeDocument", "scope": "presentation", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "resumeDocument"}}, "state": {"box": {"state": "occurring"}}, "editResults": [{"command": "resumeDocument", "scope": "document", "outcome": "applied"}]}
+  ]
+}

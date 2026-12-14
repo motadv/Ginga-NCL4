@@ -1,0 +1,10 @@
+{
+  "behaviour": "A nested compoundAction in a seq is initiated at its place in document order, before the simpleAction that follows it, so the set after a nested start leaves its value over what the start's own Links set",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "A compoundAction relates its child simpleAction and compoundAction elements; with the sequential operator, actions shall be initiated in the specified order"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/142",
+  "steps": [
+    {"input": {"start": "go"}, "state": {"t": {"state": "occurring"}, "holder": {"properties": {"level": "2"}}}}
+  ]
+}

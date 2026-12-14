@@ -1,0 +1,13 @@
+{
+  "behaviour": "Starting a switch whose chosen member is a switch resolves that switch too, and both mirror the media finally chosen",
+  "norm": [
+    {"clause": "A.3.2", "page": "103", "assertion": "Table A.8: a switch's members may be media, contexts or switches"},
+    {"clause": "A.3.9", "page": "128", "assertion": "A switch's presentation event follows its selected child"}
+  ],
+  "steps": [
+    {"input": {"start": "outer"}, "state": {"outer": {"state": "occurring"}, "outer/inner": {"state": "occurring"}, "outer/inner/sd": {"state": "occurring"}, "outer/inner/hd": {"state": "sleeping"}, "outer/pt": {"state": "sleeping"}}},
+    {"input": {"stop": "outer/inner/sd"}, "state": {"outer": {"state": "sleeping"}, "outer/inner": {"state": "sleeping"}}},
+    {"input": {"set": "settings", "interface": "screen", "value": "hd"}},
+    {"input": {"start": "outer"}, "state": {"outer/inner/hd": {"state": "occurring"}, "outer/inner/sd": {"state": "sleeping"}}}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "behaviour": "An area occurring before and after a seek does not transition: no stops, no starts, no occurrence",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "184", "assertion": "A currentTime assignment behaves as a stop then a start of the media's anchors, except that events that would remain occurring after the start do not transition"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 2, "state": {"v": {"events": {"presentation:a": "occurring"}}, "aBegan": {"state": "sleeping", "occurrences": {"presentation": 1}}}},
+    {"input": {"set": "v", "interface": "currentTime", "value": "5"}, "state": {"v": {"events": {"presentation:a": "occurring"}, "occurrences": {"presentation:a": 0}}, "aBegan": {"state": "sleeping", "occurrences": {"presentation": 1}}, "aEnded": {"state": "sleeping"}}},
+    {"at": 6.9, "state": {"v": {"events": {"presentation:a": "occurring"}}}},
+    {"at": 7, "state": {"v": {"events": {"presentation:a": "sleeping"}, "occurrences": {"presentation:a": 1}}, "aEnded": {"state": "occurring"}}}
+  ]
+}

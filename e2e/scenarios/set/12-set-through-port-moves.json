@@ -1,0 +1,13 @@
+{
+  "bundle": "set",
+  "title": "A set through a context's port moves the media the port maps",
+  "tests": "A set through a context's port moves the media the port maps (A.3.6 p.118, A.3.9 p.132, Conformance A.4.2/addressing).",
+  "steps": [
+    { "expect": {"e2eSet/card/orange/presentationEvent/state": "occurring"}, "see": "IMAGE 5 (orange) is top middle, right of IMAGE 1 (red)." },
+    { "expect": {"e2eSet/red/presentationEvent/state": "occurring"}, "see": "IMAGE 5 (orange) is top middle, right of IMAGE 1 (red)." },
+    { "key": "7", "see": "After 7, IMAGE 5 (orange) jumps right to the middle of the stage, its size unchanged." },
+    { "expect": {"e2eSet/card/orange/left/attributionEvent/value": {"fraction": 0.51, "px": 0}}, "see": "After 7, IMAGE 5 (orange) jumps right to the middle of the stage, its size unchanged." },
+    { "expect": {"stage": {"card/orange": {"geometry": {"left": "51%", "top": "10%", "width": "22.5%", "height": "38%"}, "box": {"x": {"between": [652, 654]}, "width": {"between": [287, 289]}}, "visible": true}}}, "see": "After 7, IMAGE 5 (orange) jumps right to the middle of the stage, its size unchanged." },
+    { "capture": true, "see": "After 7, IMAGE 5 (orange) jumps right to the middle of the stage, its size unchanged." }
+  ]
+}

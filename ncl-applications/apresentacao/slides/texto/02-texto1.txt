@@ -1,0 +1,1 @@
+Linguagem declarativa (Baseada em XML): o .ncl não guarda o vídeo nem a imagem, só declara onde, quando e o quê.

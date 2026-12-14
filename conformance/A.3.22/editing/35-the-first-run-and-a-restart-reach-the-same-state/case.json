@@ -1,0 +1,23 @@
+{
+  "behaviour": "The first run and a startDocument after a stopDocument start the document the same way: the same events occur, the same Link delays fall due, and the settings node holds the same values",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "171",
+      "assertion": "startDocument begins the document's presentation from its <body>'s ports"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "172",
+      "assertion": "stopDocument halts every ongoing event of the document; the project reads that a later startDocument presents it as the first run did (#742)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"m": {"state": "occurring"}, "n": {"state": "sleeping"}, "settings": {"properties": {"mode": "a", "default.focusBorderColor": "blue"}}}},
+    {"input": {"set": "settings", "interface": "mode", "value": "b"}},
+    {"at": 2, "state": {"n": {"state": "occurring"}}},
+    {"at": 3, "input": {"edit": {"command": "stopDocument"}}, "state": {"m": {"state": "sleeping"}, "n": {"state": "sleeping"}}},
+    {"input": {"edit": {"command": "startDocument"}}, "state": {"m": {"state": "occurring"}, "n": {"state": "sleeping"}, "settings": {"properties": {"mode": "a", "default.focusBorderColor": "blue"}}}},
+    {"at": 5, "state": {"n": {"state": "occurring"}}}
+  ]
+}

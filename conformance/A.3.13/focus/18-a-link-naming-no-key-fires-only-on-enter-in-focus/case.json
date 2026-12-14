@@ -1,0 +1,18 @@
+{
+  "behaviour": "A selection naming no key is ENTER on the media in Focus: no other key, and no media out of Focus, fires it",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER selects the media in Focus, whose highlight becomes the selection's"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "RED"}},
+    {"input": {"key": "CURSOR_RIGHT"}},
+    {"input": {"key": "7"}},
+    {"input": {"key": "CURSOR_LEFT"}, "state": {"b1Any": {"state": "sleeping"}, "b2Any": {"state": "sleeping"}, "videoAny": {"state": "sleeping"}}},
+    {"input": {"key": "ENTER"}, "state": {"b1Any": {"state": "occurring"}, "b2Any": {"state": "sleeping"}, "videoAny": {"state": "sleeping"}}}
+  ]
+}

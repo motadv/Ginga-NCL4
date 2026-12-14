@@ -1,0 +1,12 @@
+{
+  "bundle": "set",
+  "title": "A set on bounds moves and resizes the media in one change",
+  "tests": "A set on bounds moves and resizes the media in one change (A.3.6 p.119, A.3.7 p.122 Table A.21).",
+  "steps": [
+    { "expect": {"e2eSet/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "4", "see": "After 4, IMAGE 1 (red) jumps to the middle of the stage, about half its width and over half its height." },
+    { "expect": {"e2eSet/red/left/attributionEvent/value": {"fraction": 0.26, "px": 0}, "e2eSet/red/top/attributionEvent/value": {"fraction": 0.3, "px": 0}, "e2eSet/red/width/attributionEvent/value": {"fraction": 0.47, "px": 0}, "e2eSet/red/height/attributionEvent/value": {"fraction": 0.6, "px": 0}}, "see": "After 4, IMAGE 1 (red) jumps to the middle of the stage, about half its width and over half its height." },
+    { "expect": {"stage": {"red": {"geometry": {"left": "26%", "top": "30%", "width": "47%", "height": "60%"}, "box": {"x": {"between": [332, 334]}, "y": {"between": [215, 217]}, "width": {"between": [601, 603]}, "height": {"between": [431, 433]}}, "visible": true}}}, "see": "After 4, IMAGE 1 (red) jumps to the middle of the stage, about half its width and over half its height." },
+    { "capture": true, "see": "After 4, IMAGE 1 (red) jumps to the middle of the stage, about half its width and over half its height." }
+  ]
+}

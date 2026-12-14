@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 826 626" width="826" height="626" font-family="Noto Sans, Arial, sans-serif">
+<rect width="826" height="626" fill="white" />
+<line x1="413.0" y1="313.0" x2="413.0" y2="50" stroke="#c3cfdd" stroke-width="3" />
+<line x1="413.0" y1="313.0" x2="680" y2="120" stroke="#c3cfdd" stroke-width="3" />
+<line x1="413.0" y1="313.0" x2="720" y2="330" stroke="#c3cfdd" stroke-width="3" />
+<line x1="413.0" y1="313.0" x2="620" y2="560" stroke="#c3cfdd" stroke-width="3" />
+<line x1="413.0" y1="313.0" x2="200" y2="560" stroke="#c3cfdd" stroke-width="3" />
+<line x1="413.0" y1="313.0" x2="110" y2="330" stroke="#c3cfdd" stroke-width="3" />
+<line x1="413.0" y1="313.0" x2="150" y2="120" stroke="#c3cfdd" stroke-width="3" />
+<rect x="304" y="279" width="218" height="68" rx="34" fill="#0b5fa5" stroke="#0b5fa5" stroke-width="2" />
+<text x="413" y="322" font-size="26" text-anchor="middle" fill="white" font-weight="bold">Broker MQTT</text>
+<rect x="376" y="24" width="75" height="52" rx="26" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<text x="413" y="57" font-size="21" text-anchor="middle" fill="#1f1f1f">AoP</text>
+<rect x="576" y="94" width="208" height="52" rx="26" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<text x="680" y="127" font-size="21" text-anchor="middle" fill="#1f1f1f">Catálogo de apps</text>
+<rect x="640" y="304" width="159" height="52" rx="26" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<text x="720" y="337" font-size="21" text-anchor="middle" fill="#1f1f1f">Ciclo de vida</text>
+<rect x="540" y="534" width="160" height="52" rx="26" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<text x="620" y="567" font-size="21" text-anchor="middle" fill="#1f1f1f">WebServices</text>
+<rect x="83" y="534" width="235" height="52" rx="26" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<text x="200" y="567" font-size="21" text-anchor="middle" fill="#1f1f1f">Interaction Modules</text>
+<rect x="25" y="304" width="170" height="52" rx="26" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="2" />
+<text x="110" y="337" font-size="21" text-anchor="middle" fill="#1f1f1f">Ginga-HTML5</text>
+<rect x="68" y="94" width="164" height="52" rx="26" fill="#e3edf8" stroke="#0b5fa5" stroke-width="3" />
+<text x="150" y="127" font-size="21" text-anchor="middle" fill="#0b5fa5" font-weight="bold">★ Ginga-NCL</text>
+</svg>

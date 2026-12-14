@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# generate-media — rebuilds the e2e test media in bundles/media/ with ffmpeg, from nothing.
+# Each media shows its label on a solid colour, and each video burns in its play time, so a
+# screenshot tells which media is playing and at what point. Same inputs give the same bytes.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+[ "${NCL4_CONTAINER:-}" = tools ] || exec "$here/../scripts/in-container" tools "$here/generate-media" "$@"
+
+cd "$here"
+out=bundles/media
+w=640 h=360 fps=25
+
+for tool in ffmpeg fc-match; do
+	command -v "$tool" >/dev/null || { echo "generate-media: needs $tool installed." >&2; exit 1; }
+done
+
+# Fonts come from fontconfig, so the bytes match between runs on one machine, not across machines.
+font=$(fc-match -f '%{file}' 'sans:bold')
+mono=$(fc-match -f '%{file}' 'monospace:bold')
+serif=$(fc-match -f '%{file}' 'serif:bold')
+[ -f "$font" ] && [ -f "$mono" ] && [ -f "$serif" ] || { echo "generate-media: fontconfig found no bold sans, monospace and serif fonts." >&2; exit 1; }
+case "$serif" in *.ttf) ;; *) echo "generate-media: the bold serif font $serif is not TrueType." >&2; exit 1 ;; esac
+
+quiet=(-hide_banner -loglevel error -y)
+# No encoder version, creation time or other run-dependent metadata in the files.
+bitexact=(-map_metadata -1 -fflags +bitexact -flags +bitexact)
+label() { echo "drawtext=fontfile=$font:text='$1':fontsize=96:fontcolor=white:borderw=4:bordercolor=black:x=(w-tw)/2:y=(h-th)/2-30"; }
+clock="drawtext=fontfile=$mono:text='%{pts\\:hms}':fontsize=48:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=10:x=(w-tw)/2:y=h-th-40"
+
+# video <file> <label> <colour> <seconds> <tone Hz>: H.264 and AAC in MP4, with the play time.
+video() {
+	ffmpeg "${quiet[@]}" \
+		-f lavfi -i "color=c=$3:s=${w}x$h:r=$fps:d=$4" \
+		-f lavfi -i "sine=f=$5:r=48000:d=$4,volume=0.2" \
+		-vf "$(label "$2"),$clock" \
+		-c:v libx264 -profile:v main -pix_fmt yuv420p -preset veryfast -crf 28 -g $fps -threads 1 \
+		-c:a aac -b:a 64k -ac 1 \
+		-movflags +faststart -shortest "${bitexact[@]}" "$out/$1"
+}
+
+# image <file> <label> <colour>: one PNG frame with the label.
+image() {
+	ffmpeg "${quiet[@]}" -f lavfi -i "color=c=$3:s=${w}x$h" -vf "$(label "$2")" -frames:v 1 "${bitexact[@]}" "$out/$1"
+}
+
+# card <file> <width> <height> <colour> <font size> <label>: one PNG frame at the size its region draws it.
+card() {
+	ffmpeg "${quiet[@]}" -f lavfi -i "color=c=$4:s=$2x$3" \
+		-vf "drawtext=fontfile=$font:text='$6':fontsize=$5:fontcolor=white:x=(w-tw)/2:y=(h-th)/2" \
+		-frames:v 1 "${bitexact[@]}" "$out/$1"
+}
+
+# show <file> <seconds> <segment>…: a live shopping programme with its channel logo, its title and the
+# play time; each segment "<begin> <end> <colour> <product>" puts that product on screen in its colour.
+show() {
+	local file=$1 seconds=$2 vf
+	shift 2
+	vf="drawbox=x=0:y=0:w=iw:h=56:color=black@0.6:t=fill"
+	vf+=",drawbox=x=16:y=10:w=76:h=36:color=0xe63946:t=fill"
+	vf+=",drawtext=fontfile=$font:text='HTV':fontsize=28:fontcolor=white:x=16+(76-tw)/2:y=10+(36-th)/2"
+	vf+=",drawtext=fontfile=$font:text='LIVE · HOME & STYLE':fontsize=30:fontcolor=white:x=108:y=(56-th)/2"
+	local segment begin end colour product onAir=0
+	for segment in "$@"; do
+		read -r begin end colour product <<<"$segment"
+		onAir+="+between(t,$begin,$end)"
+		vf+=",drawbox=x=120:y=90:w=400:h=170:color=$colour:t=fill:enable='between(t,$begin,$end)'"
+		vf+=",drawtext=fontfile=$font:text='NOW':fontsize=28:fontcolor=white:x=(w-tw)/2:y=110:enable='between(t,$begin,$end)'"
+		vf+=",drawtext=fontfile=$font:text='$product':fontsize=72:fontcolor=white:borderw=3:bordercolor=black:x=(w-tw)/2:y=160:enable='between(t,$begin,$end)'"
+	done
+	vf+=",drawtext=fontfile=$font:text='HOME & STYLE':fontsize=64:fontcolor=white@0.5:x=(w-tw)/2:y=150:enable='not($onAir)'"
+	ffmpeg "${quiet[@]}" \
+		-f lavfi -i "color=c=0x1d3557:s=${w}x$h:r=$fps:d=$seconds" \
+		-f lavfi -i "sine=f=330:r=48000:d=$seconds,volume=0.05" \
+		-vf "$vf,$clock" \
+		-c:v libx264 -profile:v main -pix_fmt yuv420p -preset veryfast -crf 28 -g $fps -threads 1 \
+		-c:a aac -b:a 64k -ac 1 \
+		-movflags +faststart -shortest "${bitexact[@]}" "$out/$file"
+}
+
+# talk-show <file> <seconds> <begin> <end> <banner>: a talk show with its channel logo, its title,
+# its play time, and the host's question banner between <begin> and <end> seconds.
+talk_show() {
+	local file=$1 seconds=$2 begin=$3 end=$4 banner=$5 vf
+	vf="drawbox=x=0:y=0:w=iw:h=56:color=black@0.6:t=fill"
+	vf+=",drawbox=x=16:y=10:w=76:h=36:color=0x8338ec:t=fill"
+	vf+=",drawtext=fontfile=$font:text='HTV':fontsize=28:fontcolor=white:x=16+(76-tw)/2:y=10+(36-th)/2"
+	vf+=",drawtext=fontfile=$font:text='TALK · LIVE THIS AFTERNOON':fontsize=26:fontcolor=white:x=108:y=(56-th)/2"
+	vf+=",drawbox=x=40:y=96:w=560:h=80:color=0x7209b7:t=fill:enable='between(t,$begin,$end)'"
+	vf+=",drawtext=fontfile=$font:text='$banner':fontsize=30:fontcolor=white:x=(w-tw)/2:y=96+(80-th)/2:enable='between(t,$begin,$end)'"
+	ffmpeg "${quiet[@]}" \
+		-f lavfi -i "color=c=0x240046:s=${w}x$h:r=$fps:d=$seconds" \
+		-f lavfi -i "sine=f=330:r=48000:d=$seconds,volume=0.05" \
+		-vf "$vf,$clock" \
+		-c:v libx264 -profile:v main -pix_fmt yuv420p -preset veryfast -crf 28 -g $fps -threads 1 \
+		-c:a aac -b:a 64k -ac 1 \
+		-movflags +faststart -shortest "${bitexact[@]}" "$out/$file"
+}
+
+# poll-card <file>: the live poll's purple card, with its title, its question and its two answers.
+poll_card() {
+	ffmpeg "${quiet[@]}" -f lavfi -i "color=c=0x5a189a:s=512x180" \
+		-vf "drawtext=fontfile=$font:text='LIVE POLL':fontsize=22:fontcolor=0xf1c40f:x=(w-tw)/2:y=14\
+,drawtext=fontfile=$font:text='SHOULD THE CITY PLANT':fontsize=26:fontcolor=white:x=(w-tw)/2:y=48\
+,drawtext=fontfile=$font:text='MORE TREES?':fontsize=34:fontcolor=white:borderw=2:bordercolor=0x3c096c:x=(w-tw)/2:y=86\
+,drawtext=fontfile=$font:text='1\: YES   2\: NO':fontsize=24:fontcolor=white:x=(w-tw)/2:y=138" \
+		-frames:v 1 "${bitexact[@]}" "$out/$1"
+}
+
+# tone <file> <seconds> <Hz>: a sine tone in MP3.
+tone() {
+	ffmpeg "${quiet[@]}" -f lavfi -i "sine=f=$3:r=44100:d=$2,volume=0.3" -c:a libmp3lame -b:a 64k -ac 1 "${bitexact[@]}" "$out/$1"
+}
+
+rm -rf "$out"
+mkdir -p "$out"
+
+video video-a.mp4 'VIDEO A' 0x1f4fd1 10 440
+video video-b.mp4 'VIDEO B' 0xd1641f 10 660
+video video-c.mp4 'VIDEO C' 0x1f9d4f 3 880
+
+image image-1.png 'IMAGE 1' 0xc0392b
+image image-2.png 'IMAGE 2' 0x2980b9
+image image-3.png 'IMAGE 3' 0x27ae60
+image image-4.png 'IMAGE 4' 0x8e44ad
+image image-5.png 'IMAGE 5' 0xd35400
+image image-6.png 'IMAGE 6' 0x16a085
+
+# The shopping show and its shop (06-runtime.md §NCLua-driven app): each product has its segment in the
+# show and its photo card in its own colour; the shop's labels are made at the size of their region.
+show shop-show.mp4 60 '2 8 0xff5e5b SNEAKERS' '10 38 0xf4a300 LAMP' '40 54 0x2a9d8f SOFA'
+image product-sneakers.png 'SNEAKERS' 0xff5e5b
+image product-lamp.png 'LAMP' 0xf4a300
+image product-sofa.png 'SOFA' 0x2a9d8f
+card shop-offer.png 416 72 0xe63946 32 'PRESS RED TO SHOP'
+card shop-header.png 256 90 0x0b132b 34 'HTV SHOP'
+card shop-footwear.png 256 90 0x5c677d 30 'FOOTWEAR'
+card shop-lighting.png 256 90 0x5c677d 30 'LIGHTING'
+card shop-furniture.png 256 90 0x5c677d 30 'FURNITURE'
+card shop-legend.png 256 90 0x2d6a4f 26 'GREEN  CHECKOUT'
+card shop-added.png 480 72 0x2d6a4f 32 'ADDED TO BASKET'
+card shop-empty.png 480 72 0x6c757d 30 'YOUR BASKET IS EMPTY'
+
+# The talk show and its live poll (06-runtime.md §Live-broadcast poll): the poll's card and its two
+# reply toasts are made at the size their properties place them.
+talk_show talk-show.mp4 32 10 24 'THE HOST ASKS · MORE TREES?'
+poll_card poll-question.png
+card poll-yes.png 480 72 0x2d6a4f 32 'THANKS FOR VOTING — YES'
+card poll-no.png 480 72 0x4a5568 32 'THANKS FOR VOTING — NO'
+
+tone tone-low.mp3 2 220
+tone tone-mid.mp3 2 440
+tone tone-high.mp3 2 880
+
+# A font file for a <fontBase>, a face no Player ships, so a canvas drawn with it shows it is loaded.
+cp "$serif" "$out/serif-bold.ttf"
+
+echo "generate-media: wrote $(ls "$out" | wc -l) files to e2e/$out ($(du -sh "$out" | cut -f1))."

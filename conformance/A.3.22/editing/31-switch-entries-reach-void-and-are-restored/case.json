@@ -1,0 +1,11 @@
+{
+ "behaviour":"Void switch constituents fall through, and adding the same id restores every switch entry (ADR Void, #591)",
+ "norm":[{"clause":"A.3.10","page":"135–136","assertion":"A switch tries bindRules in order, then its default; ADR Void skips missing constituents and mappings"},{"clause":"A.3.22.2","page":"174","assertion":"removeNode removes only its named node"}],
+ "steps":[
+  {"input":{"edit":{"command":"removeNode","compositeId":"sw","nodeId":"ad"}},"editResults":[{"outcome":"applied","voided":{"bindRules":["sw/bindRule[0]"],"defaultComponents":["sw/defaultComponent"],"mappings":["sw/sp/mapping[0]"]}}]},
+  {"input":{"run":true},"state":{"sw/other":{"state":"occurring"},"marker":{"state":"occurring"}}},
+  {"input":{"edit":{"command":"addNode","compositeId":"sw","xmlNode":"<media id=\"ad\" src=\"ad.png\"/>"}},"editResults":[{"outcome":"applied"}]},
+  {"input":{"edit":{"command":"stopDocument"}}},
+  {"input":{"edit":{"command":"startDocument"}},"state":{"sw/ad":{"state":"occurring"},"sw/other":{"state":"sleeping"},"marker":{"state":"occurring"}}}
+ ]
+}

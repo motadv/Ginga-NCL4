@@ -1,0 +1,14 @@
+{
+  "behaviour": "$x reads the current value of the property it reaches through a nested context's ports",
+  "norm": [
+    {
+      "clause": "A.3.9",
+      "page": "132",
+      "assertion": "A $ value is the current value of the property its bind reaches"
+    }
+  ],
+  "steps": [
+    {"input": {"set": "menu/inner/src", "interface": "level", "value": "9"}},
+    {"input": {"start": "trig"}, "state": {"target": {"properties": {"level": "9"}}}}
+  ]
+}

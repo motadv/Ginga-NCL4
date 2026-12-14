@@ -1,0 +1,297 @@
+# Shared visual theme for NCL-TV30 architecture diagrams.
+# Palette mirrors the project's domain colors:
+#   Kernel (purple), Shell (blue), Parser (orange),
+#   Player (green), Broker (amber), Platform (slate), Designed-around (dashed).
+
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme: 0
+  }
+}
+
+classes: {
+  # --- Domain components ---
+  kernel: {
+    style: {
+      fill: "#ece8ff"
+      stroke: "#5b45c9"
+      stroke-width: 2
+      font-color: "#2a1d70"
+      font-size: 20
+      border-radius: 10
+    }
+  }
+  kernel_core: {
+    style: {
+      fill: "#5b45c9"
+      stroke: "#3f2d9e"
+      stroke-width: 2
+      font-color: "#ffffff"
+      font-size: 20
+      bold: true
+      border-radius: 10
+    }
+  }
+  shell: {
+    style: {
+      fill: "#e2f0fa"
+      stroke: "#2479b5"
+      stroke-width: 2
+      font-color: "#124266"
+      font-size: 20
+      border-radius: 10
+    }
+  }
+  shell_hub: {
+    style: {
+      fill: "#2479b5"
+      stroke: "#185987"
+      stroke-width: 2
+      font-color: "#ffffff"
+      font-size: 20
+      bold: true
+      border-radius: 10
+    }
+  }
+  parser: {
+    style: {
+      fill: "#fcebdf"
+      stroke: "#c2622a"
+      stroke-width: 2
+      font-color: "#6e3310"
+      font-size: 20
+      border-radius: 10
+    }
+  }
+  player: {
+    style: {
+      fill: "#dff4ec"
+      stroke: "#17936a"
+      stroke-width: 2
+      font-color: "#0e523b"
+      font-size: 20
+      border-radius: 10
+    }
+  }
+  broker: {
+    shape: cylinder
+    style: {
+      fill: "#fdf1d8"
+      stroke: "#d6951a"
+      stroke-width: 2
+      font-color: "#784f04"
+      font-size: 20
+    }
+  }
+  platform: {
+    style: {
+      fill: "#f1f3f5"
+      stroke: "#6b7280"
+      stroke-width: 2
+      font-color: "#1f2937"
+      font-size: 20
+      border-radius: 10
+    }
+  }
+  person: {
+    shape: person
+    width: 52
+    height: 60
+    style: {
+      fill: "#1d2433"
+      stroke: "#1d2433"
+      font-color: "#1d2433"
+      font-size: 20
+    }
+  }
+  designed: {
+    style: {
+      fill: "#ffffff"
+      stroke: "#9aa1ad"
+      stroke-width: 2
+      stroke-dash: 5
+      font-color: "#6b7280"
+      font-size: 20
+      border-radius: 10
+    }
+  }
+  contract: {
+    style: {
+      fill: "#fafaf9"
+      stroke: "#78716c"
+      stroke-width: 2
+      font-color: "#292524"
+      font-size: 20
+      border-radius: 8
+    }
+  }
+  diag: {
+    style: {
+      fill: "#fdecea"
+      stroke: "#c0392b"
+      stroke-width: 2
+      font-color: "#7f1d1d"
+      font-size: 20
+      border-radius: 10
+    }
+  }
+  external_ref: {
+    style: {
+      fill: "#f8fafc"
+      stroke: "#64748b"
+      stroke-width: 1
+      border-radius: 16
+      font-color: "#334155"
+      font-size: 20
+    }
+  }
+
+  # --- Containers / boundaries ---
+  box_system: {
+    style: {
+      fill: "#f9f8ff"
+      stroke: "#5b45c9"
+      stroke-width: 2
+      stroke-dash: 4
+      font-color: "#4331a3"
+      font-size: 20
+      bold: true
+      border-radius: 14
+    }
+  }
+  box_shell: {
+    style: {
+      fill: "#f4f9fd"
+      stroke: "#2479b5"
+      stroke-width: 2
+      font-color: "#17557f"
+      font-size: 20
+      bold: true
+      border-radius: 14
+    }
+  }
+  box_kernel: {
+    style: {
+      fill: "#f7f5ff"
+      stroke: "#5b45c9"
+      stroke-width: 2
+      font-color: "#3f2d9e"
+      font-size: 20
+      bold: true
+      border-radius: 14
+    }
+  }
+  box_group: {
+    style: {
+      fill: "#ffffff"
+      stroke: "#d4d0e8"
+      stroke-width: 1
+      font-color: "#4b5563"
+      font-size: 17
+      bold: true
+      border-radius: 10
+    }
+  }
+  box_parser: {
+    style: {
+      fill: "#fff9f5"
+      stroke: "#c2622a"
+      stroke-width: 2
+      font-color: "#8a4218"
+      font-size: 20
+      bold: true
+      border-radius: 14
+    }
+  }
+  box_neutral: {
+    style: {
+      fill: "#fafafa"
+      stroke: "#cbd5e1"
+      stroke-width: 1
+      font-color: "#334155"
+      font-size: 20
+      bold: true
+      border-radius: 14
+    }
+  }
+
+  # --- Edges ---
+  e_primary: {
+    style: {
+      stroke: "#1d4ed8"
+      stroke-width: 2
+      font-color: "#1e3a8a"
+      font-size: 18
+    }
+  }
+  e_mqtt: {
+    style: {
+      stroke: "#c4820e"
+      stroke-width: 2
+      font-color: "#784f04"
+      font-size: 18
+    }
+  }
+  e_http: {
+    style: {
+      stroke: "#6b7280"
+      stroke-width: 2
+      stroke-dash: 4
+      font-color: "#4b5563"
+      font-size: 18
+    }
+  }
+  e_in: {
+    style: {
+      stroke: "#2479b5"
+      stroke-width: 2
+      font-color: "#124266"
+      font-size: 18
+    }
+  }
+  e_out: {
+    style: {
+      stroke: "#5b45c9"
+      stroke-width: 2
+      font-color: "#3f2d9e"
+      font-size: 18
+    }
+  }
+  e_exc: {
+    style: {
+      stroke: "#c2622a"
+      stroke-width: 2
+      stroke-dash: 5
+      font-color: "#8a4218"
+      font-size: 18
+    }
+  }
+  e_designed: {
+    style: {
+      stroke: "#9aa1ad"
+      stroke-width: 1
+      stroke-dash: 5
+      font-color: "#6b7280"
+      font-size: 18
+    }
+  }
+  e_uses: {
+    style: {
+      stroke: "#78716c"
+      stroke-width: 1
+      stroke-dash: 3
+      font-color: "#57534e"
+      font-size: 18
+    }
+  }
+  e_diag: {
+    style: {
+      stroke: "#c0392b"
+      stroke-width: 1
+      stroke-dash: 4
+      font-color: "#991b1b"
+      font-size: 18
+    }
+  }
+}

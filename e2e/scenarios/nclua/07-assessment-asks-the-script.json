@@ -1,0 +1,14 @@
+{
+  "bundle": "nclua",
+  "title": "A link's assessment reads a value only the script computes",
+  "tests": "A link's assessment reads a value only the script computes (A.4.5 p.188, A.3.9 pp.127-128, ADR nclua).",
+  "steps": [
+    { "expect": {"e2eNCLua/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "1", "see": "IMAGE 6 (teal) appears bottom, second from the left." },
+    { "expect": {"e2eNCLua/luaAreas/game/presentationEvent/state": "occurring", "e2eNCLua/teal/presentationEvent/state": "occurring"}, "see": "IMAGE 6 (teal) appears bottom, second from the left." },
+    { "key": "3", "see": "After 3, IMAGE 3 (green) appears at the top, third from the left." },
+    { "expect": {"e2eNCLua/green/presentationEvent/state": "occurring"}, "see": "After 3, IMAGE 3 (green) appears at the top, third from the left." },
+    { "expect": {"stage": {"green": {}, "luaAreas": null}}, "see": "After 3, IMAGE 3 (green) appears at the top, third from the left." },
+    { "capture": true, "see": "After 3, IMAGE 3 (green) appears at the top, third from the left." }
+  ]
+}

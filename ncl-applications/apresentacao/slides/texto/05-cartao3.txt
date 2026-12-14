@@ -1,0 +1,1 @@
+Mesmo binário, dois modos: autônomo com o Launcher ou integrado à AoP do Testbed.

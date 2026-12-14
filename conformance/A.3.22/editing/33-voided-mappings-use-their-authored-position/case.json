@@ -1,0 +1,5 @@
+{
+ "behaviour":"Voided mapping labels name the authored position, including ignored duplicate mappings (ADR Void, #591)",
+ "norm":[{"clause":"A.3.6","page":"120","assertion":"Only the first mapping for a member is used; ADR Void reports retained references by their authored position"},{"clause":"A.3.22.2","page":"174","assertion":"A removal removes only the named node"}],
+ "steps":[{"input":{"edit":{"command":"removeNode","compositeId":"sw","nodeId":"b"}},"editResults":[{"outcome":"applied","voided":{"mappings":["sw/sp/mapping[2]"]}}]}]
+}

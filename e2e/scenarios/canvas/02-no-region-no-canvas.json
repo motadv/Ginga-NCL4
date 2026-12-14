@@ -1,0 +1,10 @@
+{
+  "bundle": "canvas",
+  "title": "An NCLua object with no region gets canvas nil and the Player shows nothing for it",
+  "tests": "An NCLua object with no region gets canvas nil and the Player shows nothing for it (ABNT NBR 25608 D.4.2 p.364, ADR nclua).",
+  "steps": [
+    { "expect": {"e2eCanvas/luaNoCanvas/presentationEvent/state": "occurring"}, "see": "The navy CANVAS card is top left. The gray IMAGE 1 card is top right and the green CENTRED card is bottom left. The bottom right stays empty." },
+    { "expect": {"stage": {"luaNoCanvas": null, "luaDraws": {}}}, "see": "The navy CANVAS card is top left. The gray IMAGE 1 card is top right and the green CENTRED card is bottom left. The bottom right stays empty." },
+    { "capture": true, "see": "The navy CANVAS card is top left. The gray IMAGE 1 card is top right and the green CENTRED card is bottom left. The bottom right stays empty." }
+  ]
+}

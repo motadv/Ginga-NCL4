@@ -1,0 +1,20 @@
+{
+  "behaviour": "Only the property a set names goes through its attribution, not the list's members nor the list of a member",
+  "norm": [
+    {
+      "clause": "A.3.6",
+      "page": "119",
+      "assertion": "A list property assigns its members together"
+    },
+    {
+      "clause": "A.3.9",
+      "page": "128",
+      "assertion": "An attribution event is on the property the bind names"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "m"}},
+    {"input": {"set": "m", "interface": "bounds", "value": "1,2,3,4"}, "state": {"m": {"occurrences": {"attribution:bounds": 1, "attribution:left": 0}}}},
+    {"input": {"set": "m", "interface": "left", "value": "1"}, "state": {"m": {"occurrences": {"attribution:bounds": 1, "attribution:left": 1}}}}
+  ]
+}

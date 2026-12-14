@@ -1,0 +1,10 @@
+{
+  "behaviour": "A start from a Link whose bind names a descriptor presents the media with that descriptor merged over its own: the bind's region wins, the media's own descriptorParam stays",
+  "norm": [
+    {"clause": "A.4.2.1", "page": "179", "assertion": "A start from a link whose <bind> declares a descriptor merges that descriptor's attributes with the media's, the bind's overriding common ones"}
+  ],
+  "pending": "https://github.com/motadv/NCL4/issues/212",
+  "steps": [
+    {"input": {"start": "go"}, "outputs": {"v": {"action": "start", "properties": {"left": "50%", "top": "60%", "soundLevel": 0.25}}}}
+  ]
+}

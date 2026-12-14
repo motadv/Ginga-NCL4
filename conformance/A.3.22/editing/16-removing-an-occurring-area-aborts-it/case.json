@@ -1,0 +1,20 @@
+{
+  "behaviour": "removeInterface of an occurring area aborts the area alone, and its onAbort links fire",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "removeNode removes a node of the document; a node still occurring is aborted first and what binds it reaches Void (ADR Void, #591)"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "addNode, removeNode, addInterface, removeInterface, addLink and removeLink edit a composite of the document"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"at": 2, "state": {"clip": {"events": {"presentation:part": "occurring"}}}},
+    {"input": {"edit": {"command": "removeInterface", "nodeId": "clip", "interfaceId": "part"}}, "state": {"note": {"state": "occurring"}, "clip": {"state": "occurring"}}, "editResults": [{"command": "removeInterface", "outcome": "applied", "voided": {"links": ["lPart"]}}]}
+  ]
+}

@@ -1,0 +1,23 @@
+...@_theme
+
+shape: sequence-diagram
+
+multi: "Multimodal\ncomponent" {
+  class: platform
+}
+engine: "Engine\n(Shell + Kernel)" {
+  class: kernel
+}
+player: "Player" {
+  class: player
+}
+
+multi -> engine: "handPoseRecognition\n{starts, POINTING_UP} (unretained)" { style.font-size: 18 }
+engine -> engine: "Interaction matches active <area>;\nLink sets video.currentTime → step3;\nDisplay hold freezes playhead" { style.font-size: 18 }
+engine -> player: "video/currentTime value" { style.font-size: 18 }
+
+player -> player: "Seek video to step3" { style.font-size: 18 }
+player -> engine: "displayNotification\n{seeked, currentTime, shownAt}" { style.font-size: 18 }
+
+engine -> engine: "Display hold releases playhead;\nstep2 ends, step3 starts (A.4.2.11);\nside-panel Links fire" { style.font-size: 18 }
+engine -> player: "step2: sleeping, step3: occurring,\npanel start & stop Commands" { style.font-size: 18 }

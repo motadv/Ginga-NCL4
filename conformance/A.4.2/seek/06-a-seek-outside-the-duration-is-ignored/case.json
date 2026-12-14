@@ -1,0 +1,12 @@
+{
+  "behaviour": "A set on currentTime outside [0, the media's duration] is ignored: no seek, no attribution, the playhead goes on; a set to the duration itself seeks to the end",
+  "norm": [
+    {"clause": "A.4.2.11", "page": "185", "assertion": "If the value assigned to currentTime is outside the media object's duration range, the start action for the attribution event is ignored; the project reads the range as [0, duration], its end included (#100)"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 2, "input": {"set": "v", "interface": "currentTime", "value": "9"}, "state": {"v": {"state": "occurring", "properties": {"currentTime": "2"}, "occurrences": {"attribution:currentTime": 0}}}, "outputs": {"v": null}},
+    {"input": {"set": "v", "interface": "currentTime", "value": "-1"}, "state": {"v": {"state": "occurring", "properties": {"currentTime": "2"}, "occurrences": {"attribution:currentTime": 0}}}, "outputs": {"v": null}},
+    {"input": {"set": "v", "interface": "currentTime", "value": "8"}, "state": {"v": {"state": "sleeping", "occurrences": {"attribution:currentTime": 1, "presentation": 1}}}}
+  ]
+}

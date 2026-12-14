@@ -1,0 +1,12 @@
+{
+  "behaviour": "A start on an area presents the media from the area's begin with the area as its main event, and the area's end ends the whole media",
+  "norm": [
+    {"clause": "A.4.2.1", "page": "179", "assertion": "A start instruction presents an anchor, its main event, from its beginning-time"},
+    {"clause": "A.4.2.9", "page": "182", "assertion": "When the main event is a temporal anchor, the end of its presentation ends the whole media object's presentation"}
+  ],
+  "steps": [
+    {"input": {"start": "v", "interface": "a"}, "state": {"v": {"state": "occurring", "events": {"presentation:a": "occurring"}}, "aBegan": {"state": "occurring"}}, "outputs": {"v": {"action": "start", "anchor": "a"}}},
+    {"at": 1.9, "state": {"v": {"state": "occurring"}}},
+    {"at": 2, "state": {"v": {"state": "sleeping", "events": {"presentation:a": "sleeping"}, "occurrences": {"presentation:a": 1}}, "aEnded": {"state": "occurring"}}, "outputs": {"v": {"action": "stop"}}}
+  ]
+}

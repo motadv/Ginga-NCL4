@@ -1,0 +1,25 @@
+{
+  "behaviour": "A key's release goes to whoever received its press, even once control has moved; a held key's repeats stay with it",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER on an NCLua object in Focus gives it key control; currentKeyMaster names it, and BACK returns control; ADR per-node-topics reads how presses and releases reach the master"
+    },
+    {
+      "clause": "D.5.3",
+      "page": "385",
+      "assertion": "A script receives key events as press and release while it holds key control"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}},
+    {"input": {"key": "CURSOR_UP", "type": "press"}},
+    {"input": {"key": "BACK", "type": "press"}},
+    {"input": {"key": "CURSOR_UP", "type": "release"}},
+    {"input": {"key": "BACK", "type": "release"}, "state": {"lua": {"properties": {"heard": "press/CURSOR_UP release/CURSOR_UP"}}}}
+  ]
+}

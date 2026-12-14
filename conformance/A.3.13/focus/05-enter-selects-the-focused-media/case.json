@@ -1,0 +1,15 @@
+{
+  "behaviour": "ENTER selects the media in Focus: its Selection fires its links, and it shows selected until Focus moves",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "ENTER selects the media in Focus, whose highlight becomes the selection's"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "ENTER"}, "state": {"b1Selected": {"state": "occurring"}, "b2Selected": {"state": "sleeping"}}, "focus": {"path": "b1", "state": "selected"}},
+    {"input": {"key": "CURSOR_RIGHT"}, "focus": {"path": "b2", "state": "focused"}}
+  ]
+}

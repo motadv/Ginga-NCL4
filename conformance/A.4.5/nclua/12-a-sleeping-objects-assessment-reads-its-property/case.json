@@ -1,0 +1,14 @@
+{
+  "behaviour": "With the object sleeping there is no code to query, so the assessment reads the property's value",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "An assessment of an imperative object's <property> queries the code: an attribute's value, or a section of code's result (ADR nclua)"
+    }
+  ],
+  "steps": [
+    {"input": {"set": "lua", "interface": "total", "value": "13"}},
+    {"input": {"start": "trigger"}, "state": {"assessed": {"state": "sleeping"}}}
+  ]
+}

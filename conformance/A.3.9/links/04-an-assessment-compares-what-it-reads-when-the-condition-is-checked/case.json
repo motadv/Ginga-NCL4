@@ -1,0 +1,25 @@
+{
+  "behaviour": "An assessmentStatement compares an event's state or occurrences, or a property's value, as they are when its trigger occurs, numbers as numbers",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "An attributeAssessment reads an event's state or occurrences when its eventType is presentation, and a node property when its eventType is attribution with attributeType nodeProperty"},
+    {"clause": "A.3.9", "page": "134", "assertion": "An assessmentStatement compares, by its comparator, the values its attributeAssessment and valueAssessment give"},
+    {"clause": "A.3.9", "page": "131", "assertion": "A compound and holds right after its trigger conditions are satisfied; this case reads an and of one trigger and statements as holding when the trigger occurs and its statements hold at that instant"}
+  ],
+  "steps": [
+    {"input": {"start": "goState"}, "state": {"byState": {"state": "sleeping"}}},
+    {"input": {"stop": "goState"}},
+    {"input": {"start": "gate"}},
+    {"input": {"start": "goState"}, "state": {"byState": {"state": "occurring"}}},
+    {"input": {"start": "goLevel"}, "state": {"byLevel": {"state": "sleeping"}}},
+    {"input": {"stop": "goLevel"}},
+    {"input": {"set": "holder", "interface": "level", "value": "10"}},
+    {"input": {"start": "goLevel"}, "state": {"byLevel": {"state": "occurring"}}},
+    {"input": {"start": "counted"}},
+    {"input": {"stop": "counted"}},
+    {"input": {"start": "goCount"}, "state": {"byCount": {"state": "sleeping"}}},
+    {"input": {"stop": "goCount"}},
+    {"input": {"start": "counted"}},
+    {"input": {"stop": "counted"}},
+    {"input": {"start": "goCount"}, "state": {"byCount": {"state": "occurring"}}}
+  ]
+}

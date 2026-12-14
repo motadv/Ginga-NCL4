@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCL Player (Debug Mode)</title>
+    <style>
+        /* No @font-face: Noto Sans is the device's resident font (ABNT NBR 25608 10.8 Table 12), the face an NCLua canvas falls back to. */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #eee;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            overflow: hidden;
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.5s ease;
+        }
+        #overlay h1 { font-size: 3em; margin-bottom: 20px; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        #overlay p { font-size: 1.2em; color: #aaa; }
+        #overlay.hidden { opacity: 0; pointer-events: none; }
+
+        #stage-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #000;
+            padding: 20px;
+        }
+
+        #stage {
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            background-color: #222;
+            position: relative;
+            border: 2px solid #444;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        .ncl-media { position: absolute; object-fit: contain; }
+
+        #debug-panel {
+            background-color: #252526;
+            border-left: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #debug-header {
+            padding: 12px 15px;
+            background-color: #333;
+            border-bottom: 1px solid #444;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #connection-status {
+            font-size: 0.8em; font-weight: bold; padding: 4px 8px;
+            border-radius: 4px; background-color: #555; color: #fff;
+        }
+        #connection-status.connected { background-color: #28a745; }
+        #connection-status.disconnected { background-color: #dc3545; }
+        #connection-status.reconnecting { background-color: #ffc107; color: #333; }
+
+        .panel-section { border-bottom: 1px solid #333; display: flex; flex-direction: column; min-height: 0; }
+        .panel-section > h2 {
+            margin: 0; padding: 8px 12px; font-size: 0.8em; text-transform: uppercase;
+            letter-spacing: 0.05em; color: #aaa; background: #2d2d2d;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .panel-section .body { overflow-y: auto; padding: 8px 10px; }
+
+        /* The monitor takes the remaining space; the others are fixed-ish. */
+        #monitor-section { flex: 1 1 auto; min-height: 120px; }
+        #monitor-section .body { flex: 1; }
+        #scene-section .body { max-height: 22vh; }
+        #tap-section .body { max-height: 16vh; }
+
+        button.mini {
+            background: #444; color: #eee; border: 1px solid #555; border-radius: 3px;
+            font-size: 0.75em; padding: 2px 8px; cursor: pointer;
+        }
+        button.mini.active { background: #17a2b8; border-color: #17a2b8; color: #fff; }
+
+        #logs { font-family: 'Consolas', 'Monaco', monospace; font-size: 0.82em; }
+        .log-entry {
+            margin-bottom: 6px; padding: 6px 8px; background-color: #2d2d2d;
+            border-radius: 4px; border-left: 3px solid #555; word-wrap: break-word;
+        }
+        .log-entry.cmd-start { border-left-color: #28a745; }
+        .log-entry.cmd-stop, .log-entry.cmd-abort { border-left-color: #dc3545; }
+        .log-entry.cmd-pause { border-left-color: #ffc107; }
+        .log-entry.cmd-resume { border-left-color: #28a745; }
+        .log-entry.cmd-snapshot { border-left-color: #6f42c1; }
+        .log-entry.event-out, .log-entry.wire-out { border-left-color: #17a2b8; }
+        .log-entry.wire-in { border-left-color: #0d6efd; }
+        .log-entry.system { border-left-color: #888; }
+        .log-entry.error { border-left-color: #f00; }
+        .log-time { color: #888; font-size: 0.8em; margin-bottom: 3px; display: block; }
+        .log-topic { color: #aaa; font-style: italic; display: block; margin-bottom: 3px; }
+        .log-entry code { color: #cfe; white-space: pre-wrap; }
+
+        #scene-tree .scene-node {
+            padding: 4px 6px; margin-bottom: 4px; background: #2d2d2d; border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8em;
+        }
+        .scene-id { color: #fff; font-weight: bold; margin-right: 6px; }
+        .scene-meta { color: #9ad; }
+        .scene-props { color: #888; margin-top: 2px; word-break: break-all; }
+        .scene-empty { color: #666; font-style: italic; }
+
+        #event-tap .tap-entry {
+            padding: 3px 6px; margin-bottom: 3px; font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8em; color: #9fd;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <h1>▶ Iniciar Apresentação</h1>
+        <p>Clique em qualquer lugar para habilitar o áudio e conectar</p>
+    </div>
+
+    <div id="stage-wrapper">
+        <div id="stage">
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #555;">
+                Aguardando Comandos...
+            </div>
+        </div>
+    </div>
+
+    <div id="debug-panel">
+        <div id="debug-header">
+            <span>NCL Player — Debug</span>
+            <span id="connection-status" class="disconnected">Aguardando...</span>
+        </div>
+
+        <div id="scene-section" class="panel-section">
+            <h2>Scene Inspector
+                <button id="scene-boxes-toggle" class="mini" type="button">boxes</button>
+            </h2>
+            <div class="body"><div id="scene-tree"></div></div>
+        </div>
+
+        <div id="tap-section" class="panel-section">
+            <h2>Event Tap</h2>
+            <div class="body"><div id="event-tap"></div></div>
+        </div>
+
+        <div id="monitor-section" class="panel-section">
+            <h2>Broker Monitor</h2>
+            <div class="body"><div id="logs"></div></div>
+        </div>
+    </div>
+
+    <script src="debug.js"></script>
+</body>
+</html>

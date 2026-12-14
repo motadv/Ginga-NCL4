@@ -1,0 +1,19 @@
+{
+  "behaviour": "A natural end reported for the object reaches a presented member even when its switch did not choose the Referent, which stays sleeping and notifies nothing",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.4.2.9",
+      "page": "182",
+      "assertion": "A natural end stops the presentation event"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "inA/a"}},
+    {"input": {"report": "sw/show", "state": "sleeping"}, "state": {"inA/a": {"state": "sleeping"}, "sw/show": {"state": "sleeping"}, "inA/aEnd": {"state": "occurring"}, "showEnd": {"state": "sleeping"}}}
+  ]
+}

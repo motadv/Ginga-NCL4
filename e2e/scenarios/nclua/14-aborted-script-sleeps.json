@@ -1,0 +1,11 @@
+{
+  "bundle": "nclua",
+  "title": "A script error leaves its object's presentation event sleeping",
+  "tests": "A script error leaves its object's presentation event sleeping (A.3.9 p.129 Table A.22, ABNT NBR 25608 D.3.2 p.362, Conformance D.3/lua-state).",
+  "steps": [
+    {"expect": {"e2eNCLua/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left."},
+    {"key": "YELLOW", "see": "After YELLOW, IMAGE 4 (purple) appears top right, and nothing appears for the script."},
+    {"expect": {"e2eNCLua/purple/presentationEvent/state": "occurring"}, "see": "After YELLOW, IMAGE 4 (purple) appears top right, and nothing appears for the script."},
+    {"expect": {"e2eNCLua/luaFails/presentationEvent/state": "sleeping"}, "see": "After YELLOW, IMAGE 4 (purple) appears top right, and nothing appears for the script."}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "bundle": "edit",
+  "title": "stopDocument stops the body and startDocument presents the document again from its ports",
+  "tests": "stopDocument stops the body and startDocument presents the document again from its ports (A.3.22.2 p.171 Table A.38, ADR editing).",
+  "steps": [
+    { "expect": {"e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "edit": {"command": "stopDocument", "id": "e2e-edit-04-stop"}, "see": "After stopDocument, IMAGE 1 (red) goes." },
+    { "expect": {"e2eEdit/red/presentationEvent/state": "sleeping"}, "see": "IMAGE 1 (red) goes and the stage turns black." },
+    { "expect": {"editResults": {"e2e-edit-04-stop": {"id": "e2e-edit-04-stop", "command": "stopDocument", "outcome": "applied"}}}, "see": "IMAGE 1 (red) goes and the stage turns black." },
+    { "expect": {"stage": {"*": null}}, "see": "IMAGE 1 (red) goes and the stage turns black." },
+    { "edit": {"command": "startDocument", "id": "e2e-edit-04-start"}, "see": "After startDocument, IMAGE 1 (red) comes back where it was." },
+    { "expect": {"e2eEdit/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) returns to the top left." },
+    { "expect": {"editResults": {"e2e-edit-04-start": {"id": "e2e-edit-04-start", "command": "startDocument", "outcome": "applied"}}}, "see": "IMAGE 1 (red) returns to the top left." },
+    { "expect": {"stage": {"red": {"geometry": {"left": "2%", "top": "10%"}}}}, "see": "IMAGE 1 (red) returns to the top left." },
+    { "capture": true, "see": "IMAGE 1 (red) returns to the top left." }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "behaviour": "A key moving or selecting Focus still reaches the links keyed on it, on the media in Focus and every other presented media",
+  "norm": [
+    {
+      "clause": "A.3.9",
+      "page": "129",
+      "assertion": "A selection condition with a key is met by that key on the presented media"
+    },
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "A cursor key moves Focus to the focusIndex its move attribute names, if any"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"key": "CURSOR_RIGHT"}, "focus": {"path": "b2", "state": "focused"}},
+    {"input": {"key": "ENTER"}, "state": {"b1Right": {"state": "occurring"}, "b1Enter": {"state": "occurring"}}, "focus": {"path": "b2", "state": "selected"}}
+  ]
+}

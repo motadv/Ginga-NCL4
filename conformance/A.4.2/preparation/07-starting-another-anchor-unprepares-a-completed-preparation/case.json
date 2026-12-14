@@ -1,0 +1,12 @@
+{
+  "behaviour": "A start on anchor b of a media invalidates the completed preparation of its anchor a, with no aborts, so a's next start prepares it again",
+  "norm": [
+    {"clause": "A.4.2.10", "page": "184", "assertion": "A start on anchor A' invalidates any ongoing or completed preparation of another anchor A of the same media: the buffer is discarded, aborts if occurring, and prepared goes false"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"v": {"events": {"preparation:a": "sleeping"}, "occurrences": {"preparation:a": 1}}}, "outputs": {"v": {"preparation": "prepare", "anchor": "a"}}},
+    {"input": {"start": "v", "interface": "b"}, "state": {"v": {"state": "occurring", "events": {"preparation:a": "sleeping"}, "occurrences": {"preparation:b": 1}}, "aAborted": {"state": "sleeping"}}, "outputs": {"v": {"preparation": "prepare", "action": "start", "anchor": "b"}}},
+    {"at": 1, "input": {"stop": "v"}},
+    {"input": {"start": "v", "interface": "a"}, "state": {"v": {"occurrences": {"preparation:a": 2}}}, "outputs": {"v": {"preparation": "prepare", "action": "start", "anchor": "a"}}}
+  ]
+}

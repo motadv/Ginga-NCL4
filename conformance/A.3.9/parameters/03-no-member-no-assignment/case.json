@@ -1,0 +1,13 @@
+{
+  "behaviour": "With no switch member selected, $x cannot be obtained and no assignment is made",
+  "norm": [
+    {
+      "clause": "A.3.9",
+      "page": "133",
+      "assertion": "When a value cannot be obtained, the assignment is not made; the project reads a path through a switch with no member as ending nowhere"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "trig"}, "state": {"target": {"properties": {"level": "0"}}, "pick/opt": {"state": "sleeping"}}}
+  ]
+}

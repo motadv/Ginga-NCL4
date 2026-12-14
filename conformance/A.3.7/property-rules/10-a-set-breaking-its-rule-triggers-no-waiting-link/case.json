@@ -1,0 +1,20 @@
+{
+  "behaviour": "A transparency, zIndex or visible set breaking its rule is not assigned, so no link waits on its attribution; a valid one is",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "A property value breaking its rule in Table A.21 is not assigned"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "m"}},
+    {"input": {"set": "m", "interface": "transparency", "value": "150%"}, "state": {"mTransparency": {"state": "sleeping"}}},
+    {"input": {"set": "m", "interface": "zIndex", "value": "999"}, "state": {"mZIndex": {"state": "sleeping"}}},
+    {"input": {"set": "m", "interface": "visible", "value": "1"}, "state": {"mVisible": {"state": "sleeping"}}},
+    {"input": {"set": "m", "interface": "transparency", "value": "50%"}, "state": {"mTransparency": {"state": "occurring"}}},
+    {"input": {"set": "m", "interface": "zIndex", "value": "255"}, "state": {"mZIndex": {"state": "occurring"}}},
+    {"input": {"set": "m", "interface": "visible", "value": "false"}, "state": {"mVisible": {"state": "occurring"}}},
+    {"input": {}, "state": {"m": {"properties": {"transparency": "50%", "zIndex": "255", "visible": "false"}}}}
+  ]
+}

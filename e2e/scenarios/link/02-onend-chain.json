@@ -1,0 +1,16 @@
+{
+  "bundle": "link",
+  "title": "An onEnd link fires on a natural end, and on the stop its own link caused",
+  "tests": "An onEnd link fires on a natural end, and on the stop its own link caused (A.3.9 p.129 Table A.23, A.4.2.9 p.182).",
+  "steps": [
+    { "expect": {"e2eLink/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "GREEN", "see": "After GREEN, VIDEO C (green) plays bottom left and IMAGE 5 (orange) appears beside it." },
+    { "expect": {"e2eLink/videoC/presentationEvent/state": "occurring"}, "see": "After GREEN, VIDEO C (green) plays bottom left and IMAGE 5 (orange) appears beside it." },
+    { "expect": {"e2eLink/orange/presentationEvent/state": "occurring"}, "see": "After GREEN, VIDEO C (green) plays bottom left and IMAGE 5 (orange) appears beside it." },
+    { "expect": {"e2eLink/videoC/presentationEvent/state": "sleeping"}, "within": [0, 6000], "see": "As VIDEO C's burned-in time reaches its 3 s end, VIDEO C and IMAGE 5 (orange) go and IMAGE 6 (teal) appears bottom right." },
+    { "expect": {"e2eLink/orange/presentationEvent/state": "sleeping"}, "within": [0, 50], "see": "As VIDEO C's burned-in time reaches its 3 s end, VIDEO C and IMAGE 5 (orange) go and IMAGE 6 (teal) appears bottom right." },
+    { "expect": {"e2eLink/teal/presentationEvent/state": "occurring"}, "within": [0, 100], "see": "As VIDEO C's burned-in time reaches its 3 s end, VIDEO C and IMAGE 5 (orange) go and IMAGE 6 (teal) appears bottom right." },
+    { "expect": {"stage": {"videoC": null, "orange": null, "teal": {}}}, "see": "As VIDEO C's burned-in time reaches its 3 s end, VIDEO C and IMAGE 5 (orange) go and IMAGE 6 (teal) appears bottom right." },
+    { "capture": true, "see": "As VIDEO C's burned-in time reaches its 3 s end, VIDEO C and IMAGE 5 (orange) go and IMAGE 6 (teal) appears bottom right." }
+  ]
+}

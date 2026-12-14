@@ -1,0 +1,16 @@
+{
+  "behaviour": "The Focus highlight is the descriptor's; what it does not set comes from the settings node's default values",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140–141",
+      "assertion": "focusBorderColor, focusBorderWidth, focusBorderTransparency and selBorderColor give the highlight, defaulting to the settings node's"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": {"path": "own", "state": "focused", "borderColor": "red", "borderWidth": -2, "borderTransparency": 0.3, "src": null}},
+    {"input": {"key": "ENTER"}, "focus": {"path": "own", "state": "selected", "borderColor": "yellow", "borderWidth": -2, "borderTransparency": 0.3}},
+    {"input": {"key": "CURSOR_RIGHT"}, "focus": {"path": "plain", "state": "focused", "borderColor": "#00ff00", "borderWidth": 3, "borderTransparency": 0, "src": null}},
+    {"input": {"key": "ENTER"}, "focus": {"path": "plain", "state": "selected", "borderColor": "green", "borderWidth": 3, "borderTransparency": 0}}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "behaviour": "Dropping a Remote device's copy removes its copied Links before aborting the copy, so a copied Link binding its onAbort never fires",
+  "norm": [
+    {
+      "clause": "A.3.20.4",
+      "page": "160",
+      "assertion": "A Link in which a replicated node participates is copied per device, with the copy in the node's place"
+    },
+    {
+      "clause": "A.3.20.3",
+      "page": "159",
+      "assertion": "Loss of connection with a remote device aborts its copy's presentation (Table A.34); ADR editing removes the copy's Links before that abort"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"devices": {"class": "class_id", "devices": ["class_id(1)"]}}},
+    {"input": {"start": "m"}, "state": {"mRD00": {"state": "occurring"}, "marker": {"state": "sleeping"}}},
+    {"input": {"abort": "m"}, "state": {"mRD00": {"state": "sleeping"}, "marker": {"state": "occurring"}}},
+    {"input": {"stop": "marker"}},
+    {"input": {"start": "m"}, "state": {"mRD00": {"state": "occurring"}, "marker": {"state": "sleeping"}}},
+    {"input": {"devices": {"class": "class_id", "devices": []}}, "state": {"marker": {"state": "sleeping"}}, "outputs": {"mRD00": {"action": "abort"}}}
+  ]
+}

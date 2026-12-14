@@ -1,0 +1,15 @@
+{
+  "bundle": "anchor",
+  "title": "A start on an anchor skips the anchor in progress and ends with the content shown",
+  "tests": "A start on an anchor skips the anchor in progress and ends with the content shown (A.4.2.1 p.179, A.3.9 p.127; ADR main-player-timing).",
+  "steps": [
+    { "expect": {"e2eAnchor/videoA/presentationEvent/state": "occurring"}, "see": "VIDEO A (blue) plays top left, with its timecode running." },
+    { "key": "GREEN", "see": "After GREEN, VIDEO B (orange) appears bottom right at 00:00:03." },
+    { "expect": {"e2eAnchor/videoB/presentationEvent/state": "occurring"}, "see": "After GREEN, VIDEO B (orange) appears bottom right at 00:00:03." },
+    { "expect": {"e2eAnchor/videoB/segShown/presentationEvent/state": "occurring"}, "see": "VIDEO B (orange) starts at 00:00:03 bottom right, with no IMAGE 6 (teal) top right." },
+    { "never": {"stage": {"teal": {}}}, "within": [0, 1300], "see": "While VIDEO B (orange) plays bottom right, IMAGE 6 (teal) stays out of the top-right slot." },
+    { "expect": {"e2eAnchor/videoB/presentationEvent/state": "sleeping"}, "within": [400, 800], "see": "VIDEO B goes as its burned-in time reaches 00:00:05." },
+    { "expect": {"stage": {"videoB": null, "teal": null}}, "see": "VIDEO B (orange) has gone and IMAGE 6 (teal) is absent." },
+    { "never": {"stage": {"teal": {}}}, "within": [0, 1000], "see": "For the next second, IMAGE 6 (teal) stays out of the top-right slot." }
+  ]
+}

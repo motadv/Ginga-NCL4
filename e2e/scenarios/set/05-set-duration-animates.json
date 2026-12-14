@@ -1,0 +1,14 @@
+{
+  "bundle": "set",
+  "title": "A set with duration moves the media there over that time",
+  "disabled": "a set with duration assigns its value at once (#307)",
+  "tests": "A set with duration moves the media there over that time (A.3.14 pp.141-142, A.3.9 p.133).",
+  "steps": [
+    { "expect": {"e2eSet/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) is top left." },
+    { "key": "BLUE", "see": "After BLUE, IMAGE 1 (red) slides smoothly right along the top for about 2 s, and stops with its left edge just past the stage's middle." },
+    { "expect": {"e2eSet/red/left/attributionEvent/value": {"fraction": 0.51, "px": 0}}, "see": "After BLUE, IMAGE 1 (red) slides smoothly right along the top for about 2 s, and stops with its left edge just past the stage's middle." },
+    { "expect": {"stage": {"red": {"box": {"x": {"between": [150, 530]}}}}}, "see": "IMAGE 1 (red) slides through the top of the stage, partway to the middle." },
+    { "expect": {"stage": {"red": {"geometry": {"left": "51%"}, "box": {"x": {"between": [652, 654]}, "y": {"between": [71, 73]}}}}}, "see": "IMAGE 1 (red) stops with its left edge just past the stage’s middle." },
+    { "capture": true, "see": "IMAGE 1 (red) stops with its left edge just past the stage’s middle." }
+  ]
+}

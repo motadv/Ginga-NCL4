@@ -1,0 +1,18 @@
+{
+  "behaviour": "Transitions that undo each other within one Reaction each happen, counting occurrences and triggering Links, while the Reaction's net output is what changed: a start then a stop sends no presentation action, a stop then a start is a restart, a pause then a resume sends nothing",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "A transition from occurring to sleeping that ends the event increments occurrences"},
+    {"clause": "A.4.1", "page": "177", "assertion": "The engine's API is left to the implementer; the project sends each Reaction's net change (https://github.com/motadv/NCL4/issues/431), so transitions that undo each other within it send nothing"},
+    {"clause": "A.4.4", "page": "186", "assertion": "When every child node's presentation event is sleeping, the composite's is sleeping too"},
+    {"clause": "A.4.3.3", "page": "185", "assertion": "A start on a context starts the events its ports map"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"flash": {"state": "sleeping", "occurrences": {"presentation": 1}}, "flashEnded": {"state": "occurring"}}, "outputs": {"flash": {"action": null}}},
+    {"input": {"start": "loop"}},
+    {"input": {"stop": "loop"}, "state": {"loop": {"state": "occurring", "occurrences": {"presentation": 1}}}, "outputs": {"loop": {"action": "restart"}}},
+    {"input": {"start": "steady"}},
+    {"input": {"pause": "steady"}, "state": {"steady": {"state": "occurring"}, "steadyResumed": {"state": "occurring"}}, "outputs": {"steady": null}},
+    {"input": {"start": "scene"}},
+    {"input": {"stop": "scene"}, "state": {"scene": {"state": "occurring", "occurrences": {"presentation": 1}}, "scene/clip": {"state": "occurring", "occurrences": {"presentation": 1}}}, "outputs": {"scene/clip": {"action": "restart"}}}
+  ]
+}

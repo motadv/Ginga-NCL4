@@ -1,0 +1,48 @@
+{
+  "width": 300,
+  "height": 100,
+  "ops": [
+    {
+      "canvas": 0,
+      "op": "attrColor",
+      "args": [
+        255,
+        0,
+        0,
+        255
+      ]
+    },
+    {
+      "canvas": 0,
+      "op": "drawRect",
+      "args": [
+        "fill",
+        0,
+        0,
+        300,
+        100
+      ]
+    },
+    {
+      "canvas": 1,
+      "op": "new",
+      "args": [
+        40,
+        20
+      ]
+    },
+    {
+      "canvas": 0,
+      "op": "compose",
+      "args": [
+        10,
+        10,
+        1,
+        0,
+        0,
+        40,
+        20
+      ]
+    }
+  ]
+}

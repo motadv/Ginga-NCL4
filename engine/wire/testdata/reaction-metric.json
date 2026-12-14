@@ -1,0 +1,14 @@
+{
+  "app": "app-video-01",
+  "kind": "reaction",
+  "ref": "CURSOR_DOWN",
+  "now": 1767225600000,
+  "startedAt": 1767225600001,
+  "steppedAt": 1767225600003,
+  "endedAt": 1767225600004,
+  "messages": 3,
+  "linksChecked": 2,
+  "linksFired": 1,
+  "transitions": 2,
+  "followUps": 1
+}

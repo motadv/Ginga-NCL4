@@ -1,0 +1,89 @@
+...@_theme
+
+direction: down
+
+shell_in: "Imperative Shell  [1 goroutine · single Inbox]" {
+  class: box_shell
+  grid-rows: 1
+  horizontal-gap: 28
+
+  inputs: "Stamped Inputs\nAutonomous events · keys\nEdits · script posts · bundles" {
+    class: shell
+  }
+  clock: "Time as Input\nAdvanceTo(t) at NextDue\nNo wall clock · no periodic tick" {
+    class: shell_hub
+  }
+  nclua: "NCLua Host  (gopher-lua)\nRuns Lua scripts; relays\ncanvas straight to Player" {
+    class: shell
+  }
+}
+
+kernel: "Pure Kernel  [no I/O · no wall clock · no locks]" {
+  class: box_kernel
+  label.near: bottom-center
+  direction: down
+
+  fn: "kernel.Handle(state, input) → (state', outputs)\n\n1 depth-first Reaction · 13 isolated modules · Reaction table\nSteps a copy — rejected edits leave prior State untouched" {
+    class: kernel_core
+  }
+
+  state: "State — three plain-data values" {
+    class: box_group
+    grid-rows: 1
+    horizontal-gap: 44
+
+    kept: "1. Kept document\nBound document +\ndocument-scoped edits\n(A.3.22.2)" {
+      class: kernel
+    }
+    presented: "2. Presented document\nKept doc + presentation-\nscoped edits (D.5.6)\nReset by startDocument" {
+      class: kernel
+    }
+    runtime: "3. Runtime model\nEvent states · playheads\nReuse groups + nested\nchild kernel.State" {
+      class: kernel
+    }
+
+    kept -> presented -> runtime {
+      class: e_uses
+    }
+  }
+
+  fn <-> state: "copies & steps\nin one Reaction" {
+    class: e_out
+  }
+}
+
+outputs: "Outputs  [1 batch per Reaction — applied by Shell in strict order]" {
+  class: box_neutral
+  grid-rows: 1
+  horizontal-gap: 44
+
+  wire: "1. Net Change → MQTT\nDiffed per-node Projection\n& collapsed Commands\n(waits for PUBACKs)" {
+    class: broker
+    shape: rectangle
+    style.border-radius: 10
+  }
+  side: "2. Instructions & Replies\nCommon Core adapters,\nNCLua instructions\n& Edit results" {
+    class: shell
+  }
+  due: "3. NextDue & Metric\nArms Shell timer (no drift)\n& emits Reaction Metric\n(NCL_METRICS=1)" {
+    class: contract
+  }
+
+  wire -> side -> due {
+    class: e_out
+  }
+}
+
+shell_in.inputs -> kernel.fn: "1 input" {
+  class: e_in
+}
+shell_in.clock -> kernel.fn: "AdvanceTo(t)" {
+  class: e_in
+}
+shell_in.nclua <-> kernel.fn: "sync A.4.5 (≤ 500 ms)" {
+  class: e_exc
+}
+
+kernel -> outputs: "returns new State\n+ 1 Output batch" {
+  class: e_out
+}

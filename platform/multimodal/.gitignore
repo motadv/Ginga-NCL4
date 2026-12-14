@@ -1,0 +1,5 @@
+# Captured landmark datasets from the debug calibration walk (handpose/calibration.py).
+calibration/
+
+# Local venv for running the recognizer natively (host calibration capture).
+.venv/

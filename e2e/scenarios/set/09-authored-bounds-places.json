@@ -1,0 +1,10 @@
+{
+  "bundle": "set",
+  "title": "An authored bounds places the media instead of its region",
+  "tests": "An authored bounds places the media instead of its region (A.3.6 p.119, A.3.7 p.123).",
+  "steps": [
+    { "expect": {"e2eSet/blue/presentationEvent/state": "occurring", "e2eSet/blue/left/attributionEvent/value": {"fraction": 0.76, "px": 0}, "e2eSet/blue/top/attributionEvent/value": {"fraction": 0.55, "px": 0}, "e2eSet/blue/width/attributionEvent/value": {"fraction": 0.22, "px": 0}, "e2eSet/blue/height/attributionEvent/value": {"fraction": 0.38, "px": 0}}, "see": "IMAGE 2 (blue) is bottom right. The top-right slot stays empty." },
+    { "expect": {"stage": {"blue": {"geometry": {"left": "76%", "top": "55%", "width": "22%", "height": "38%"}, "box": {"x": {"between": [971, 974]}, "y": {"between": [395, 397]}, "width": {"between": [280, 283]}}, "visible": true}}}, "see": "IMAGE 2 (blue) is bottom right. The top-right slot stays empty." },
+    { "capture": true, "see": "IMAGE 2 (blue) is bottom right. The top-right slot stays empty." }
+  ]
+}

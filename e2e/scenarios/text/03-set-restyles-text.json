@@ -1,0 +1,15 @@
+{
+  "bundle": "text",
+  "title": "A set on fontColor restyles a text while it plays",
+  "tests": "A set on fontColor changes the colour a text/plain and a text/html media draw in while they occur (A.3.9 p.132 Table A.26, A.3.7 p.123 Table A.21).",
+  "steps": [
+    { "pixels": {"55,95": "#ffff00", "716,122": "#000000"}, "see": "Top left, the bar by 'PLAIN TEXT' is yellow; top right, the square on the purple page is black." },
+    { "key": "RED", "see": "After RED, 'PLAIN TEXT' and its bar turn red." },
+    { "expect": {"e2eText/plain/fontColor/attributionEvent/value": "red"}, "see": "After RED, 'PLAIN TEXT' and its bar turn red." },
+    { "pixels": {"55,95": "#ff0000"}, "see": "After RED, 'PLAIN TEXT' and its bar turn red." },
+    { "key": "GREEN", "see": "After GREEN, the square and 'HTML PAGE' on the purple page turn green." },
+    { "expect": {"e2eText/page/fontColor/attributionEvent/value": "lime"}, "see": "After GREEN, the square and 'HTML PAGE' on the purple page turn green." },
+    { "pixels": {"716,122": "#00ff00", "1100,300": "#800080"}, "see": "After GREEN, the square and 'HTML PAGE' on the purple page turn green." },
+    { "capture": true, "see": "Left, red text on navy; right, a green square and green text on purple." }
+  ]
+}

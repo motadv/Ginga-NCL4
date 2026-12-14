@@ -1,0 +1,15 @@
+{
+  "behaviour": "A start through a switchPort starts the anchor its mapping names on the member the switch chooses, and a Link on that switchPort follows the chosen member's anchor",
+  "norm": [
+    {"clause": "A.3.10", "page": "135", "assertion": "A switchPort lets a link connect to anchors of the component chosen after the switch's rules are evaluated"},
+    {"clause": "A.3.6", "page": "120", "assertion": "A switchPort maps an interface of each member it names"},
+    {"clause": "A.3.9", "page": "128", "assertion": "A switch's presentation event follows its selected child"}
+  ],
+  "steps": [
+    {"input": {"start": "sw", "interface": "chapter"}, "state": {"sw": {"state": "occurring"}, "sw/en": {"events": {"presentation:c2": "occurring", "presentation:c1": "sleeping"}}, "sw/pt": {"state": "sleeping"}, "banner": {"state": "occurring"}}, "outputs": {"sw/en": {"action": "start", "anchor": "c2"}}},
+    {"input": {"stop": "sw/en"}, "state": {"sw": {"state": "sleeping"}}},
+    {"input": {"stop": "banner"}},
+    {"input": {"set": "settings", "interface": "lang", "value": "pt"}},
+    {"input": {"start": "sw", "interface": "chapter"}, "state": {"sw/pt": {"events": {"presentation:cap2": "occurring"}}, "sw/en": {"state": "sleeping"}, "banner": {"state": "occurring"}}, "outputs": {"sw/pt": {"action": "start", "anchor": "cap2"}}}
+  ]
+}

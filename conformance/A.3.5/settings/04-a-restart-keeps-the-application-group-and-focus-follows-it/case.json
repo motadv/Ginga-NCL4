@@ -1,0 +1,27 @@
+{
+  "behaviour": "A restart keeps the application group, so Focus starts again on the media application.currentFocus names, while the settings node's other values return to the document's",
+  "norm": [
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "The application group's variables persist until the application is finished"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "172",
+      "assertion": "stopDocument stops a document without ending the application"
+    },
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus is on the element identified by application.currentFocus"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": {"path": "b1", "state": "focused"}},
+    {"input": {"key": "CURSOR_RIGHT"}, "focus": {"path": "b2", "state": "focused"}},
+    {"input": {"set": "settings", "interface": "mode", "value": "b"}, "state": {"settings": {"properties": {"mode": "b"}}}},
+    {"input": {"edit": {"command": "stopDocument"}}, "state": {"b2": {"state": "sleeping"}}},
+    {"input": {"edit": {"command": "startDocument"}}, "state": {"settings": {"properties": {"application.currentFocus": "2", "mode": "a"}}}, "focus": {"path": "b2", "state": "focused"}}
+  ]
+}

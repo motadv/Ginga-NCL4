@@ -1,0 +1,25 @@
+{
+  "behaviour": "An action Table A.22 lists no transition for leaves the event as it was: no output, no transition, no Link triggered",
+  "norm": [
+    {"clause": "A.3.9", "page": "127", "assertion": "Table A.22 lists the only transitions an action causes"},
+    {"clause": "A.4.2.1", "page": "180", "assertion": "A start on an object already being presented, paused or not, is ignored and causes no transition"},
+    {"clause": "A.4.2.2", "page": "180", "assertion": "A stop on an object not being presented is ignored"},
+    {"clause": "A.4.2.3", "page": "181", "assertion": "An abort on an object not being presented is ignored"},
+    {"clause": "A.4.2.4", "page": "181", "assertion": "A pause on an object whose main event is not occurring is ignored"},
+    {"clause": "A.4.2.5", "page": "182", "assertion": "A resume on an object whose main event is not paused is ignored"}
+  ],
+  "steps": [
+    {"input": {"stop": "v"}, "state": {"v": {"state": "sleeping", "occurrences": {"presentation": 0}}, "ended": {"state": "sleeping"}}, "outputs": {"v": null}},
+    {"input": {"abort": "v"}, "state": {"v": {"state": "sleeping"}, "aborted": {"state": "sleeping"}}, "outputs": {"v": null}},
+    {"input": {"pause": "v"}, "state": {"v": {"state": "sleeping"}, "paused": {"state": "sleeping"}}, "outputs": {"v": null}},
+    {"input": {"resume": "v"}, "state": {"v": {"state": "sleeping"}, "resumed": {"state": "sleeping"}}, "outputs": {"v": null}},
+    {"input": {"start": "v"}},
+    {"input": {"stop": "began"}},
+    {"input": {"start": "v"}, "state": {"v": {"state": "occurring", "occurrences": {"presentation": 0}}, "began": {"state": "sleeping"}}, "outputs": {"v": null}},
+    {"input": {"resume": "v"}, "state": {"v": {"state": "occurring"}, "resumed": {"state": "sleeping"}}, "outputs": {"v": null}},
+    {"input": {"pause": "v"}},
+    {"input": {"stop": "paused"}},
+    {"input": {"pause": "v"}, "state": {"v": {"state": "paused"}, "paused": {"state": "sleeping"}}, "outputs": {"v": null}},
+    {"input": {"start": "v"}, "state": {"v": {"state": "paused"}, "began": {"state": "sleeping"}}, "outputs": {"v": null}}
+  ]
+}

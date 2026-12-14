@@ -1,0 +1,26 @@
+{
+  "behaviour": "A set of a geometry property with a percentage resolves against the parent region, like the value it replaces",
+  "norm": [
+    {
+      "clause": "A.3.4",
+      "page": "109",
+      "assertion": "A region's position and size are relative to its parent region"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "mCorner"}},
+    {"input": {"set": "mCorner", "interface": "left", "value": "25%"}, "outputs": {"mCorner": {"properties": {"left": "10%+10px", "top": null, "width": null, "height": null}}}},
+    {"input": {"stop": "mCorner"}},
+    {"input": {"start": "mCorner"}},
+    {"input": {"set": "mCorner", "interface": "top", "value": "50%"}, "outputs": {"mCorner": {"properties": {"left": null, "top": "10%+150px", "width": null, "height": null}}}},
+    {"input": {"stop": "mCorner"}},
+    {"input": {"start": "mCorner"}},
+    {"input": {"set": "mCorner", "interface": "width", "value": "25%"}, "outputs": {"mCorner": {"properties": {"left": "26%+10px", "top": null, "width": "10%", "height": null}}}},
+    {"input": {"stop": "mCorner"}},
+    {"input": {"start": "mCorner"}},
+    {"input": {"set": "mCorner", "interface": "height", "value": "10%"}, "outputs": {"mCorner": {"properties": {"left": null, "top": "10%+240px", "width": null, "height": "30px"}}}},
+    {"input": {"stop": "mCorner"}},
+    {"input": {"start": "mCorner"}},
+    {"input": {"set": "mCorner", "interface": "right", "value": "0%"}, "outputs": {"mCorner": {"properties": {"left": "20%+10px", "top": null, "width": null, "height": null}}}}
+  ]
+}

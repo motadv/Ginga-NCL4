@@ -1,0 +1,18 @@
+{
+  "behaviour": "A start on an instSame member starts the shared instance with the Referent and every instSame member, each notifying its own begin, as one object named by the Referent's path; a gradSame member stays sleeping",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "If any element of the subset is scheduled, the others are scheduled too; with instSame they start at the same time. The project starts the Referent like an instSame member"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "inA/a"}, "state": {"show": {"state": "occurring"}, "inA/a": {"state": "occurring"}, "gradA/ga": {"state": "sleeping"}, "showBegin": {"state": "occurring"}, "inA/aBegin": {"state": "occurring"}, "gradA/gaBegin": {"state": "sleeping"}, "gradA": {"state": "sleeping"}}, "outputs": {"show": {"action": "start", "src": "show.mp4"}, "inA/a": null, "gradA/ga": null}}
+  ]
+}

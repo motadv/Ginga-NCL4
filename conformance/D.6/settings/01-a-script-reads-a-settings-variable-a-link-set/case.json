@@ -1,0 +1,13 @@
+{
+  "behaviour": "A script reads the settings node's variable as a link set it in the reaction before the script's start reached it",
+  "norm": [
+    {
+      "clause": "D.6",
+      "page": "416",
+      "assertion": "The settings table holds the settings node's variables, by group"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"lua": {"properties": {"seen": "hello"}}}}
+  ]
+}

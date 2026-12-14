@@ -1,0 +1,22 @@
+{
+  "behaviour": "While the document is stopped, a document-scoped edit revises it and fires no link, and a presentation-scoped one is ignored",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "169",
+      "assertion": "An editing command from the DTV service changes the document itself; one from an NCLua object or the WebServices changes only its presentation, the original document preserved (ADR editing)"
+    },
+    {
+      "clause": "A.3.22.2",
+      "page": "171",
+      "assertion": "stopDocument halts every ongoing event of the document"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "stopDocument"}}},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "3", "scope": "presentation"}}, "editResults": [{"scope": "presentation", "outcome": "ignored"}]},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "2"}}, "state": {"marker": {"state": "sleeping"}}, "editResults": [{"scope": "document", "outcome": "applied"}]},
+    {"input": {"edit": {"command": "startDocument"}}, "state": {"box": {"properties": {"level": "2"}}}}
+  ]
+}

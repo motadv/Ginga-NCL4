@@ -1,0 +1,25 @@
+{
+  "behaviour": "removeLink cancels the link's delayed actions still waiting, and the link fires no more",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "174",
+      "assertion": "addNode, removeNode, addInterface, removeInterface, addLink and removeLink edit a composite of the document"
+    },
+    {
+      "clause": "A.3.9",
+      "page": "133",
+      "assertion": "A delayed action waits for its delay before it runs"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "addNode", "xmlNode": "<media id=\"extra\" src=\"extra.png\"><property name=\"top\" value=\"5%\"/></media>"}}},
+    {"input": {"edit": {"command": "addLink", "xmlLink": "<link id=\"lLate\" xconnector=\"onEndAttributionStartLater\"><bind role=\"onEndAttribution\" component=\"box\" interface=\"level\"/><bind role=\"start\" component=\"extra\"/></link>"}}},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "2"}}},
+    {"at": 1, "input": {"edit": {"command": "removeLink", "linkId": "lLate"}}, "editResults": [{"command": "removeLink", "outcome": "applied"}]},
+    {"at": 10, "state": {"extra": {"state": "sleeping"}}},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "3"}}, "state": {"extra": {"state": "sleeping"}}},
+    {"at": 20, "state": {"extra": {"state": "sleeping"}}}
+  ]
+}

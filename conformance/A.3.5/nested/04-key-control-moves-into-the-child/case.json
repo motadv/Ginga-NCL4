@@ -1,0 +1,24 @@
+{
+  "behaviour": "Selecting an NCL media hands Key control to its Nested document, whose own Focus moves on an arrow key while the parent's Focus stays",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "141",
+      "assertion": "An NCL media takes Key control when selected and its Nested document navigates its own Focus"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "114",
+      "assertion": "Each document has its own application.currentFocus"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"document/childBody/settings": {"properties": {"application.currentFocus": "1"}}}},
+    {"input": {"key": "ENTER", "type": "press"}},
+    {"input": {"key": "ENTER", "type": "release"}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "press"}, "state": {"document/childBody/settings": {"properties": {"application.currentFocus": "2"}}, "settings": {"properties": {"application.currentKeyMaster": "document"}}}},
+    {"input": {"key": "CURSOR_RIGHT", "type": "release"}},
+    {"input": {"key": "BACK", "type": "press"}, "state": {"settings": {"properties": {"application.currentKeyMaster": ""}}, "document/childBody/settings": {"properties": {"application.currentFocus": "2"}}}},
+    {"input": {"key": "BACK", "type": "release"}}
+  ]
+}

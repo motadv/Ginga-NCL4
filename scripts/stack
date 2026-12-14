@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# stack up [--build] [service...] | down — starts the stack detached and waits until it answers, or stops everything.
+# COMPOSE_FILE and COMPOSE_PROFILES choose the TV 3.0 overlay and the camera.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+command -v docker >/dev/null || { echo "stack: needs Docker with Compose v2 (https://docs.docker.com/engine/install/)" >&2; exit 1; }
+
+# url <service>: the page that answers once the service is ready.
+url() {
+	case "$1" in
+	player) echo "http://localhost:$(docker compose port player 80 2>/dev/null | cut -d: -f2)/" ;;
+	launcher) echo "http://localhost:$(docker compose port launcher 7858 2>/dev/null | cut -d: -f2)/apps.json" ;;
+	esac
+}
+
+case "${1:-}" in
+up)
+	shift
+	build=()
+	[ "${1:-}" = --build ] && { build=(--build); shift; }
+	docker compose up -d "${build[@]}" "$@"
+	started="$(if [ $# -gt 0 ]; then printf '%s\n' "$@"; else docker compose config --services; fi)"
+	waits=()
+	for service in player launcher; do
+		grep -qx "$service" <<<"$started" && waits+=("$service")
+	done
+	# The Launcher listens only after its launch of APP, so once it answers that launch is settled.
+	for _ in $(seq 60); do
+		ready=true
+		for service in "${waits[@]}"; do
+			curl -sf -o /dev/null "$(url "$service")" || ready=false
+		done
+		if $ready; then
+			for service in "${waits[@]}"; do echo "stack: $service at $(url "$service" | sed 's/apps.json$//')"; done
+			exit 0
+		fi
+		sleep 1
+	done
+	echo "stack: ${waits[*]} did not answer within 60 s; see 'make logs'" >&2
+	exit 1
+	;;
+down)
+	docker compose --profile '*' down
+	;;
+*)
+	echo "usage: scripts/stack up [--build] [service...] | down" >&2
+	exit 2
+	;;
+esac

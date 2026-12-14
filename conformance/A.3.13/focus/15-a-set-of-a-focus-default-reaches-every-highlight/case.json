@@ -1,0 +1,14 @@
+{
+  "behaviour": "A set of a focus default reaches every focusable media's highlight",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140–141",
+      "assertion": "A media's focusBorderColor falls back to the settings node's default.focusBorderColor"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "outputs": {"plain": {"properties": {"focusBorderColor": "#00ff00"}}}},
+    {"at": 2, "input": {"start": "trigger"}, "state": {"settings": {"properties": {"default.focusBorderColor": "blue"}}}, "outputs": {"plain": {"properties": {"focusBorderColor": "blue"}}}}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "behaviour": "A link waiting on a geometry attribution is not triggered by a set breaking its rule",
+  "norm": [
+    {
+      "clause": "A.3.7",
+      "page": "122–123",
+      "assertion": "A property value breaking its rule in Table A.21 is not assigned"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "m"}},
+    {"input": {"set": "m", "interface": "width", "value": "-5"}, "state": {"mSet": {"state": "sleeping"}}},
+    {"input": {"set": "m", "interface": "width", "value": "150%"}, "state": {"mSet": {"state": "sleeping"}}},
+    {"input": {"set": "m", "interface": "width", "value": "5px"}, "state": {"mSet": {"state": "occurring"}}}
+  ]
+}

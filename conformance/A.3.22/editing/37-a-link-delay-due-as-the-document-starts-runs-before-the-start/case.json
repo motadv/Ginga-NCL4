@@ -1,0 +1,28 @@
+{
+  "behaviour": "A Link delay and a postponed startDocument due at one instant run in the order they were scheduled: the delay, scheduled first, sets the application group before the restart, which keeps it",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "171",
+      "assertion": "startDocument begins the presentation of a document that is not being presented"
+    },
+    {
+      "clause": "A.3.5",
+      "page": "112",
+      "assertion": "The application group's variables persist until the application is finished"
+    },
+    {
+      "clause": "D.5.6",
+      "page": "387",
+      "assertion": "An edit may carry a time reference: a number of seconds to postpone it; the project reads that work due at one instant runs in the order it was scheduled (ADR one-ordered-reaction)"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "state": {"p": {"state": "occurring"}}},
+    {"at": 0.5, "input": {"edit": {"command": "stopDocument"}}, "state": {"p": {"state": "sleeping"}}},
+    {"at": 1, "input": {"start": "m"}, "state": {"m": {"state": "occurring"}}},
+    {"input": {"edit": {"command": "startDocument", "time": 2}}, "editResults": [{"command": "startDocument", "outcome": "scheduled"}]},
+    {"at": 2, "state": {"m": {"state": "sleeping"}, "settings": {"properties": {"application.virtualKeyboardLayout": "standard"}}}},
+    {"at": 3, "state": {"p": {"state": "occurring"}, "settings": {"properties": {"application.virtualKeyboardLayout": "numeric"}}}, "editResults": [{"command": "startDocument", "outcome": "applied"}]}
+  ]
+}

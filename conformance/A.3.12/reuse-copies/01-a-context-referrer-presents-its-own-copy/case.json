@@ -1,0 +1,14 @@
+{
+  "behaviour": "A context Referrer presents its own copy of its Referent's children, named by Composition path: the copied port and link reach the copies, and starting, setting or stopping a copy leaves the Referent's child alone",
+  "norm": [
+    {"clause": "A.3.12", "page": "139", "assertion": "A Referrer inherits every attribute and child of its Referent; the project gives a context Referrer its own copy of each child, with its own Events, values and content time"},
+    {"clause": "A.3.12", "page": "139", "assertion": "An id identifies a node only within its composition; the project names a node by its Composition path"},
+    {"clause": "A.3.9", "page": "132", "assertion": "A bind names a component of the link's own composition, so a copied link names the copies"}
+  ],
+  "steps": [
+    {"input": {"start": "again/menuAgain"}, "state": {"again/menuAgain/icon": {"state": "occurring"}, "again/menuAgain/label": {"state": "occurring"}, "menu": {"state": "sleeping"}, "menu/icon": {"state": "sleeping"}, "menu/label": {"state": "sleeping"}}, "outputs": {"again/menuAgain/icon": {"action": "start", "src": "icon.png"}, "again/menuAgain/label": {"action": "start"}, "menu/icon": null}},
+    {"input": {"set": "again/menuAgain/icon", "interface": "level", "value": "9"}, "state": {"again/menuAgain/icon": {"properties": {"level": "9"}}, "menu/icon": {"properties": {"level": "1"}}}},
+    {"input": {"start": "menu"}, "state": {"menu/icon": {"state": "occurring", "properties": {"level": "1"}}, "menu/label": {"state": "occurring"}}},
+    {"input": {"stop": "again/menuAgain/icon"}, "state": {"again/menuAgain/icon": {"state": "sleeping"}, "menu/icon": {"state": "occurring"}}, "outputs": {"menu/icon": null}}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "behaviour": "With nothing focusable presented, nothing is in Focus",
+  "norm": [
+    {
+      "clause": "A.3.13",
+      "page": "140",
+      "assertion": "Focus goes to the presented media with the lowest focusIndex"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}, "focus": null}
+  ]
+}

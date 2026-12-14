@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1728 778" width="1728" height="778" font-family="Noto Sans, Arial, sans-serif">
+<rect x="3" y="3" width="1722" height="772" rx="12" fill="white" stroke="#c3cfdd" stroke-width="6" />
+<text x="96" y="110" font-size="34" text-anchor="start" fill="#6b6b6b">Antes de terminar</text>
+<text x="96" y="220" font-size="72" text-anchor="start" fill="#1f1f1f" font-weight="bold">Como acham que estes slides</text>
+<text x="96" y="310" font-size="72" text-anchor="start" fill="#0b5fa5" font-weight="bold">foram feitos?</text>
+<rect x="394" y="420" width="440" height="130" rx="16" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="3" />
+<text x="614" y="502" font-size="44" text-anchor="middle" fill="#4a4a4a">PowerPoint</text>
+<rect x="894" y="420" width="440" height="130" rx="16" fill="#f4f6f9" stroke="#c3cfdd" stroke-width="3" />
+<text x="1114" y="502" font-size="44" text-anchor="middle" fill="#4a4a4a">Google Slides</text>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "behaviour": "A port to a whole switch ends at the switch: a Link on it reacts to the switch's begin, and a pause through it pauses the switch with its member",
+  "norm": [
+    {"clause": "A.3.9", "page": "128", "assertion": "A switch's presentation event follows its selected child"},
+    {"clause": "A.3.6", "page": "118", "assertion": "A port points to an interface of a component; the project ends a port to a whole switch at the switch itself"}
+  ],
+  "steps": [
+    {"input": {"start": "menu"}, "state": {"menu/sw/en": {"state": "occurring"}, "banner": {"state": "occurring"}}},
+    {"input": {"start": "tPause"}, "state": {"menu/sw": {"state": "paused"}, "menu/sw/en": {"state": "paused"}, "menu": {"state": "paused"}}}
+  ]
+}

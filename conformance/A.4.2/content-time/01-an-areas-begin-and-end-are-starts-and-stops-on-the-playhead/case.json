@@ -1,0 +1,15 @@
+{
+  "behaviour": "An area's begin and end are positions on the media's playhead: its presentation event starts and stops there, and the media goes on",
+  "norm": [
+    {"clause": "A.3.6", "page": "117", "assertion": "An <area> defines a temporal portion of the content through its begin and end attributes"},
+    {"clause": "A.3.9", "page": "127", "assertion": "Table A.22: sleeping to occurring is starts, occurring to sleeping at the natural end is stops"},
+    {"clause": "A.4.2.11", "page": "184", "assertion": "currentTime is the current playback time of a media node; ADR main-player-timing reads one playhead per media, shared by its main and monitored events"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 0.9, "state": {"v": {"events": {"presentation:a": "sleeping"}}, "aBegan": {"state": "sleeping"}}},
+    {"at": 1, "state": {"v": {"events": {"presentation:a": "occurring"}}, "aBegan": {"state": "occurring"}}},
+    {"at": 2.9, "state": {"aEnded": {"state": "sleeping"}}},
+    {"at": 3, "state": {"v": {"state": "occurring", "events": {"presentation:a": "sleeping"}, "occurrences": {"presentation:a": 1}}, "aEnded": {"state": "occurring"}}, "outputs": {"v": null}}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "behaviour": "One Lua state serves a presentation, its area starts included; once the object sleeps the state closes, and the next start runs the initialization code afresh",
+  "norm": [
+    {
+      "clause": "D.3.2",
+      "page": "361",
+      "assertion": "The initialization code runs only once for each instance; the project reads it as one Lua state per Presentation instance, living while the object is not sleeping"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "lua"}, "state": {"lua": {"properties": {"heard": "1"}}}},
+    {"input": {"start": "lua", "interface": "menu"}, "state": {"lua": {"properties": {"heard": "2"}}}},
+    {"input": {"stop": "lua"}},
+    {"input": {"start": "lua"}, "state": {"lua": {"properties": {"heard": "1"}}}}
+  ]
+}

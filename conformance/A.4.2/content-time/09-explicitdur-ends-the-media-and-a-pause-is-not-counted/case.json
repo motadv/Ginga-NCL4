@@ -1,0 +1,16 @@
+{
+  "behaviour": "explicitDur ends the media on the playhead, and the time it spends paused counts neither toward its duration nor toward its areas",
+  "norm": [
+    {"clause": "A.3.11", "page": "136", "assertion": "explicitDur is the ideal duration of an object"},
+    {"clause": "A.4.2.4", "page": "181", "assertion": "The elapsed pause time is not part of the object's duration: paused at 25 s of 30 s, the main event goes on for 5 s more once resumed"}
+  ],
+  "steps": [
+    {"input": {"start": "v"}},
+    {"at": 1, "input": {"pause": "v"}, "state": {"v": {"state": "paused"}}},
+    {"at": 10, "input": {"resume": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:a": "sleeping"}}}},
+    {"at": 10.9, "state": {"v": {"events": {"presentation:a": "sleeping"}}}},
+    {"at": 11, "state": {"v": {"state": "occurring", "events": {"presentation:a": "occurring"}}}},
+    {"at": 11.9, "state": {"v": {"state": "occurring"}}},
+    {"at": 12, "state": {"v": {"state": "sleeping", "occurrences": {"presentation": 1}}, "vEnded": {"state": "occurring"}}}
+  ]
+}

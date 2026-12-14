@@ -1,0 +1,10 @@
+{
+  "bundle": "switch",
+  "title": "A switch presents the member whose rule the settings property satisfies",
+  "tests": "A switch presents the member whose rule the settings property satisfies (A.3.10 p.135).",
+  "steps": [
+    { "expect": {"e2eSwitch/imageSwitch/red/presentationEvent/state": "occurring"}, "see": "IMAGE 1 (red) appears top left and IMAGE 2 (blue) never does." },
+    { "expect": {"stage": {"imageSwitch/red": {"geometry": {"left": "2%", "top": "10%"}}, "imageSwitch/blue": null}}, "see": "IMAGE 3 (green) stands top right." },
+    { "capture": true, "see": "IMAGE 3 (green) stands top right." }
+  ]
+}

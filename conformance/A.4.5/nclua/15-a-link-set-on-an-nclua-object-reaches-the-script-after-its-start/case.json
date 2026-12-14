@@ -1,0 +1,23 @@
+{
+  "behaviour": "A Link's set on an NCLua object reaches the script after the script's own start instruction",
+  "norm": [
+    {
+      "clause": "A.4.5",
+      "page": "187",
+      "assertion": "A set on a <property> of an imperative object reaches the code, and the imperative player controls its attribution event (ADR nclua)"
+    },
+    {
+      "clause": "A.4.5",
+      "page": "188",
+      "assertion": "The start instruction names the events the imperative player monitors; ADR one-ordered-reaction fixes that a Link's set on the same object, in the reaction the start runs, arrives after that start instruction"
+    },
+    {
+      "clause": "A.3.9",
+      "page": "133",
+      "assertion": "A compound action with operator seq initiates its actions in the specified order, so the Link starts the object before it sets the property"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"lua": {"state": "occurring", "properties": {"heard": "attribution/start/score/1 presentation/start// attribution/start/score/5"}}}}
+  ]
+}

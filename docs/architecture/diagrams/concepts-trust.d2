@@ -1,0 +1,77 @@
+...@_theme
+
+direction: down
+
+platform: "TV 3.0 Platform  [enforces access control]" {
+  class: box_neutral
+  direction: down
+
+  sources: "" {
+    style: {
+      fill: transparent
+      stroke: transparent
+    }
+    grid-rows: 1
+    horizontal-gap: 140
+
+    pbm: "Private Base Manager\nor Launcher\nActive app & transport edits" {
+      class: platform
+    }
+    ws: "TV 3.0 WebServices\nbind-token · accessToken\n(Annex C, C.6.8)" {
+      class: platform
+    }
+  }
+
+  broker: "MQTT Broker\nPer-topic ACLs in AoP mode\n(open in standalone)" {
+    class: broker
+  }
+
+  sources.pbm -> broker: "document-scoped\nedits (default)" {
+    class: e_mqtt
+  }
+  sources.ws -> broker: "presentation-scoped\nedits" {
+    class: e_mqtt
+  }
+}
+
+gn: "Ginga-NCL  [trusts broker messages]" {
+  class: box_system
+  label.near: top-center
+  grid-rows: 1
+  horizontal-gap: 160
+
+  engine: "Engine\nParses & validates bundles\nEnforces edit scopes (A.4.1)\nSandboxes NCLua scripts" {
+    class: kernel
+  }
+  player: "Player\nReceives public Projection only\n(no Diagnostics or Lua internals)" {
+    class: player
+  }
+}
+
+bundle: "App Bundle  [untrusted author content]" {
+  class: box_parser
+  label.near: bottom-center
+  grid-rows: 1
+  horizontal-gap: 100
+
+  docs: "NCL Documents & Media\nReads & imports confined\nto Bundle location" {
+    class: parser
+  }
+  lua: "NCLua Scripts  (sandboxed)\nD.3.1 exclusions · no debug/io/bytecode\nErrors isolated · ≤ 500 ms assessment" {
+    class: diag
+  }
+}
+
+platform.broker <-> gn.engine: "subscribed topics\n& Projection" {
+  class: e_mqtt
+}
+platform.broker <-> gn.player: "Projection, Commands\n& Autonomous events" {
+  class: e_mqtt
+}
+
+bundle.docs -> gn.engine: "fetched from\nBundle location" {
+  class: e_http
+}
+bundle.lua -> gn.engine: "runs inside\nLua sandbox" {
+  class: e_exc
+}

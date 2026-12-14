@@ -1,0 +1,15 @@
+{
+  "behaviour": "stopDocument stops the body and every event occurring in it",
+  "norm": [
+    {
+      "clause": "A.3.22.2",
+      "page": "171",
+      "assertion": "stopDocument halts every ongoing event of the document"
+    }
+  ],
+  "steps": [
+    {"input": {"run": true}},
+    {"input": {"edit": {"command": "setPropertyValue", "nodeId": "box", "propertyId": "level", "value": "2"}}, "state": {"marker": {"state": "occurring"}}},
+    {"input": {"edit": {"command": "stopDocument"}}, "state": {"box": {"state": "sleeping"}, "marker": {"state": "sleeping"}}, "outputs": {"box": {"action": "stop"}, "marker": {"action": "stop"}}, "editResults": [{"command": "stopDocument", "outcome": "applied"}]}
+  ]
+}

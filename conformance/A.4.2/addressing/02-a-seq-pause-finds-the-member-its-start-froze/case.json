@@ -1,0 +1,10 @@
+{
+  "behaviour": "In one seq, a pause through a switchPort reaches the member the seq's start through that switchPort chose just before",
+  "norm": [
+    {"clause": "A.3.10", "page": "136", "assertion": "A switch is resolved from its evaluation until its presentation ends"},
+    {"clause": "A.3.9", "page": "133", "assertion": "A seq compoundAction runs its actions in order; the project addresses each action when it is handled, so a later one sees the resolution an earlier one froze"}
+  ],
+  "steps": [
+    {"input": {"start": "trig"}, "state": {"sw": {"state": "paused"}, "sw/pt": {"state": "paused"}, "sw/en": {"state": "sleeping"}}}
+  ]
+}
