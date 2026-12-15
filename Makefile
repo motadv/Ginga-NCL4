@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help build up down logs status app check e2e docs media multimodal-test
+.PHONY: help build up down logs status app check e2e e2e-tv docs media multimodal-test
 
 # A fresh clone's setup, on the first make run: its own .env, and the repo's git hooks.
 $(shell [ -f .env ] || { cp .env.example .env && echo 'make: created .env from .env.example' >&2; })
@@ -15,7 +15,7 @@ export COMPOSE_PROFILES := multimodal
 endif
 # TV 3.0 runs the Engine alone on the platform's broker; the Player and the camera are asked for.
 UP_SVCS := $(if $(TV30),engine $(if $(PLAYER),player) $(if $(CAMERA),$(COMPOSE_PROFILES)))
-E2E_ARGS := $(if $(WATCH),-w) $(if $(PACE),--pace $(PACE)) $(if $(ONLY),-s $(ONLY))
+E2E_ARGS := $(if $(WATCH),-w) $(if $(PACE),--pace $(PACE)) $(if $(ONLY),-s $(ONLY)) $(if $(ALL),--all) $(if $(JOBS),-j $(JOBS))
 
 help: ## List the targets
 	@awk 'BEGIN { FS = ":.*## " } /^[a-z0-9-]+:.*## / { printf "  make %-17s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -45,8 +45,11 @@ app: ## Switch the running stack to an app (APP=<name>)
 check: ## Run the guardrail: Go, Player, Launcher, Conformance, Scenario files
 	scripts/check
 
-e2e: ## Rebuild the stack and run the Scenarios in Chrome (WATCH=1, ONLY=<id>, PACE=normal)
+e2e: ## Rebuild the stack and run the Scenarios in Chrome (WATCH=1, ONLY=<id>, ALL=1, PACE=normal, JOBS=<n>)
 	scripts/e2e $(E2E_ARGS)
+
+e2e-tv: ## Rebuild the stack and run the tv-* Scenarios in Chrome (WATCH=1, PACE=normal)
+	scripts/e2e -s 'tv-*' $(if $(WATCH),-w) $(if $(PACE),--pace $(PACE))
 
 docs: ## Serve the docs at http://localhost:7860/
 	docker compose up -d docs

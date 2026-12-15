@@ -3,7 +3,6 @@
   "norm": [
     {"clause": "A.3.9", "page": "132", "assertion": "eventType and actionType can be inferred from a reserved role value; otherwise they are mandatory, and they define the event type and the transition the action triggers"}
   ],
-  "pending": "https://github.com/motadv/NCL4/issues/555",
   "steps": [
     {"input": {"start": "go"}, "state": {"t": {"state": "occurring"}, "holder": {"properties": {"level": "1"}}}}
   ]

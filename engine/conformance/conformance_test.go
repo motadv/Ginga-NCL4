@@ -1,8 +1,13 @@
 package conformance_test
 
 import (
+	"flag"
 	"log/slog"
 	"os"
+	"runtime"
+	"runtime/debug"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -16,6 +21,13 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
+type caseOutcome struct {
+	pending  string
+	err      error
+	panicked any
+	stack    []byte
+}
+
 func TestTheCases(t *testing.T) {
 	cases, err := conformance.Load("../../conformance")
 	if err != nil {
@@ -25,9 +37,23 @@ func TestTheCases(t *testing.T) {
 		t.Fatal("no cases under conformance/")
 	}
 	driver := scriptedEngine()
-	for _, c := range cases {
+	// Sequence-order fail-fast precludes t.Parallel(), and subtest -run filters skip running the whole suite upfront.
+	var outcomes []caseOutcome
+	if f := flag.Lookup("test.run"); f == nil || !strings.Contains(f.Value.String(), "/") {
+		outcomes = runCasesParallel(cases, driver)
+	}
+	for i, c := range cases {
 		passed := t.Run(c.Dir, func(t *testing.T) {
-			pending, err := conformance.Check(c, driver)
+			var pending string
+			var err error
+			if outcomes != nil {
+				if outcomes[i].panicked != nil {
+					t.Fatalf("panic: %v\n%s", outcomes[i].panicked, outcomes[i].stack)
+				}
+				pending, err = outcomes[i].pending, outcomes[i].err
+			} else {
+				pending, err = conformance.Check(c, driver)
+			}
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -39,6 +65,39 @@ func TestTheCases(t *testing.T) {
 			t.Fatalf("stopped at the first failure in sequence order: %s", c.Dir)
 		}
 	}
+}
+
+func runCasesParallel(cases []conformance.Case, driver conformance.Driver) []caseOutcome {
+	outcomes := make([]caseOutcome, len(cases))
+	jobs := make(chan int, len(cases))
+	for i := range cases {
+		jobs <- i
+	}
+	close(jobs)
+	workers := min(runtime.GOMAXPROCS(0), len(cases))
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for i := range jobs {
+				outcomes[i] = checkCase(cases[i], driver)
+			}
+		}()
+	}
+	wg.Wait()
+	return outcomes
+}
+
+func checkCase(c conformance.Case, driver conformance.Driver) (out caseOutcome) {
+	defer func() {
+		if r := recover(); r != nil {
+			out.panicked = r
+			out.stack = debug.Stack()
+		}
+	}()
+	out.pending, out.err = conformance.Check(c, driver)
+	return out
 }
 
 func scriptedEngine() conformance.Driver {

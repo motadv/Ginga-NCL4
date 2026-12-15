@@ -16,19 +16,21 @@ type eventTransition struct {
 	eventType, transition string
 }
 
-type actionEffect struct{ eventType, transition string }
+var actionTransitions = map[document.Action]string{
+	document.Start: document.TransitionStarts, document.Stop: document.TransitionStops, document.Abort: document.TransitionAborts,
+	document.Pause: document.TransitionPauses, document.Resume: document.TransitionResumes,
+}
 
-var actionRoleEffects = map[string][]actionEffect{
-	document.RoleStart:             {{document.EventTypePresentation, document.TransitionStarts}},
-	document.RoleStop:              {{document.EventTypePresentation, document.TransitionStops}},
-	document.RoleAbort:             {{document.EventTypePresentation, document.TransitionAborts}},
-	document.RolePause:             {{document.EventTypePresentation, document.TransitionPauses}},
-	document.RoleResume:            {{document.EventTypePresentation, document.TransitionResumes}},
-	document.RoleSet:               {{document.EventTypeAttribution, document.TransitionStarts}, {document.EventTypeAttribution, document.TransitionStops}},
-	document.RoleStartPreparation:  {{document.EventTypePreparation, document.TransitionStarts}},
-	document.RoleAbortPreparation:  {{document.EventTypePreparation, document.TransitionAborts}},
-	document.RolePausePreparation:  {{document.EventTypePreparation, document.TransitionPauses}},
-	document.RoleResumePreparation: {{document.EventTypePreparation, document.TransitionResumes}},
+// causedTransitions counts an attribution's start as its stop too, as a set may end in the instant it starts.
+func causedTransitions(l *document.Link, b document.Bind, sa document.SimpleAction) (string, []string) {
+	eventType, action, ok := resolvedAction(l, b, sa)
+	if !ok {
+		return "", nil
+	}
+	if eventType == document.EventTypeAttribution && action == document.Start {
+		return eventType, []string{document.TransitionStarts, document.TransitionStops}
+	}
+	return eventType, []string{actionTransitions[action]}
 }
 
 type instantLink struct {
@@ -93,8 +95,9 @@ func newInstantLink(owner *document.Node, l *document.Link, position int) instan
 			if b.Role != sa.Role || positiveDuration(substituteParams(sa.Delay, bindParamValues(params, b))) {
 				continue
 			}
-			for _, e := range actionRoleEffects[sa.Role] {
-				il.causes = append(il.causes, event(b, e.eventType, e.transition))
+			eventType, transitions := causedTransitions(l, b, sa)
+			for _, tr := range transitions {
+				il.causes = append(il.causes, event(b, eventType, tr))
 			}
 		}
 	}

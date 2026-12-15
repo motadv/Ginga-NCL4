@@ -38,22 +38,28 @@ func (c *Control) Set(facts boundary.ActionContext, componentPath, name, value s
 }
 
 func (c *Control) setRepeating(facts boundary.ActionContext, a document.AddressedAnchor, value string, repetitions int, repeatDelay boundary.Seconds) error {
-	return c.performSetRepeating(facts, a, value, repetitions, repeatDelay, true)
+	return c.performSetRepeating(facts, a, value, repetitions, repeatDelay, changeSpan{}, true)
 }
 
-func (c *Control) performSetRepeating(facts boundary.ActionContext, a document.AddressedAnchor, value string, repetitions int, repeatDelay boundary.Seconds, route bool) error {
+func (c *Control) performSetRepeating(facts boundary.ActionContext, a document.AddressedAnchor, value string, repetitions int, repeatDelay boundary.Seconds, over changeSpan, route bool) error {
 	if route && c.routeRemote(boundary.ActionRequest{Address: boundary.Address{Path: a.Node().Path, Interface: string(a.Anchor())},
 		Action: document.Start, EventType: document.EventTypeAttribution, Value: value,
-		Repetitions: repetitions, RepeatDelay: repeatDelay, ActionContext: boundary.ActionContext{Origin: facts.Origin, Mirrored: facts.Mirrored}}) {
+		Repetitions: repetitions, RepeatDelay: repeatDelay, Duration: over.duration, By: over.by,
+		ActionContext: boundary.ActionContext{Origin: facts.Origin, Mirrored: facts.Mirrored}}) {
 		return nil
 	}
 	if err := c.ruleRefusal(a, value); err != nil {
 		return err
 	}
-	key := document.EventKey{Anchor: a.Anchor(), EventType: document.EventTypeAttribution}
+	if c.changeRunning(a.Node(), a.Anchor()) {
+		c.raise(diagnostic.TransitionIgnored.New(a.Node().Path, fmt.Sprintf("set of %s ignored: its Gradual attribution occurs, and Table A.22 has no start from occurring", a.Anchor())))
+		return nil
+	}
+	over = c.gradualOn(a, over)
+	key := attributionKey(a.Anchor())
 	c.askScheduled(boundary.SetContentRepetitions{Path: a.Node().Path, Event: key, Repetitions: repetitions, Delay: repeatDelay,
-		Restart: boundary.RestartAssign{Anchor: a.Anchor(), Value: value}})
-	c.performAssign(facts, a, value, route)
+		Restart: boundary.RestartAssign{Anchor: a.Anchor(), Value: value, Duration: over.duration, By: over.by}})
+	c.performAssign(facts, a, value, over, route)
 	return nil
 }
 
@@ -66,27 +72,32 @@ func (c *Control) ruleRefusal(a document.AddressedAnchor, value string) error {
 }
 
 func (c *Control) setLogged(facts boundary.ActionContext, a document.AddressedAnchor, value string, repetitions int, repeatDelay boundary.Seconds) {
-	c.performSetLogged(facts, a, value, repetitions, repeatDelay, true)
+	c.performSetLogged(facts, a, value, repetitions, repeatDelay, changeSpan{}, true)
 }
 
-func (c *Control) performSetLogged(facts boundary.ActionContext, a document.AddressedAnchor, value string, repetitions int, repeatDelay boundary.Seconds, route bool) {
-	if err := c.performSetRepeating(facts, a, value, repetitions, repeatDelay, route); err != nil {
+func (c *Control) performSetLogged(facts boundary.ActionContext, a document.AddressedAnchor, value string, repetitions int, repeatDelay boundary.Seconds, over changeSpan, route bool) {
+	if err := c.performSetRepeating(facts, a, value, repetitions, repeatDelay, over, route); err != nil {
 		c.raise(diagnostic.ValueIgnored.New(a.Node().Path+"."+string(a.Anchor()), fmt.Sprintf("set to %q ignored: %v", value, err)))
 	}
 }
 
-func (c *Control) assign(facts boundary.ActionContext, a document.AddressedAnchor, value string) {
-	c.performAssign(facts, a, value, true)
+// assign starts a repetition, a new Gradual attribution from the value the property holds then when over lasts.
+func (c *Control) assign(facts boundary.ActionContext, a document.AddressedAnchor, value string, over changeSpan) {
+	c.performAssign(facts, a, value, over, true)
 }
 
-func (c *Control) performAssign(facts boundary.ActionContext, a document.AddressedAnchor, value string, route bool) {
+func (c *Control) performAssign(facts boundary.ActionContext, a document.AddressedAnchor, value string, over changeSpan, route bool) {
 	componentPath, property := a.Node().Path, a.Anchor()
 	if route && c.routeRemote(boundary.ActionRequest{Address: boundary.Address{Path: componentPath, Interface: string(property)},
-		Action: document.Start, EventType: document.EventTypeAttribution, Value: value, ActionContext: boundary.ActionContext{Origin: facts.Origin, Mirrored: facts.Mirrored}}) {
+		Action: document.Start, EventType: document.EventTypeAttribution, Value: value, Duration: over.duration, By: over.by,
+		ActionContext: boundary.ActionContext{Origin: facts.Origin, Mirrored: facts.Mirrored}}) {
 		return
 	}
 	if property == currentTimeProperty {
 		c.setCurrentTime(componentPath, value)
+		return
+	}
+	if !over.instant() && c.startGradual(facts, c.handleFor(a.Node()), a, value, over) {
 		return
 	}
 	if !c.setProperty(c.handleFor(a.Node()), string(property), value) {

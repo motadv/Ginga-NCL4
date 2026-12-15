@@ -112,6 +112,14 @@ Every property the Engine manages gets a retained `attributionEvent/value` topic
 | `freeze` | Published ahead of playback end. When `true`, the Player keeps the last frame on natural end; there is no separate `FROZEN` state topic. |
 | `focusBorderColor`, `focusBorderWidth`, `focusBorderTransparency`, `focusSrc`, `focusSelSrc`, `selBorderColor` | Pre-resolved against `default.*` settings or norm defaults (A.3.13) for every focusable node. |
 
+A set with `duration` on a property whose rule reads numbers, lengths or colours is a Gradual attribution (A.3.14 pp.141–142, [ADR: gradual-attribution](../adr/gradual-attribution.md)). While it runs, the retained value is the change itself; once it ends, pauses, stops or aborts, the value reached replaces it, and a resume sends the change again:
+
+```json
+{"from": {"fraction": 0.02, "px": 0}, "to": {"fraction": 0.51, "px": 0}, "startedAt": 1700000000000, "duration": 2, "steps": [0.25]}
+```
+
+`from` and `to` are the ends in the Player units the property's plain value uses (a colour as `#rrggbb`), `startedAt` the epoch ms the change started from, `duration` seconds, and `steps`, present only for a `by`, the share of the change each step covers, one per colour channel. The Player draws it on its own frames from `startedAt`, so a late joiner shows it where it is, and snaps to the next plain value.
+
 ### Focus
 
 The Engine owns Focus; the Player simply renders the highlight from each node's retained `…/{node}/focus` topic ([ADR: per-node-topics](../adr/per-node-topics.md)):

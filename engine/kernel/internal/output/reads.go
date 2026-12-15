@@ -56,6 +56,11 @@ func nodeValues(v view.Presentation, n *document.Node) map[string]any {
 	if !resolved {
 		return values
 	}
+	for name, held := range v.InstanceValues(n.Path) {
+		if c, ok := held.Change(); ok && c.Running() && !slices.Contains(sentProperties, name) {
+			values[name] = changePayload(c, typedValue(name, c.From.Text()), typedValue(name, c.To.Text()))
+		}
+	}
 	for name, value := range PresentationProperties(v, n.Path) {
 		values[name] = value
 	}

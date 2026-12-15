@@ -46,6 +46,10 @@ func (call *session) openRequest(req boundary.Request) (boundary.Request, bounda
 		at = r.Due
 		cause.Timer = &boundary.TimerRef{Timer: "link-delay", Owner: r.Link}
 		req = boundary.LinkDelayElapsed{}
+	case boundary.GradualDue:
+		at = r.Due
+		cause.Timer = &boundary.TimerRef{Timer: "gradual-attribution", Owner: r.Path + "#" + string(r.Property)}
+		req = boundary.GradualAttributionElapsed{}
 	case boundary.ContentDue:
 		at = r.Due
 		cause.Timer = &boundary.TimerRef{Timer: r.Timer, Owner: r.Owner}

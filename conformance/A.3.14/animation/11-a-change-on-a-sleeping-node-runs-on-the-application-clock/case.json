@@ -1,0 +1,12 @@
+{
+  "behaviour": "A Gradual attribution on a node not presented runs on the application's clock, and a start meanwhile takes the value of that moment and goes on changing",
+  "norm": [
+    {"clause": "A.4.2.6", "page": "182", "assertion": "Assigning a value moves the attribution event to occurring and, after the attribution is completed, back to sleeping"},
+    {"clause": "A.3.14", "page": "141", "assertion": "The project reads a Gradual attribution on a sleeping node as running on the application's clock, a start taking it where it is (#307)"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"box": {"events": {"attribution:transparency": "occurring"}}}},
+    {"at": 1, "input": {"start": "box"}, "state": {"box": {"state": "occurring", "properties": {"transparency": "0.5"}}}, "outputs": {"box": {"action": "start", "properties": {"transparency": {"from": 0, "to": 1, "startedAt": 0, "duration": 2}}}}},
+    {"at": 2, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "occurrences": {"attribution:transparency": 1}, "properties": {"transparency": "1"}}}, "outputs": {"box": {"properties": {"transparency": 1}}}}
+  ]
+}

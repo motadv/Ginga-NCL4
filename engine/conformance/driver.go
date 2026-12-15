@@ -437,6 +437,17 @@ func observedValue(v any) any {
 	switch v := v.(type) {
 	case boundary.Length:
 		return lengthString(v)
+	case boundary.Change:
+		change := map[string]any{"from": observedValue(v.From), "to": observedValue(v.To),
+			"startedAt": v.StartedAt.Sub(epoch).Seconds(), "duration": float64(v.Duration)}
+		if v.Steps != nil {
+			steps := make([]any, len(v.Steps))
+			for i, step := range v.Steps {
+				steps[i] = step
+			}
+			change["steps"] = steps
+		}
+		return change
 	case int:
 		return float64(v)
 	case []string:

@@ -285,9 +285,12 @@ func parseFontFamily(value string) ([]string, error) {
 
 // Value is a property value as written, with the reading its rule gave it, so no reader parses it again.
 type Value struct {
-	text   string
-	parsed any
-	ruled  bool
+	text     string
+	parsed   any
+	ruled    bool
+	property string
+	// change holds a Gradual attribution, whose text and reading are where it goes; At reads it at an instant.
+	change *Change
 }
 
 // Ruled is the one place text gets its reading, so no reader of the value parses it again.
@@ -296,7 +299,7 @@ func Ruled(element Element, name, text string) (Value, error) {
 	if err != nil {
 		return Value{}, err
 	}
-	return Value{text: text, parsed: parsed, ruled: true}, nil
+	return Value{text: text, parsed: parsed, ruled: true, property: name}, nil
 }
 
 func (v Value) Text() string { return v.text }

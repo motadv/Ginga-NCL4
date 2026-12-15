@@ -39,3 +39,4 @@ We keep the ADR set deliberately small and high-signal. A choice becomes an ADR 
 | [nested-ncl-documents](../adr/nested-ncl-documents.md) | Execute embedded NCL documents as nested Kernel states stepped synchronously inside the parent's Reaction. | Kernel, wire |
 | [void](../adr/void.md) | Treat dangling references as reaching Void rather than failing silently; removals delete only what they explicitly name. | Parser, Kernel, editing, wire |
 | [diagnostics](../adr/diagnostics.md) | Use one structured Diagnostic shape from a closed catalog of Codes, logged by severity and attached to Metrics. | Kernel, Parser, Shell |
+| [gradual-attribution](../adr/gradual-attribution.md) | Hold a set with `duration` as a value worked out from time, so only its start and end are Reactions; the wire carries the change and the Player draws it. | Kernel, wire, Player |

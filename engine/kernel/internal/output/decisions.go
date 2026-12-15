@@ -57,6 +57,11 @@ func transitionEntry(v view.Presentation, kernel view.Kernel, r boundary.Transit
 			entry.From = r.Playhead.Position
 		}
 	case document.EventTypeAttribution:
+		// A Gradual attribution's pause, resume, stop, abort and end each move the value the wire holds (ADR gradual-attribution).
+		if r.Action != document.Start && r.Event.Anchor != document.CurrentTimeAnchor && n != nil && n.Media != nil && !n.Media.Imperative() {
+			entry.Ask = boundary.ActionSet
+			break
+		}
 		if r.Action != document.Start || r.Origin != boundary.TransitionCommanded {
 			break
 		}

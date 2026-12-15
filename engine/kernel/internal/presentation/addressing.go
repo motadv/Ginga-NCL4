@@ -129,7 +129,7 @@ func (c *Control) applyActionRequest(request boundary.ActionRequest) error {
 				return nil
 			}
 			return c.reading(node, name, "set", func(a document.AddressedAnchor) error {
-				c.performSetLogged(facts, a, value, request.Repetitions, request.RepeatDelay, route)
+				c.performSetLogged(facts, a, value, request.Repetitions, request.RepeatDelay, changeSpan{request.Duration, request.By}, route)
 				return nil
 			})
 		}

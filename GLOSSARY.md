@@ -238,6 +238,10 @@ _Avoid_: validator, property type, constraint
 A property value as the runtime model holds it: its text as written and the reading its Property rule gave it, made once when a Presentation instance holds the value (its Start values when it begins, or a set), so no reader parses it again. Text that breaks its writer's rule, which no stage checked, is held unruled, as text with no reading.
 _Avoid_: typed value, typed property, parsed property
 
+**Gradual attribution**:
+A set whose `duration` spreads the change of one property's value over that period, linearly or in steps of `by`, while its attribution event is occurring (A.3.14 pp.141–142, A.4.2.6 p.182). Its value at any moment is worked out from that moment, never stored step by step, so only its start and its end are transitions. Only a property whose Property rule reads numbers, colours or a List property of them changes gradually; any other set is instant.
+_Avoid_: animation, tween, transition, ramp
+
 ## Links
 
 **Link**:
@@ -313,7 +317,7 @@ _Avoid_: end time, duration
 
 **Transition effect**:
 A visual effect a descriptor's `transIn` or `transOut` applies to one media as its presentation begins or ends, mixing the media with what is behind it (A.3.15).
-_Avoid_: transition (alone, that is an Event transition), effect, animation (A.3.14 is a different API)
+_Avoid_: transition (alone, that is an Event transition), effect, animation (A.3.14's Gradual attribution is a different API)
 
 **Transition tail**:
 A transOut that plays after the active duration has ended, because the end could not be foreseen. It is display only: the presentation Event is already sleeping.

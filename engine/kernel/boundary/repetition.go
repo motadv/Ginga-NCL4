@@ -9,6 +9,9 @@ type (
 	RestartAssign struct {
 		Anchor document.Anchor
 		Value  string
+		// A Gradual attribution repeats once its change ends, each repetition from the value the property holds then.
+		Duration Seconds
+		By       string
 	}
 	RestartAnchor struct{ Anchor document.Anchor }
 	RestartNode   struct{}

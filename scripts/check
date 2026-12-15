@@ -9,14 +9,50 @@ cd "$root"
 install() { [ "$1/package-lock.json" -ot "$1/node_modules/.package-lock.json" ] || (cd "$1" && npm ci --silent --no-audit --no-fund); }
 gofmt_clean() { test -z "$(gofmt -l "$1")" || { gofmt -l "$1"; echo "gofmt: files above need formatting"; exit 1; }; }
 
-gofmt_clean engine
-(cd engine && go vet ./... && go test ./...)
-(cd engine && go test -count=1 ./structure)
-(cd engine && go test -count=1 ./conformance) # cases live outside the module, so the test cache misses their edits
-install player
-(cd player && npm test --silent && npm run -s build)
-gofmt_clean platform/launcher
-(cd platform/launcher && go vet ./... && go test ./...)
-install e2e
-scripts/e2e --check
-(cd e2e && npm test --silent)
+check_engine() {
+	gofmt_clean engine
+	(
+		cd engine
+		go vet ./...
+		# structure and conformance read files outside their packages, so run them uncached once instead of twice.
+		mapfile -t cached_pkgs < <(go list ./... | grep -vE '^ncl4/engine/(structure|conformance)$')
+		go test "${cached_pkgs[@]}"
+		go test -count=1 ./structure ./conformance
+	)
+}
+
+check_player() {
+	install player
+	(cd player && npm test --silent && npm run -s build)
+}
+
+check_launcher() {
+	gofmt_clean platform/launcher
+	(cd platform/launcher && go vet ./... && go test ./...)
+}
+
+check_e2e() {
+	install e2e
+	scripts/e2e --check
+	(cd e2e && npm test --silent)
+}
+
+# Run the independent checks in parallel, buffering each group's output so lines do not interleave.
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+groups=(engine player launcher e2e)
+pids=()
+for g in "${groups[@]}"; do
+	("check_$g") >"$tmp/$g.log" 2>&1 &
+	pids+=($!)
+done
+
+status=0
+for i in "${!groups[@]}"; do
+	g="${groups[$i]}"
+	if ! wait "${pids[$i]}"; then
+		status=1
+	fi
+	cat "$tmp/$g.log"
+done
+exit "$status"

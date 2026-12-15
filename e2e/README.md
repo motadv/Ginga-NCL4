@@ -5,11 +5,13 @@ End-to-end tests: each **Scenario** drives the real stack (the Engine, the broke
 ## Quick start
 
 ```bash
-scripts/e2e                            # run every enabled Scenario
+scripts/e2e                            # run every enabled non-tv-* Scenario
+scripts/e2e --all                      # run every enabled Scenario, including tv-*
+scripts/e2e -s 'tv-*'                  # run the tv-* Scenarios (or: make e2e-tv)
 scripts/e2e -s focus/03                # run one Scenario
 scripts/e2e --pace normal -s tv-shopping  # run headless at Normal's pace
 scripts/e2e --check                    # validate Scenarios without the stack or browser
-scripts/e2e --save-baseline             # run and save a Baseline for the full suite
+scripts/e2e --all --save-baseline      # run and save a Baseline for the full suite
 scripts/e2e --trace focus/03           # run one Scenario and record the Engine's execution trace
 ```
 
@@ -46,8 +48,11 @@ Every run also plays an inaudible tone, from a page of its own or from the watch
 
 | Flag | Does |
 | --- | --- |
-| *(none)* | Runs every Scenario but the disabled ones. |
+| *(none)* | Runs every enabled non-`tv-*` Scenario (using parallel workers locally). |
+| `--all` | Includes the `tv-*` Scenarios in an unwatched run (used by PR CI and `make e2e ALL=1`). |
 | `-s <sel>…` | Runs only the Scenarios you select. A selector is an id (`focus/03`), a name (`focus/back-and-forth`), a whole bundle (`focus`), or a glob over those (`'tv-*'`, `*/01`; quote it so the shell does not expand it). Give several at once or repeat the flag. A selector that matches nothing stops the run. A bundle or a pattern leaves out its disabled Scenarios; an id or a name runs a disabled one anyway. |
+| `-j <n>` | Runs up to `n` Scenarios in parallel across isolated Engine+Launcher workers sharing the broker and Player. Defaults to parallel locally (up to 4) and 1 in CI, `-w`, `--pace`, `--save-baseline` and `--trace`. |
+| `--shard <k>/<N>` | Runs deterministic slice `k` of `N` (balanced by estimated duration) for CI matrix jobs. |
 | `-w` | Watch mode: visible Chrome with the Player beside a control panel that replays each Scenario, shows every input and each check against its Watch instructions, and judges nothing. With no `-s`, plays the enabled `tv-*` Scenarios. |
 | `--pace <pace>` | Runs headless at `normal` (1.5 s before each input) or `fast` (0.3 s), writing `runs/latest/` and judging each check like any other run. Use it for a Scenario whose document runs on its own clock, where Fast can hide a window that Normal's pace shifts. Not with `-w`, `--check`, `--save-baseline` or `--trace`. |
 | `--check` | Checks every Scenario's steps and the object paths they name against the bundle's runtime tree, and exits 1 on any problem. |
@@ -111,8 +116,8 @@ Every run also plays an inaudible tone, from a page of its own or from the watch
 | `edit/15-restart-keeps-document-edit` | A restart keeping a broker's document-scoped edit and dropping a script's presentation-scoped one (Table A.38 p.171, D.5.6 p.386, ADR editing) |
 | `edit/16-service-adds-a-context-and-a-link` | A service adding a context whose media are placed by properties, a timed link starting it on an attribution, and its own key link starting the second media (A.3.6 p.119, A.3.9 Table A.23, A.3.18 Table A.29, A.3.22.2 Table A.38, D.5.6 p.387) |
 | `tv-poll/01-broadcaster-adds-a-live-poll` | The [live-broadcast poll](../docs/architecture/06-runtime.md#live-broadcast-poll-an-edit-from-the-transport) as one demo: a broadcaster adds a poll the App never had, with the starting link timed and the closing one bound to the question; the viewer answers YES on the TV; a broken update is refused whole; the transport pauses and resumes the show; the card leaves with the question (A.3.6 p.119, A.3.9 Table A.23, A.3.18 Table A.29, A.3.22.2 Table A.38, A.4.1 p.178, D.5.6 pp.386-387) |
-| `tv-shopping/12-viewer-shops-the-live-show` | The [NCLua-driven app](../docs/architecture/06-runtime.md#nclua-driven-app-a-script-holds-the-keys) as one demo: a viewer lets the SNEAKERS offer expire, opens the shop on LAMP, gets the empty-basket hint from GREEN, picks FOOTWEAR, buys SNEAKERS and LAMP, sees the carousel follow the show to SOFA, checks out with the total the script computes and closes the shop as the SOFA offer expires (A.3.6, A.3.9, A.3.13, A.4.2.6, A.4.5, D.4–D.5). The show moves at once until #307 is fixed |
-| `tv-shopping/13-show-shrinks-over-a-second` | The show shrinking into the corner as the shop opens and growing back as it closes, over the sets' 1 s `duration`; disabled until #307 (A.3.14 pp.141–142, A.3.9 p.133, A.3.6 p.119) |
+| `tv-shopping/12-viewer-shops-the-live-show` | The [NCLua-driven app](../docs/architecture/06-runtime.md#nclua-driven-app-a-script-holds-the-keys) as one demo: a viewer lets the SNEAKERS offer expire, opens the shop on LAMP, gets the empty-basket hint from GREEN, picks FOOTWEAR, buys SNEAKERS and LAMP, sees the carousel follow the show to SOFA, checks out with the total the script computes and closes the shop as the SOFA offer expires (A.3.6, A.3.9, A.3.13, A.4.2.6, A.4.5, D.4–D.5). |
+| `tv-shopping/13-show-shrinks-over-a-second` | The show shrinking into the corner as the shop opens and growing back as it closes, over the sets' 1 s `duration` (A.3.14 pp.141–142, A.3.9 p.133, A.3.6 p.119) |
 
 A failed step or an unexpected Player console error fails the Scenario. A console error whose source contains one of the Scenario's `expectedErrors`, such as the browser's 404 for a media the Scenario leaves missing on purpose, fails nothing. The harness alone decides each Scenario; `-w` replays it without judging and writes no result.
 

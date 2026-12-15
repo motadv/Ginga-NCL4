@@ -433,3 +433,64 @@ test('a watch replay skips captures, so it writes no files and holds before no c
         await rm(dir, { recursive: true, force: true });
     }
 });
+
+test('a check after a fractional-ms input decides at once when its Reaction lands in the same whole millisecond', async () => {
+    const edit = { id: 'e1', command: 'pauseDocument' };
+    const f = projectionFixture({
+        sink: {
+            edit: async () => f.clock.now() + 0.6,
+        },
+    });
+    const { run, clock, metric, topic } = f;
+    const executing = run.execute(seen([
+        { edit },
+        { expect: { 'show/menu/video1/focus': 'focused' } },
+        { expect: { editResults: { e1: { outcome: 'applied' } } } },
+    ]));
+    await flush();
+    const wholeMs = Math.floor(clock.now());
+    clock.advance(4);
+    run.record({ topic: topic(14), payload: JSON.stringify('focused'), at: clock.now(), retained: false });
+    run.record({ topic: `${f.doc}/edit/result`, payload: JSON.stringify({ id: 'e1', outcome: 'applied' }), at: clock.now(), retained: false });
+    metric(2, wholeMs, editMessage(f.doc, edit).topic);
+    const arrival = clock.now();
+    assert.deepEqual(await executing, { ok: true });
+    assert.deepEqual(decided(run), [arrival, arrival]);
+});
+
+test('an opening state expect after settle decides at once without waiting for the delivery horizon', async () => {
+    const f = projectionFixture();
+    const { run, clock, publication, metric } = f;
+    const settling = run.settle({ from: 0, bundle: 'demo', player: 'p1', openingCanvases: [] });
+    const stamp = clock.now();
+    clock.advance(3);
+    publication(14, 'focused');
+    metric(1, stamp, `${f.doc.slice(0, f.doc.indexOf('/demo'))}/display/p1`);
+    assert.deepEqual(await settling, { ok: true });
+    clock.advance(1);
+    const before = clock.now();
+    assert.deepEqual(await run.execute(seen([{ expect: { 'show/menu/video1/focus': 'focused' } }])), { ok: true });
+    assert.deepEqual(decided(run), [before]);
+});
+
+test('an opening never after settle keeps its full window from settle completion even when the last state was earlier', async () => {
+    const f = projectionFixture();
+    const { run, clock, publication, metric } = f;
+    const settling = run.settle({ from: 0, bundle: 'demo', player: 'p1', openingCanvases: ['canvas'] });
+    const stamp = clock.now();
+    clock.advance(5);
+    publication(14, 'focused');
+    metric(1, stamp, `${f.doc.slice(0, f.doc.indexOf('/demo'))}/display/p1`);
+    clock.advance(200);
+    run.observe({ kind: 'stage', change: 'draw', path: 'canvas', at: clock.now() });
+    assert.deepEqual(await settling, { ok: true });
+    const settledWall = clock.now();
+    const executing = run.execute(seen([{ never: { 'show/menu/video1/focus': 'selected' }, within: [0, 50] }]));
+    await flush();
+    clock.advance(50 + DELIVERY_HORIZON_MS - 1);
+    await flush();
+    assert.deepEqual(decided(run), []);
+    clock.advance(1);
+    assert.deepEqual(await executing, { ok: true });
+    assert.deepEqual(decided(run), [settledWall + 50 + DELIVERY_HORIZON_MS]);
+});

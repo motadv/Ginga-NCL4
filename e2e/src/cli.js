@@ -1,4 +1,5 @@
 import { mkdir, readFile, rm } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from './args.js';
@@ -7,8 +8,8 @@ import { checkCodecs } from './codecs.js';
 import { createRun, isAbortError } from './run.js';
 import { passed, runSuite } from './suite.js';
 import { buildSummary } from './summary.js';
-import { disabledLine, loadScenarios, selectScenarios, skipDisabled } from './scenarios.js';
-import { checkBundleServed, publishEdit, stackConfig, switchApp, upStack } from './stack.js';
+import { defaultRunScenarios, disabledLine, isTvScenario, loadScenarios, selectScenarios, shardScenarios, skipDisabled } from './scenarios.js';
+import { checkBundleServed, publishEdit, readCurrentApp, stackConfig, startWorkers, switchApp, upStack } from './stack.js';
 import { now, openTap } from './tap.js';
 import { compareBaseline, revision, saveBaseline, writeOutputs } from './outputs.js';
 import { measurePaths } from './segments.js';
@@ -25,32 +26,62 @@ const e2e = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repo = join(e2e, '..');
 
 async function main(args) {
-    const { select, watch, pace, check, saveBaseline: save, trace } = parseArgs(args);
-    const all = await loadScenarios(join(e2e, 'scenarios'));
-    const selected = watch && !select ? defaultWatchScenarios(all) : selectScenarios(all, select);
+    const { select, watch, pace, check, saveBaseline: save, trace, all: includeAll, shard, jobs } = parseArgs(args);
+    const loaded = await loadScenarios(join(e2e, 'scenarios'));
+    let selected;
+    let skippedTv = false;
+    if (check) {
+        selected = selectScenarios(loaded, select);
+        return checkSuite(selected);
+    }
+    if (watch) {
+        selected = !select ? defaultWatchScenarios(loaded) : selectScenarios(loaded, select);
+    } else if (select) {
+        selected = selectScenarios(loaded, select);
+    } else if (includeAll) {
+        selected = loaded;
+    } else {
+        selected = defaultRunScenarios(loaded);
+        skippedTv = loaded.some(isTvScenario);
+    }
     if (watch && !select && !selected.length) {
         console.log('e2e: no tv-* Scenario is enabled yet, so there is nothing to watch; name one with -s');
         return 0;
     }
-    if (check) return checkSuite(selected);
     if (trace && selected.length !== 1) throw new Error(`--trace records one Scenario, and '${select[0]}' matches ${selected.length}`);
-    const { scenarios, skipped } = skipDisabled(selected, select);
+    const { scenarios: enabled, skipped } = skipDisabled(selected, select);
+    const scenarios = shard ? shardScenarios(enabled, shard.index, shard.total) : enabled;
     const problems = checkScenarios(scenarios, {});
     if (problems.length) throw new Error(problems.join('\n'));
+    if (skippedTv) console.log("e2e: skipping tv-* Scenarios by default (use --all, -s 'tv-*' or 'make e2e-tv' to run them)");
     if (skipped.length) console.log(['WARNING: skipping disabled Scenarios:', ...skipped.map(disabledLine)].join('\n'));
     if (!scenarios.length) {
         console.log('e2e: every selected Scenario is disabled, so none ran; name one with -s to run it anyway');
         return 0;
     }
+    if (shard) console.log(`e2e: shard ${shard.index}/${shard.total} (${scenarios.length} Scenario${scenarios.length === 1 ? '' : 's'}).`);
     if (pace) console.log(`e2e: ${pace[0].toUpperCase() + pace.slice(1)} pace, ${PACES[pace] / 1000} s before each input.`);
+
+    const workerCount = resolveJobs({ watch, trace, save, pace, jobs, count: scenarios.length });
+    if (workerCount > 1) console.log(`e2e: running ${scenarios.length} Scenarios across ${workerCount} parallel workers.`);
+
     const config = stackConfig(repo);
     const chrome = await launchChrome({ watch });
     const runsDir = watch ? undefined : join(e2e, 'runs', 'latest');
     const traceFile = runsDir && join(runsDir, TRACE_FILE);
     const metadata = watch ? undefined : revision(repo);
-    const runs = [];
+    let runs = [];
     let summary;
     let recording;
+    let workers = { configs: [config], close: async () => {} };
+    let initialApp;
+    let shouldRestoreApp = false;
+    let abortedSignal;
+    const stopController = new AbortController();
+    const stopOnSignal = (name) => {
+        abortedSignal = name;
+        stopController.abort();
+    };
     try {
         await preflight(chrome, scenarios);
         await upStack(repo);
@@ -62,9 +93,14 @@ async function main(args) {
                 scenarios,
                 control,
                 clock: realClock,
-                runScenario: (scenario, { watch: watched }) => playScenario(scenario, config, chrome, undefined, { watch: watched }),
+                runScenario: (scenario, { watch: watched }) => playScenario(scenario, config, chrome, undefined, { watch: watched, restoreEach: true }),
             });
         }
+        for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, stopOnSignal);
+        initialApp = await readCurrentApp(config);
+        shouldRestoreApp = true;
+        if (initialApp) await switchApp(config, '');
+        workers = await startWorkers(repo, config, workerCount);
         await rm(runsDir, { recursive: true, force: true });
         if (trace) {
             await mkdir(runsDir, { recursive: true });
@@ -72,18 +108,27 @@ async function main(args) {
         }
         const suite = await runSuite({
             scenarios,
-            runScenario: async (scenario) => {
+            concurrency: workerCount,
+            signal: stopController.signal,
+            runScenario: async (scenario, workerIndex) => {
+                const workerConfig = workers.configs[workerIndex];
                 const folder = `${scenario.bundle}-${scenario.name}`;
-                const run = await playScenario(scenario, config, chrome, join(runsDir, folder), { pace });
+                const run = await playScenario(scenario, workerConfig, chrome, join(runsDir, folder), { pace, restoreEach: false, signal: stopController.signal });
                 await writeRun(join(runsDir, folder), run);
-                runs.push(run);
                 console.log(`${passed(run) ? 'pass' : 'FAIL'} ${scenario.id} ${scenario.name}${run.result.ok ? '' : `: ${run.result.reason}`}`);
                 return run;
             },
         });
+        runs = suite.runs;
         summary = buildSummary({ runs, skipped, outputDir: runsDir });
+        if (abortedSignal) return abortedSignal === 'SIGINT' ? 130 : 143;
         return suite.code;
     } finally {
+        for (const sig of ['SIGINT', 'SIGTERM']) process.off(sig, stopOnSignal);
+        await workers.close().catch(() => {});
+        if (shouldRestoreApp && initialApp !== undefined) {
+            await switchApp(config, initialApp).catch((err) => console.error(`e2e: could not restore '${initialApp}': ${err.message}`));
+        }
         await chrome.close().catch(() => {});
         if (recording) {
             await recording.stop().then(
@@ -91,15 +136,15 @@ async function main(args) {
                 (err) => console.log(`WARNING: the trace was not recorded: ${err.message}`),
             );
         }
-        if (metadata) {
+        if (metadata && !abortedSignal) {
             const segments = runs.flatMap((run) => measurePaths(run, {
-                doc: config.docPrefix(run.bundle), svc: config.servicePrefix, displayTopic: config.displayTopic,
+                doc: run.config.docPrefix(run.bundle), svc: run.config.servicePrefix, displayTopic: run.config.displayTopic,
             }));
             const outputs = await writeOutputs(runsDir, runs, segments, metadata);
             const baseline = join(e2e, 'baseline');
             console.log(`\n${await compareBaseline(baseline, outputs, metadata.host)}`);
             if (save && runs.length === scenarios.length) {
-                await saveBaseline(baseline, outputs, { keepOthers: Boolean(select) });
+                await saveBaseline(baseline, outputs, { keepOthers: Boolean(select) || !includeAll });
                 console.log(`Saved Baseline for ${runs.length} Scenario${runs.length === 1 ? '' : 's'}: ${baseline}`);
             } else if (save) {
                 console.log(`Baseline not saved: ${scenarios.length - runs.length} of ${scenarios.length} Scenarios did not run.`);
@@ -108,6 +153,13 @@ async function main(args) {
         // Last, so a tail of the output always shows the verdict.
         if (summary) console.log(`\n${summary}`);
     }
+}
+
+function resolveJobs({ watch, trace, save, pace, jobs, count }) {
+    if (watch || trace || save || pace || count <= 1) return 1;
+    if (jobs !== undefined) return Math.min(jobs, count);
+    if (process.env.CI) return 1;
+    return Math.min(4, Math.max(1, Math.floor(availableParallelism() / 2)), count);
 }
 
 async function checkSuite(scenarios) {
@@ -143,7 +195,7 @@ async function preflight(chrome, scenarios) {
     }
 }
 
-async function playScenario(scenario, config, chrome, dir, { watch, pace } = {}) {
+async function playScenario(scenario, config, chrome, dir, { watch, pace, restoreEach = true, signal } = {}) {
     const { bundle } = scenario;
     const startedAt = now();
     let tap;
@@ -159,6 +211,7 @@ async function playScenario(scenario, config, chrome, dir, { watch, pace } = {})
     const run = createRun({
         clock: realClock,
         sink,
+        signal,
         expectedErrors: scenario.expectedErrors,
         vars: { svc: config.servicePrefix, doc: config.docPrefix(bundle) },
         ...(watch && watch.runOptions()),
@@ -210,8 +263,9 @@ async function playScenario(scenario, config, chrome, dir, { watch, pace } = {})
         await player?.close().catch(() => {});
         try {
             if (switched) {
-                run.observe({ kind: 'restore-request', at: now(), app: activeApp });
-                await switchApp(config, activeApp);
+                const target = restoreEach ? activeApp : '';
+                run.observe({ kind: 'restore-request', at: now(), app: target });
+                await switchApp(config, target);
                 await tap.sync();
             }
         } catch (err) {
@@ -222,7 +276,7 @@ async function playScenario(scenario, config, chrome, dir, { watch, pace } = {})
         }
     }
     return {
-        scenario: scenario.id, name: scenario.name, bundle, tests: scenario.tests, steps: scenario.steps,
+        scenario: scenario.id, name: scenario.name, bundle, config, tests: scenario.tests, steps: scenario.steps,
         startedAt, endedAt: now(), foundApp: activeApp, result: result ?? { ok: true },
         timeline: run.timeline, probes: run.probes,
     };

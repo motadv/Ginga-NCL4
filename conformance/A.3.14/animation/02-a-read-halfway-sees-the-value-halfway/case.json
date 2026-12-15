@@ -1,0 +1,14 @@
+{
+  "behaviour": "A set with duration holds a value worked out from the moment it is read: halfway, its state, the Player's change and a $ value read all see the value halfway",
+  "norm": [
+    {"clause": "A.3.14", "page": "141", "assertion": "A change of a property value can occur over a period declared by the duration attribute"},
+    {"clause": "A.3.9", "page": "133", "assertion": "A $anyName value is the value of the property bound to anyName when the set is made"},
+    {"clause": "A.3.14", "page": "142", "assertion": "The project reads a Gradual attribution's value from the instant a reader asks, and sends the Player one change it draws (#307)"}
+  ],
+  "steps": [
+    {"input": {"start": "box"}},
+    {"input": {"start": "go"}, "state": {"box": {"events": {"attribution:transparency": "occurring"}}}, "outputs": {"box": {"properties": {"transparency": {"from": 0, "to": 1, "startedAt": 0, "duration": 2}}}}},
+    {"at": 1, "input": {"start": "probe"}, "state": {"box": {"properties": {"transparency": "0.5"}}, "copy": {"properties": {"transparency": "0.5"}}}},
+    {"at": 2, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "occurrences": {"attribution:transparency": 1}, "properties": {"transparency": "1"}}}, "outputs": {"box": {"properties": {"transparency": 1}}}}
+  ]
+}

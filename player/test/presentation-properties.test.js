@@ -1,7 +1,8 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-import { applyProperties, missingProperties } from '../src/presentation-properties.js';
+import { applyProperties, changeAt, missingProperties } from '../src/presentation-properties.js';
 
 const properties = { left: { fraction: 0.1, px: 0 }, top: { fraction: 0, px: 20 },
     width: { fraction: 0.5, px: 0 }, height: { fraction: 1, px: -130 },
@@ -118,4 +119,41 @@ test('a content without a text target ignores the Text properties', () => {
     const e = el();
     applyProperties(e, { fontColor: 'red', style: 'a.css', background: 'transparent' });
     assert.deepEqual(e.style, { backgroundColor: 'transparent' });
+});
+
+// A.3.14 pp.141–142: a Gradual attribution arrives as one change the Player draws from its start instant (ADR gradual-attribution).
+test('a change is drawn where it is at the moment of the frame', () => {
+    const slide = { from: { fraction: 0.02, px: 0 }, to: { fraction: 0.51, px: 0 }, startedAt: 10_000, duration: 2 };
+    assert.deepEqual(changeAt(slide, 10_000), { fraction: 0.02, px: 0 });
+    assert.equal(changeAt(slide, 11_000).fraction.toFixed(3), '0.265');
+    assert.deepEqual(changeAt(slide, 15_000), { fraction: 0.51, px: 0 });
+    assert.equal(changeAt({ from: '#000000', to: '#ffffff', startedAt: 0, duration: 2 }, 1000), '#808080');
+});
+
+test('a change by steps moves in whole steps of each channel', () => {
+    const fade = { from: 0, to: 1, startedAt: 0, duration: 2, steps: [0.25] };
+    assert.equal(changeAt(fade, 900), 0.25);
+    assert.equal(changeAt(fade, 1900), 0.75);
+    assert.equal(changeAt(fade, 2000), 1);
+    assert.equal(changeAt({ from: '#000000', to: '#ff8000', startedAt: 0, duration: 2, steps: [64 / 255, 0.5, 1] }, 1200), '#804000');
+});
+
+test('a plain value after a change takes its place at once', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 10_000 });
+    const e = el();
+    applyProperties(e, { left: { from: { fraction: 0, px: 0 }, to: { fraction: 0.5, px: 0 }, startedAt: 9_000, duration: 2 } });
+    assert.equal(e.style.left, '25%');
+    t.mock.timers.tick(500);
+    assert.equal(e.style.left, '37.5%');
+    applyProperties(e, { left: { fraction: 0.4, px: 0 } });
+    t.mock.timers.tick(1000);
+    assert.equal(e.style.left, '40%');
+});
+
+test('the Engine\'s change example is drawn in whole steps from its start instant', () => {
+    const example = JSON.parse(readFileSync(new URL('../../engine/wire/testdata/change.json', import.meta.url), 'utf8'));
+    const share = (at) => changeAt(example, example.startedAt + at).fraction;
+    assert.equal(share(400).toFixed(4), '0.0200');
+    assert.equal(share(1000).toFixed(4), '0.2650');
+    assert.equal(share(2000).toFixed(4), '0.5100');
 });

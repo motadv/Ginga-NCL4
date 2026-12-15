@@ -1,0 +1,15 @@
+{
+  "behaviour": "Each repetition of a Gradual attribution is a new change from the value the property holds when it starts, so a repetition to the value already reached holds it",
+  "norm": [
+    {"clause": "A.3.9", "page": "133", "assertion": "The repeat attribute repeats the action after repeatDelay"},
+    {"clause": "A.3.14", "page": "141", "assertion": "The project reads each repetition of a Gradual attribution as a new change, from the value the property holds then (#307)"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}},
+    {"at": 0.5, "state": {"box": {"properties": {"transparency": "0.5"}}}},
+    {"at": 1, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "occurrences": {"attribution:transparency": 1}, "properties": {"transparency": "1"}}}},
+    {"at": 2, "state": {"box": {"events": {"attribution:transparency": "occurring"}, "properties": {"transparency": "1"}}}},
+    {"at": 2.5, "state": {"box": {"events": {"attribution:transparency": "occurring"}, "properties": {"transparency": "1"}}}},
+    {"at": 3, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "occurrences": {"attribution:transparency": 2}, "properties": {"transparency": "1"}}}}
+  ]
+}

@@ -77,12 +77,19 @@ func (s *State) transitioned(v view.Presentation, r boundary.Transitioned) {
 			}
 		}
 	}
-	consumes := (r.Event.EventType == document.EventTypeAttribution && r.Transition == document.TransitionStarts) ||
+	at := slotOf(r.Path, r.Event)
+	if r.Event.EventType == document.EventTypeAttribution && r.Transition == document.TransitionAborts {
+		if rep, ok := s.repeats[at]; ok && rep.event == r.Event {
+			rep.repetitions = 0
+			s.repeats[at] = rep.dropped()
+		}
+		return
+	}
+	consumes := (r.Event.EventType == document.EventTypeAttribution && s.attributionEnds(v, r)) ||
 		(r.Event.EventType == document.EventTypePresentation && r.Transition == document.TransitionStops && s.isMainEvent(v, r.Path, r.Event))
 	if !consumes {
 		return
 	}
-	at := slotOf(r.Path, r.Event)
 	rep, ok := s.repeats[at]
 	if !ok || rep.event != r.Event || rep.repetitions == 0 || rep.restart == nil || rep.pending {
 		return
@@ -92,6 +99,19 @@ func (s *State) transitioned(v view.Presentation, r boundary.Transitioned) {
 	}
 	rep.pending, rep.due = true, v.Now().Add(rep.delay.Duration())
 	s.repeats[at] = s.queuedNow(v, rep)
+}
+
+// attributionEnds says the set is done, so its next repetition may wait: at its starts, or at the stops of a Gradual attribution's change (A.4.2.6 p.182).
+func (s *State) attributionEnds(v view.Presentation, r boundary.Transitioned) bool {
+	assign, _ := s.repeats[slotOf(r.Path, r.Event)].restart.(boundary.RestartAssign)
+	gradual := assign.Duration > 0
+	switch r.Transition {
+	case document.TransitionStarts:
+		return !gradual || v.FiresThrough(r.Path, r.Event)
+	case document.TransitionStops:
+		return gradual
+	}
+	return false
 }
 
 func (s *State) isMainEvent(v view.Presentation, path string, key document.EventKey) bool {

@@ -21,9 +21,9 @@ type Trigger struct {
 
 // Triggered resumes at candidate Next, so each Link's condition sees what earlier Links caused (one-ordered-reaction).
 type Triggered struct {
-	Trigger Trigger
-	Next    int
-	Since   uint64
+	Trigger     Trigger
+	Next        int
+	DropsBefore uint64
 }
 
 type Recognized struct {

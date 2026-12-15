@@ -22,4 +22,7 @@ type Kernel interface {
 	Anchor(path, anchor string) string
 
 	Assess(object, property string) (string, bool)
+
+	// Screen is the Player's screen in pixels, which lengths written in different units resolve against.
+	Screen() (width, height int, ok bool)
 }

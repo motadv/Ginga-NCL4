@@ -170,7 +170,7 @@ func evalComposite(cr *document.CompositeRule, settingsPath string, reader prope
 	if len(cr.Rules) == 0 && len(cr.CompositeRules) == 0 {
 		return false
 	}
-	or := cr.Operator == "or"
+	or := cr.Operator == document.OperatorOr
 	for i := range cr.Rules {
 		if v := evalSimpleRule(&cr.Rules[i], settingsPath, reader); v == or {
 			return v

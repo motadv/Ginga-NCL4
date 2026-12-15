@@ -167,6 +167,8 @@ func (c *Control) Handle(req boundary.Request) []boundary.Request {
 		if rt := c.existingHandle(c.state.nodes[r.Path]); rt != nil {
 			rt.lambdaSilent = true
 		}
+	case boundary.EndGradualAttribution:
+		c.endGradual(r)
 	case boundary.ContentRestart:
 		c.restart(facts, r)
 	case boundary.ContentSeekTaken:

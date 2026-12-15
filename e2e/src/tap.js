@@ -2,9 +2,12 @@ import mqtt from 'mqtt';
 
 export const now = () => performance.timeOrigin + performance.now();
 
+let nextTap = 0;
+
 export async function openTap(url, onMessage) {
-    const client = await mqtt.connectAsync(url, { clientId: `ncl-e2e-${process.pid}`, reconnectPeriod: 0 });
-    const barrier = `ncl-e2e/${process.pid}/barrier`;
+    const id = `${process.pid}-${++nextTap}`;
+    const client = await mqtt.connectAsync(url, { clientId: `ncl-e2e-${id}`, reconnectPeriod: 0 });
+    const barrier = `ncl-e2e/${id}/barrier`;
     let release = null;
     client.on('message', (topic, payload, packet) => {
         const at = now();

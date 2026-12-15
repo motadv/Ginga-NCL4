@@ -1,7 +1,6 @@
 package presentation
 
 import (
-	"maps"
 	"time"
 
 	"ncl4/engine/kernel/boundary"
@@ -112,8 +111,8 @@ func anyPresentationActiveIn(src runtimeSource, nodes map[string]*document.Node,
 	return false
 }
 
-func propertyValueOf(src runtimeSource, n *document.Node, forecast descriptorForecast, name string) string {
-	return propertyStoreOf(runtimeDataOf(src, n), n, forecast).Value(name)
+func propertyValueOf(src runtimeSource, n *document.Node, forecast descriptorForecast, now time.Time, name string) string {
+	return propertyStoreOf(runtimeDataOf(src, n), n, forecast, now).Value(name)
 }
 
 func (r *reading) Root() *document.Node {
@@ -229,7 +228,7 @@ func (r *reading) Property(path, name string) string {
 
 func (r *reading) Values(path string) map[string]string {
 	if n := r.Node(path); n != nil {
-		return propertyStoreOf(runtimeDataOf(r.state, n), n, r.forecast).Snapshot()
+		return propertyStoreOf(runtimeDataOf(r.state, n), n, r.forecast, r.nowTime()).Snapshot()
 	}
 	return map[string]string{}
 }
@@ -326,7 +325,7 @@ func (r *reading) readAt(componentPath, name string) (document.AddressedAnchor, 
 }
 
 func (r *reading) property(n *document.Node, name string) string {
-	return propertyValueOf(r.state, n, r.forecast, name)
+	return propertyValueOf(r.state, n, r.forecast, r.nowTime(), name)
 }
 
 func (r *reading) assess(a document.AddressedAnchor) (string, bool) {
@@ -378,11 +377,12 @@ func (r *reading) InstanceValues(path string) map[string]propertyrule.Value {
 	if member == nil {
 		return map[string]propertyrule.Value{}
 	}
-	store := propertyStoreOf(runtimeDataOf(r.state, member), member, r.forecast)
-	if valuesBegun(member, r.state.nodeData(member)) {
-		return maps.Clone(store.values.assigned)
+	store := propertyStoreOf(runtimeDataOf(r.state, member), member, r.forecast, r.nowTime())
+	held := store.values.assigned
+	if !valuesBegun(member, r.state.nodeData(member)) {
+		held = store.startHeld(r.startingMembers(member))
 	}
-	return heldValues(store.StartValues(r.startingMembers(member)))
+	return store.runningOrReached(held)
 }
 
 func (r *reading) startingMembers(node *document.Node) []*document.Node {
@@ -415,8 +415,8 @@ func (r *reading) switchesChoosing(member *document.Node) (switches []*document.
 	return switches, true
 }
 
-func propertyStoreOf(data *nodeRuntime, n *document.Node, forecast descriptorForecast) propertyStore {
-	return propertyStore{values: &data.instance.values, node: n, reuse: n.Group, forecast: forecast}
+func propertyStoreOf(data *nodeRuntime, n *document.Node, forecast descriptorForecast, now time.Time) propertyStore {
+	return propertyStore{values: &data.instance.values, node: n, reuse: n.Group, forecast: forecast, now: now}
 }
 
 func (r *reading) MainEvent(path string) document.Anchor {

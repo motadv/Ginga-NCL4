@@ -1,0 +1,11 @@
+{
+  "behaviour": "A start after a sleeping seek counts one occurrence for an area that ends within the Offset-time, with no notification",
+  "norm": [
+    {"clause": "A.4.2.1", "page": "180", "assertion": "Monitored events ending after the main event's beginning-time but before beginning-time plus offset-time have their occurrences incremented, but their starts and stops transitions cannot be notified"},
+    {"clause": "A.4.2.11", "page": "184", "assertion": "The currentTime property expresses the playback time of a media node; a set before presenting sets the offset-time the next start begins at"}
+  ],
+  "steps": [
+    {"input": {"set": "v", "interface": "currentTime", "value": "3"}},
+    {"at": 1, "input": {"start": "v"}, "state": {"v": {"state": "occurring", "events": {"presentation:skipped": "sleeping"}, "occurrences": {"presentation:skipped": 1}}, "skippedEnded": {"state": "sleeping"}}}
+  ]
+}

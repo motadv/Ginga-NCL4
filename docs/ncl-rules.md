@@ -655,8 +655,8 @@ Module CausalConnectorFunctionality. Source: A.3.9 Table A.7 p.102.
 | `eventType` | text |  |
 | `key` | text |  |
 | `user` | text |  |
-| `transition` | text |  |
 | `role` | text | yes (A.3.9 p.128) |
+| `transition` | transition |  |
 | `delay` | time |  |
 | `min` | min |  |
 | `max` | max |  |
@@ -717,11 +717,11 @@ Module CausalConnectorFunctionality. Source: A.3.9 Table A.7 p.102.
 | Attribute | Value | Required |
 |---|---|---|
 | `eventType` | text |  |
-| `actionType` | text |  |
 | `value` | text |  |
 | `repeat` | text |  |
 | `by` | text |  |
 | `role` | text | yes (A.3.9 p.131) |
+| `actionType` | action type |  |
 | `delay` | time |  |
 | `min` | min |  |
 | `max` | max |  |
@@ -1570,6 +1570,58 @@ Right:
 </ncl>
 ```
 
+### role-event
+
+A simpleCondition or simpleAction whose role is no reserved value of Table A.23 or A.26 writes its eventType and its transition or actionType; a Table A.29 role the Engine does not support yet loads with a warning, as its links never fire.
+
+Source: A.3.9 p.128, p.132; A.3.18 p.149.
+
+Wrong:
+
+```xml
+<ncl id="quiz" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
+<head>
+  <connectorBase>
+    <causalConnector id="whenThen">
+      <simpleCondition role="onBeginTouch"/>
+      <simpleAction role="show"/>
+    </causalConnector>
+  </connectorBase>
+</head>
+<body id="b">
+  <media id="intro" src="intro.mp4"/>
+  <media id="question" src="question.png"/>
+  <link xconnector="whenThen">
+    <bind role="onBeginTouch" component="intro"/>
+    <bind role="show" component="question"/>
+  </link>
+</body>
+</ncl>
+```
+
+Right:
+
+```xml
+<ncl id="quiz" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
+<head>
+  <connectorBase>
+    <causalConnector id="whenThen">
+      <simpleCondition role="onSelection"/>
+      <simpleAction role="show" eventType="presentation" actionType="start"/>
+    </causalConnector>
+  </connectorBase>
+</head>
+<body id="b">
+  <media id="intro" src="intro.mp4"/>
+  <media id="question" src="question.png"/>
+  <link xconnector="whenThen">
+    <bind role="onSelection" component="intro"/>
+    <bind role="show" component="question"/>
+  </link>
+</body>
+</ncl>
+```
+
 ### bind-count
 
 A link binds each role of its connector at least min and at most max times, both 1 when not written.
@@ -1887,6 +1939,110 @@ Right:
 </ncl>
 ```
 
+### instant-attribution
+
+A set with a duration names a media's property whose Property rule reads a number, a length or a colour; any other property takes its value at once.
+
+Source: A.3.14 p.141.
+
+Wrong:
+
+```xml
+<ncl id="quiz" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
+<head>
+  <connectorBase>
+    <causalConnector id="onEndFade">
+      <simpleCondition role="onEnd"/>
+      <simpleAction role="set" value="false" duration="2s"/>
+    </causalConnector>
+  </connectorBase>
+</head>
+<body id="b">
+  <media id="intro" src="intro.mp4"/>
+  <media id="logo" src="logo.png"><property name="visible"/></media>
+  <link xconnector="onEndFade">
+    <bind role="onEnd" component="intro"/>
+    <bind role="set" component="logo" interface="visible"/>
+  </link>
+</body>
+</ncl>
+```
+
+Right:
+
+```xml
+<ncl id="quiz" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
+<head>
+  <connectorBase>
+    <causalConnector id="onEndFade">
+      <simpleCondition role="onEnd"/>
+      <simpleAction role="set" value="100%" duration="2s"/>
+    </causalConnector>
+  </connectorBase>
+</head>
+<body id="b">
+  <media id="intro" src="intro.mp4"/>
+  <media id="logo" src="logo.png"><property name="transparency"/></media>
+  <link xconnector="onEndFade">
+    <bind role="onEnd" component="intro"/>
+    <bind role="set" component="logo" interface="transparency"/>
+  </link>
+</body>
+</ncl>
+```
+
+### step-unit
+
+A set's by is written with no unit or in the unit of its value; one in another unit runs the change linearly.
+
+Source: A.3.14 p.141.
+
+Wrong:
+
+```xml
+<ncl id="quiz" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
+<head>
+  <connectorBase>
+    <causalConnector id="onEndFade">
+      <simpleCondition role="onEnd"/>
+      <simpleAction role="set" value="1" duration="2s" by="25%"/>
+    </causalConnector>
+  </connectorBase>
+</head>
+<body id="b">
+  <media id="intro" src="intro.mp4"/>
+  <media id="logo" src="logo.png"><property name="transparency"/></media>
+  <link xconnector="onEndFade">
+    <bind role="onEnd" component="intro"/>
+    <bind role="set" component="logo" interface="transparency"/>
+  </link>
+</body>
+</ncl>
+```
+
+Right:
+
+```xml
+<ncl id="quiz" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
+<head>
+  <connectorBase>
+    <causalConnector id="onEndFade">
+      <simpleCondition role="onEnd"/>
+      <simpleAction role="set" value="100%" duration="2s" by="25%"/>
+    </causalConnector>
+  </connectorBase>
+</head>
+<body id="b">
+  <media id="intro" src="intro.mp4"/>
+  <media id="logo" src="logo.png"><property name="transparency"/></media>
+  <link xconnector="onEndFade">
+    <bind role="onEnd" component="intro"/>
+    <bind role="set" component="logo" interface="transparency"/>
+  </link>
+</body>
+</ncl>
+```
+
 ## Value types
 
 | Value type | Allows | A wrong value raises |
@@ -1905,6 +2061,8 @@ Right:
 | sequential operator | One of `seq` (A.3.9 p.133). | `value-breaks-rule` |
 | true or false | One of `true`, `false` (A.3.9 p.134). | `value-breaks-rule` |
 | instance | One of `new`, `instSame`, `gradSame` (A.3.12 p.139). | `value-breaks-rule` |
+| transition | One of `starts`, `stops`, `aborts`, `pauses`, `resumes` (A.3.9 p.129). | `value-breaks-rule` |
+| action type | One of `start`, `stop`, `abort`, `pause`, `resume` (A.3.9 p.132). | `value-breaks-rule` |
 
 ## Profiles
 
@@ -1952,6 +2110,8 @@ A Diagnostic's severity and norm citation come from its Code ([diagnostics](adr/
 | <a id="code-lua-syntax"></a>`lua-syntax` | warn | A.4.5 p.188 | An NCLua script does not parse, so starting it does nothing. |
 | <a id="code-body-id-clash"></a>`body-id-clash` | warn | A.3.3 p.107; Wire contract | The body's id, the first level of every node topic, is a name the document's own topics use. |
 | <a id="code-named-focus"></a>`named-focus` | warn | Wire contract | A child node or interface named focus has topics beside its parent's Focus flag. |
+| <a id="code-role-needs-event"></a>`role-needs-event` | error | A.3.9 p.128, p.132 | A condition's or action's role is no reserved value and does not write the eventType and transition or actionType it needs. |
+| <a id="code-role-unsupported"></a>`role-unsupported` | warn | A.3.18 p.149 | A condition role Table A.29 reserves is not supported yet, so its links never fire. |
 | <a id="code-path-ends-nowhere"></a>`path-ends-nowhere` | warn | A.3.10 p.135 | An action reaches a port with no target or a switchPort whose switch chose no member or has no mapping for its chosen member. |
 | <a id="code-value-unreadable"></a>`value-unreadable` | warn | A.3.10 p.135 | A $ value is read along a path that reaches no anchor, so the assignment is dropped. |
 | <a id="code-transition-ignored"></a>`transition-ignored` | debug | Table A.22 p.127 | An action requests a transition that does not exist from the current event state. |
@@ -1964,6 +2124,8 @@ A Diagnostic's severity and norm citation come from its Code ([diagnostics](adr/
 | <a id="code-display-clock-skew"></a>`display-clock-skew` | warn | main-player-timing ADR | A display report's shownAt is ahead of its arrival or more than one second behind it, so timing uses arrival. |
 | <a id="code-display-position-gap"></a>`display-position-gap` | warn | main-player-timing ADR | The displayed position differs by more than 100 ms from the authored discontinuity. |
 | <a id="code-value-ignored"></a>`value-ignored` | warn | A.3.6 p.119; A.3.7 p.122 | A property value is not one its rule allows, so the assignment is ignored. |
+| <a id="code-instant-attribution"></a>`instant-attribution` | warn | A.3.14 p.141 | A set declares a duration on a property whose rule reads no number, length or colour, so the value is assigned at once. |
+| <a id="code-step-unit"></a>`step-unit` | warn | A.3.14 p.141 | A set's by is written in a unit its value is not, so the change runs linearly. |
 | <a id="code-presentation-report-ignored"></a>`presentation-report-ignored` | debug | A.3.9 p.127 | A Player's event report names an object or an event state the Engine has no use for, so it is dropped. |
 | <a id="code-bind-interface"></a>`bind-interface` | warn | A.3.8 p.124; ADR Void | A bind names an interface its component does not declare and reaches Void. |
 | <a id="code-port-component"></a>`port-component` | warn | A.3.6 p.120; ADR Void | A port names no component and reaches Void. |

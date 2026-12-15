@@ -1,0 +1,14 @@
+{
+  "behaviour": "A set with duration and by changes the value in whole steps of by, reaching the value assigned at the end",
+  "norm": [
+    {"clause": "A.3.14", "page": "142", "assertion": "The change is linear by default, or occurs in steps of the size the by attribute gives"},
+    {"clause": "A.4.2.6", "page": "182", "assertion": "Assigning a value moves the attribution event to occurring and, after the attribution is completed, back to sleeping"}
+  ],
+  "steps": [
+    {"input": {"start": "box"}},
+    {"input": {"start": "go"}, "outputs": {"box": {"properties": {"transparency": {"from": 0, "to": 1, "startedAt": 0, "duration": 2, "steps": [0.25]}}}}},
+    {"at": 0.9, "state": {"box": {"properties": {"transparency": "0.25"}}}},
+    {"at": 1.9, "state": {"box": {"properties": {"transparency": "0.75"}}}},
+    {"at": 2, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "properties": {"transparency": "1"}}}}
+  ]
+}

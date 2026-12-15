@@ -13,6 +13,7 @@ More than the Player reads the wire: an add-on or probe can subscribe and follow
 - **Preparation is visible.** A media start always runs its preparation first, and the Engine publishes it, so Links on preparation and the Player's buffering behave the same whether or not the author asked to prepare.
 - **Focus and Key control belong to the Engine.** The Player reports every key press and release and draws the highlight it is told to draw. It knows no `focusIndex`. Control passes by Selection, BACK and `application.currentKeyMaster`, and a key's release goes to whoever received its press.
 - **The Transition effects the Engine resolves travel as values**, and the Player draws them on content time.
+- **A Gradual attribution travels as one value describing the change**, which the Player draws on its own frames, never as a stream of steps ([gradual-attribution](gradual-attribution.md)).
 - **The Engine publishes its own timings** as one Span per Reaction on a non-retained `metrics` topic, enabled by a setting and off in production ([measurement](../architecture/measurement.md)).
 - **Edits stay on one `{doc}/edit` topic** with a result topic ([editing](editing.md)), and the node tree shows their effects.
 - **No contract version** until a working version exists.
@@ -30,4 +31,4 @@ A document opening publishes a burst of about one message per property per media
 
 Decided in [Choose where the Wire contract is headed](https://github.com/motadv/NCL4/issues/444); the Span in [Choose what the Engine measures about itself](https://github.com/motadv/NCL4/issues/458).
 
-Norm: A.3.4, A.3.7 Table A.21, A.3.13 pp.140–141, A.3.15 pp.142–144, A.4.2.10 pp.183–184.
+Norm: A.3.4, A.3.7 Table A.21, A.3.13 pp.140–141, A.3.14 pp.141–142, A.3.15 pp.142–144, A.4.2.10 pp.183–184.

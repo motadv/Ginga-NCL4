@@ -1,8 +1,8 @@
-FROM node:22 AS build
+FROM node:24-bookworm-slim AS build
 WORKDIR /player
 
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
 COPY src/ ./src/
 RUN npm run build

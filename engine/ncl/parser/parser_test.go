@@ -496,3 +496,44 @@ func TestAChildOrInterfaceNamedFocusIsWarned(t *testing.T) {
 		`main.ncl:2:27: warn: named-focus: media "focus" shares its parent's focus topic level`,
 		`main.ncl:2:60: warn: named-focus: property "focus" shares its parent's focus topic level`)
 }
+
+// A.3.9 p.128, p.132: a role that is not a reserved value needs its eventType and its transition or actionType.
+func TestARoleThatIsNoReservedValueAndWritesNoEventIsPlacedOnTheRole(t *testing.T) {
+	got := parse(t, map[string]string{"main.ncl": linking(`
+<causalConnector id="k"><simpleCondition role="onBeginn"/><simpleAction role="show"/></causalConnector>`, `
+<link id="l" xconnector="k"><bind role="onBeginn" component="a"/><bind role="show" component="c"/></link>`)})
+	expect(t, got,
+		`main.ncl:3:42: error: role-needs-event: role "onBeginn" is no reserved value, so its <simpleCondition> needs eventType and transition`,
+		`main.ncl:3:73: error: role-needs-event: role "show" is no reserved value, so its <simpleAction> needs eventType and actionType`)
+}
+
+// A.3.18 p.149: Table A.29 reserves roles the Engine does not yet support, so a document using one still loads.
+func TestAReservedRoleTheEngineLacksIsWarnedAndLoads(t *testing.T) {
+	got := parse(t, map[string]string{"main.ncl": linking(`
+<causalConnector id="k"><simpleCondition role="onBeginTouch"/><simpleAction role="start"/></causalConnector>`, `
+<link id="l" xconnector="k"><bind role="onBeginTouch" component="a"/><bind role="start" component="c"/></link>`)})
+	expect(t, got, `main.ncl:3:42: warn: role-unsupported: role "onBeginTouch" is not supported yet, so its links never fire`)
+	if errs := slices.DeleteFunc(got, func(g string) bool { return !strings.Contains(g, ": error: ") }); len(errs) > 0 {
+		t.Errorf("want no error, got:\n%s", strings.Join(errs, "\n"))
+	}
+}
+
+// A.3.9 p.129, p.132: a transition and an actionType each take one of five values.
+func TestAnActionTypeOrTransitionOutsideItsValuesBreaksItsValueType(t *testing.T) {
+	got := parse(t, map[string]string{"main.ncl": linking(`
+<causalConnector id="k"><simpleCondition role="when" eventType="presentation" transition="begins"/><simpleAction role="show" eventType="presentation" actionType="set"/></causalConnector>`, `
+<link id="l" xconnector="k"><bind role="when" component="a"/><bind role="show" component="c"/></link>`)})
+	expect(t, got,
+		`main.ncl:3:79: error: value-breaks-rule: transition of <simpleCondition>: "begins" is not one of starts, stops, aborts, pauses, resumes`,
+		`main.ncl:3:151: error: value-breaks-rule: actionType of <simpleAction>: "set" is not one of start, stop, abort, pause, resume`)
+}
+
+// A.3.9 p.134: an attribute written $name takes its value from a bindParam or linkParam, so the rules cannot judge it.
+func TestARoleWritingItsEventAsAParameterRaisesNothing(t *testing.T) {
+	got := parse(t, map[string]string{"main.ncl": linking(`
+<causalConnector id="k"><connectorParam name="act"/><simpleCondition role="onBegin"/><simpleAction role="show" eventType="presentation" actionType="$act"/></causalConnector>`, `
+<link id="l" xconnector="k"><linkParam name="act" value="start"/><bind role="onBegin" component="a"/><bind role="show" component="c"/></link>`)})
+	if len(got) > 0 {
+		t.Errorf("want nothing, got:\n%s", strings.Join(got, "\n"))
+	}
+}

@@ -1,0 +1,10 @@
+{
+  "behaviour": "A set with duration on a property whose rule reads no number or colour assigns its value at once, with a warning",
+  "norm": [
+    {"clause": "A.3.14", "page": "141", "assertion": "Only properties that define numerical values and colors can be animated"}
+  ],
+  "steps": [
+    {"input": {"start": "box"}},
+    {"input": {"start": "go"}, "state": {"box": {"events": {"attribution:visible": "sleeping"}, "occurrences": {"attribution:visible": 1}, "properties": {"visible": "false"}}}, "outputs": {"box": {"properties": {"visible": false}}}, "diagnostics": [{"code": "instant-attribution", "path": "box", "interface": "visible"}]}
+  ]
+}

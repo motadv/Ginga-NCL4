@@ -87,7 +87,7 @@ func connector(e *syntax.Element) *document.CausalConnector {
 func simpleCondition(e *syntax.Element) document.SimpleCondition {
 	return document.SimpleCondition{Role: e.Value("role"), Delay: e.Value("delay"), EventType: e.Value("eventType"),
 		Key: e.Value("key"), User: e.Value("user"), Transition: e.Value("transition"), Min: e.Value("min"),
-		Max: e.Value("max"), Qualifier: e.Value("qualifier")}
+		Max: e.Value("max"), Qualifier: e.Value("qualifier"), Place: place(e)}
 }
 
 func compoundCondition(e *syntax.Element) document.CompoundCondition {
@@ -106,7 +106,7 @@ func simpleAction(e *syntax.Element) document.SimpleAction {
 	return document.SimpleAction{Role: e.Value("role"), Delay: e.Value("delay"), EventType: e.Value("eventType"),
 		ActionType: e.Value("actionType"), Value: e.Value("value"), Min: e.Value("min"), Max: e.Value("max"),
 		Qualifier: e.Value("qualifier"), Repeat: e.Value("repeat"), RepeatDelay: e.Value("repeatDelay"),
-		Duration: e.Value("duration"), By: e.Value("by")}
+		Duration: e.Value("duration"), By: e.Value("by"), Place: place(e)}
 }
 
 func compoundAction(e *syntax.Element) document.CompoundAction {

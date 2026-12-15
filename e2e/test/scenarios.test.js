@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { selectScenarios, skipDisabled } from '../src/scenarios.js';
+import { defaultRunScenarios, selectScenarios, shardScenarios, skipDisabled } from '../src/scenarios.js';
 
 const scenarios = [
     { id: 'focus/01', name: '01-move-right', bundle: 'focus' },
@@ -46,4 +46,21 @@ test('a disabled Scenario is skipped, even under its bundle, unless -s names it'
     assert.deepEqual(split(['set/05']), [['set/05'], []]);
     assert.deepEqual(split(['set/animates']), [['set/05'], []]);
     assert.deepEqual(split(['s*']), [['set/01'], ['set/05']]);
+});
+
+test('defaultRunScenarios excludes tv-* bundles while explicit selection still reaches them', () => {
+    const withTv = [...scenarios, { id: 'tv-poll/01', name: '01-poll', bundle: 'tv-poll' }, { id: 'tv-shopping/12', name: '12-shop', bundle: 'tv-shopping' }];
+    assert.deepEqual(ids(defaultRunScenarios(withTv)), ['focus/01', 'focus/02', 'set/01', 'switch/01']);
+    assert.deepEqual(ids(selectScenarios(withTv, ['tv-*'])), ['tv-poll/01', 'tv-shopping/12']);
+});
+
+test('shardScenarios partitions all Scenarios deterministically without overlaps or omissions and separates heavy Scenarios', () => {
+    const list = [
+        ...scenarios.map((s) => ({ ...s, steps: [{ expect: {} }] })),
+        { id: 'tv-poll/01', name: '01-poll', bundle: 'tv-poll', steps: [{ expect: {}, within: [0, 12000] }, { expect: {}, within: [0, 8000] }] },
+        { id: 'tv-shopping/12', name: '12-shop', bundle: 'tv-shopping', steps: [{ expect: {}, within: [0, 30000] }, { expect: {}, within: [0, 14000] }] },
+    ];
+    const shards = [1, 2, 3].map((k) => shardScenarios(list, k, 3));
+    assert.deepEqual(shards.flat().map((s) => s.id).sort(), list.map((s) => s.id).sort());
+    assert.equal(shards.filter((shard) => shard.some((s) => s.bundle.startsWith('tv-'))).length, 2);
 });

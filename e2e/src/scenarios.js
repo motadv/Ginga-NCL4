@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { DEFAULT_TIMEOUT_MS } from './runner.js';
 
 export async function loadScenarios(dir) {
     const scenarios = [];
@@ -15,6 +16,13 @@ export async function loadScenarios(dir) {
         }
     }
     return scenarios;
+}
+
+export const isTvScenario = (s) => s.bundle.startsWith('tv-');
+
+// Unwatched runs skip the long real-time TV use-case Scenarios by default unless asked for via -s or --all.
+export function defaultRunScenarios(scenarios) {
+    return scenarios.filter((s) => !isTvScenario(s));
 }
 
 export function selectScenarios(scenarios, values) {
@@ -46,3 +54,31 @@ export function skipDisabled(scenarios, values) {
 }
 
 export const disabledLine = (s) => `- ${s.id} ${s.name}: disabled, ${s.disabled}`;
+
+// Deterministic longest-processing-time bin packing so heavy tv-* Scenarios do not pile into one CI shard.
+export function shardScenarios(scenarios, index, total) {
+    if (total <= 1) return scenarios;
+    const loads = Array(total).fill(0);
+    const bins = Array.from({ length: total }, () => []);
+    const ranked = scenarios
+        .map((scenario, order) => ({ scenario, order, weight: estimateWeight(scenario) }))
+        .sort((a, b) => (b.weight - a.weight) || (a.order - b.order));
+    for (const item of ranked) {
+        let lightest = 0;
+        for (let b = 1; b < total; b++) if (loads[b] < loads[lightest]) lightest = b;
+        bins[lightest].push(item);
+        loads[lightest] += item.weight;
+    }
+    return bins[index - 1].sort((a, b) => a.order - b.order).map(({ scenario }) => scenario);
+}
+
+function estimateWeight(scenario) {
+    let weight = 1000;
+    for (const step of scenario.steps ?? []) {
+        if (step.never) weight += (step.within?.[1] ?? DEFAULT_TIMEOUT_MS) + 500;
+        else if (step.expect && step.within) weight += step.within[0] > 0 ? step.within[0] : (step.within[1] > DEFAULT_TIMEOUT_MS ? step.within[1] * 0.7 : 50);
+        else if (step.pixels || step.capture) weight += 100;
+        else weight += 30;
+    }
+    return weight;
+}

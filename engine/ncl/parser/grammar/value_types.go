@@ -98,9 +98,11 @@ var (
 	Sequential  = oneOf("sequential operator", "A.3.9 p.133", "seq")
 	TrueOrFalse = oneOf("true or false", "A.3.9 p.134", "true", "false")
 	Instance    = oneOf("instance", "A.3.12 p.139", "new", "instSame", "gradSame")
+	Transition  = oneOf("transition", "A.3.9 p.129", "starts", "stops", "aborts", "pauses", "resumes")
+	ActionType  = oneOf("action type", "A.3.9 p.132", "start", "stop", "abort", "pause", "resume")
 )
 
-var ValueTypes = []ValueType{Text, ID, Reference, Time, MediaTime, Color, MIME, Min, Max, Comparator, Boolean, Sequential, TrueOrFalse, Instance}
+var ValueTypes = []ValueType{Text, ID, Reference, Time, MediaTime, Color, MIME, Min, Max, Comparator, Boolean, Sequential, TrueOrFalse, Instance, Transition, ActionType}
 
 func oneOf(name, source string, values ...string) ValueType {
 	quoted := "`" + strings.Join(values, "`, `") + "`"

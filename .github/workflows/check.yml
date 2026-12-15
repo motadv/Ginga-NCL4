@@ -1,35 +1,53 @@
 name: check
 
 on:
-  push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      # Pin the exact Go and Node versions from the repo on the runner so CI skips building ncl4-dev.
+      NCL4_CONTAINER: dev
     steps:
       - uses: actions/checkout@v4
-      - run: make -s check
-
-  scenarios:
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    concurrency:
-      group: scenarios-${{ github.event.pull_request.head.label || format('{0}:{1}', github.repository_owner, github.ref_name) }}
-      cancel-in-progress: true
-    steps:
-      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: engine/go.mod
+          cache-dependency-path: |
+            engine/go.sum
+            platform/launcher/go.sum
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Install the resident font
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-noto-core
-      - run: scripts/e2e
+          cache: npm
+          cache-dependency-path: |
+            player/package-lock.json
+            e2e/package-lock.json
+      - run: make -s check
+
+  scenarios:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    concurrency:
+      group: scenarios-${{ github.event.pull_request.head.label || format('{0}:{1}', github.repository_owner, github.ref_name) }}-${{ matrix.shard }}
+      cancel-in-progress: true
+    env:
+      NCL4_CONTAINER: dev
+      NCL4_SKIP_BUILD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-stack
+        with:
+          export-cache: ${{ matrix.shard == 1 }}
+      - run: scripts/e2e --all --shard ${{ matrix.shard }}/3
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: scenario-run
+          name: scenario-run-${{ matrix.shard }}
           path: e2e/runs/latest/
           if-no-files-found: ignore

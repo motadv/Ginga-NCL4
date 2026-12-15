@@ -21,20 +21,21 @@ const (
 )
 
 var moduleNames = map[string]string{
-	"presentation":    "Presentation control",
-	"output":          "Output",
-	"links":           "Links",
-	"contenttime":     "Content time",
-	"preparation":     "Preparation",
-	"displayhold":     "Display hold",
-	"interaction":     "Interaction",
-	"settings":        "Settings",
-	"editing":         "Editing",
-	"nclua":           "NCLua bridge",
-	"nesteddocuments": "Nested documents",
-	"remotedevices":   "Remote devices",
-	"contextmanager":  "Context Manager",
-	"composer":        "Composer",
+	"presentation":        "Presentation control",
+	"output":              "Output",
+	"links":               "Links",
+	"contenttime":         "Content time",
+	"preparation":         "Preparation",
+	"displayhold":         "Display hold",
+	"interaction":         "Interaction",
+	"settings":            "Settings",
+	"editing":             "Editing",
+	"nclua":               "NCLua bridge",
+	"nesteddocuments":     "Nested documents",
+	"remotedevices":       "Remote devices",
+	"contextmanager":      "Context Manager",
+	"gradualattributions": "Gradual attributions",
+	"composer":            "Composer",
 }
 
 func TestTheReactionMapIsCurrent(t *testing.T) {

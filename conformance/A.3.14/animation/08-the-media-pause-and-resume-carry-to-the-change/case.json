@@ -1,0 +1,16 @@
+{
+  "behaviour": "A media's pause and resume pause and resume its running Gradual attributions, which then end later by the time the media was paused",
+  "norm": [
+    {"clause": "A.4.2.4", "page": "181", "assertion": "A pause on the main event pauses the monitored events occurring with it"},
+    {"clause": "A.3.14", "page": "141", "assertion": "The project reads a Gradual attribution as a monitored event of its media, keeping the value it reached (#307)"},
+    {"clause": "A.4.2.5", "page": "181", "assertion": "A resume of the main event resumes the monitored events it paused"}
+  ],
+  "steps": [
+    {"input": {"start": "box"}},
+    {"input": {"start": "go"}},
+    {"at": 0.5, "input": {"pause": "box"}, "state": {"box": {"events": {"attribution:transparency": "paused"}, "properties": {"transparency": "0.25"}}}},
+    {"at": 1.5, "input": {"resume": "box"}, "state": {"box": {"events": {"attribution:transparency": "occurring"}, "properties": {"transparency": "0.25"}}}},
+    {"at": 2.5, "state": {"box": {"properties": {"transparency": "0.75"}}}},
+    {"at": 3, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "occurrences": {"attribution:transparency": 1}, "properties": {"transparency": "1"}}}}
+  ]
+}

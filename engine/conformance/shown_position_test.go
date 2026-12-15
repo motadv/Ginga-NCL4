@@ -57,8 +57,8 @@ func TestKernelDisplayClassifiesFromOffsetAndTimesFromShownPosition(t *testing.T
 			t.Fatalf("%s = %s, want %s", area, got, want)
 		}
 	}
-	if got := s.Occurrences("v", kernel.Event{Interface: "segY", Type: "presentation"}); got != 1 {
-		t.Fatalf("passed segY occurrences = %d, want 1", got)
+	if got := s.Occurrences("v", kernel.Event{Interface: "segY", Type: "presentation"}); got != 0 {
+		t.Fatalf("segY, ending before the Main event, occurrences = %d, want 0", got)
 	}
 	// Only the authored Main event starts its Link; in-progress and passed anchors remain silent.
 	wantPresentation(t, s, "markA", "sleeping")
@@ -109,7 +109,7 @@ func TestKernelShownPositionSettlesWithoutReclassifyingOnRearm(t *testing.T) {
 	if got := s.EventState("v", kernel.Event{Interface: "segX", Type: "presentation"}); got != "occurring" {
 		t.Fatalf("segX after rearm = %s, want occurring", got)
 	}
-	if got := s.Occurrences("v", kernel.Event{Interface: "segY", Type: "presentation"}); got != 1 {
-		t.Fatalf("segY occurrences = %d, want still 1", got)
+	if got := s.Occurrences("v", kernel.Event{Interface: "segY", Type: "presentation"}); got != 0 {
+		t.Fatalf("segY occurrences = %d, want still 0", got)
 	}
 }

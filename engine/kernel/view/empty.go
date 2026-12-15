@@ -22,3 +22,5 @@ func (EmptyKernel) Anchor(_ string, anchor string) string { return anchor }
 func (EmptyKernel) Assess(string, string) (string, bool)  { return "", false }
 
 func (EmptyKernel) ScriptError(string) string { return "" }
+
+func (EmptyKernel) Screen() (int, int, bool) { return 0, 0, false }

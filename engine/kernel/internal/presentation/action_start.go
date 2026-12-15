@@ -182,7 +182,7 @@ func (c *Control) restart(facts boundary.ActionContext, r boundary.ContentRestar
 	var err error
 	switch restart := r.Restart.(type) {
 	case boundary.RestartAssign:
-		c.assign(facts, document.AddressedAnchorOf(node, restart.Anchor), restart.Value)
+		c.assign(facts, document.AddressedAnchorOf(node, restart.Anchor), restart.Value, changeSpan{restart.Duration, restart.By})
 	case boundary.RestartAnchor:
 		err = c.startAnchor(facts, node, node.AreaAt(restart.Anchor))
 	case boundary.RestartNode:

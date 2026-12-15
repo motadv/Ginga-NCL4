@@ -1,0 +1,19 @@
+{
+  "behaviour": "A gradSame member started on an area while the instance plays joins on its whole content, so an area already ended counts an occurrence silently",
+  "norm": [
+    {
+      "clause": "A.3.12",
+      "page": "139",
+      "assertion": "instSame and gradSame Referrers share the Referent's presentation instance; the project reads how its members share Events, actions and values"
+    },
+    {
+      "clause": "A.4.2.1",
+      "page": "180",
+      "assertion": "Events ending after the main event's beginning-time but before beginning-time plus offset-time count an occurrence and notify nothing. The project joins a member like a start on its whole content with the instance's content time as Offset-time, ignoring the anchor of the join"
+    }
+  ],
+  "steps": [
+    {"input": {"start": "show"}},
+    {"at": 4, "input": {"start": "gradB/gb", "interface": "late"}, "state": {"gradB/gb": {"state": "occurring", "events": {"presentation:intro": "sleeping"}, "occurrences": {"presentation:intro": 1}}}}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "behaviour": "A set with duration between lengths written in different units changes in pixels, each end resolved against the media's region on the Player's screen",
+  "norm": [
+    {"clause": "A.3.14", "page": "141", "assertion": "A change of a property value can occur over a period declared by the duration attribute"},
+    {"clause": "A.3.14", "page": "141", "assertion": "The project reads a change between a percentage and pixels as one in pixels, resolved against the region as final geometry is (#307)"}
+  ],
+  "steps": [
+    {"input": {"display": "player-1", "width": 1000, "height": 500}},
+    {"input": {"start": "box"}},
+    {"input": {"shown": "box"}},
+    {"input": {"start": "go"}},
+    {"input": {"shown": "go"}, "state": {"box": {"events": {"attribution:left": "occurring"}, "properties": {"left": "50px"}}}},
+    {"at": 1, "state": {"box": {"properties": {"left": "175px"}}}},
+    {"at": 2, "state": {"box": {"events": {"attribution:left": "sleeping"}, "properties": {"left": "300px"}}}}
+  ]
+}

@@ -67,6 +67,15 @@ const cycleConnectors = `
         <simpleCondition role="onEndAttribution" eventType="attribution" transition="stops"/>
         <simpleAction role="set" value="1"/>
       </causalConnector>
+      <causalConnector id="onBeginHide">
+        <simpleCondition role="onBegin"/>
+        <simpleAction role="hide" eventType="presentation" actionType="stop"/>
+      </causalConnector>
+      <causalConnector id="onEndStopAs">
+        <simpleCondition role="onEnd"/>
+        <simpleAction role="stop" actionType="$act"/>
+        <connectorParam name="act"/>
+      </causalConnector>
       <causalConnector id="onBeginSet">
         <simpleCondition role="onBegin"/>
         <simpleAction role="set" value="1"/>
@@ -90,6 +99,41 @@ func linkCycleWarnings(t *testing.T, media, links string) []string {
 		}
 	}
 	return cycles
+}
+
+// A.3.9 p.132: a role that is not a reserved value acts by its eventType and actionType.
+func TestALinkCycleThroughANonReservedActionRoleIsWarned(t *testing.T) {
+	w := linkCycleWarnings(t, mediaA, `
+    <link id="hideOnBegin" xconnector="onBeginHide">
+      <bind role="onBegin" component="a"/>
+      <bind role="hide" component="a"/>
+    </link>
+    <link id="restart" xconnector="onEndStart">
+      <bind role="onEnd" component="a"/>
+      <bind role="start" component="a"/>
+    </link>`)
+	want := "warn: link-cycle: links may cause each other forever within one instant: hideOnBegin → restart → hideOnBegin"
+	if len(w) != 1 || !strings.Contains(w[0], want) {
+		t.Errorf("want one warning %q, got: %v", want, w)
+	}
+}
+
+// A.3.9 p.134: an actionType written $name takes the link's value before the action is read.
+func TestALinkCycleThroughAnActionTypeParameterIsWarned(t *testing.T) {
+	w := linkCycleWarnings(t, mediaA, `
+    <link id="stopOnBegin" xconnector="onBeginStop">
+      <linkParam name="stopDelay" value="0s"/>
+      <bind role="onBegin" component="a"/>
+      <bind role="stop" component="a"/>
+    </link>
+    <link id="restart" xconnector="onEndStopAs">
+      <linkParam name="act" value="start"/>
+      <bind role="onEnd" component="a"/>
+      <bind role="stop" component="a"/>
+    </link>`)
+	if len(w) != 1 {
+		t.Errorf("want one cycle warning, got: %v", w)
+	}
 }
 
 const mediaA = `<media id="a" src="a.mp4"><property name="x"/></media>`

@@ -3,6 +3,7 @@ package output
 import (
 	"maps"
 	"math/big"
+	"reflect"
 
 	"ncl4/engine/kernel/boundary"
 	"ncl4/engine/kernel/view"
@@ -37,7 +38,56 @@ func PresentationProperties(v view.Presentation, path string) boundary.Propertie
 	}
 	written := v.InstanceValues(path)
 	maps.DeleteFunc(written, func(_ string, value propertyrule.Value) bool { return value.Text() == "" })
-	return resolveProperties(written, n.Media.RegionAncestors)
+	return resolveChanging(written, n.Media.RegionAncestors)
+}
+
+// resolveChanging resolves a running Gradual attribution at both its ends, so the wire carries the change the Player draws, not a step of it.
+func resolveChanging(written map[string]propertyrule.Value, ancestors []*document.Region) boundary.Properties {
+	changes := map[string]propertyrule.Change{}
+	from, to := maps.Clone(written), maps.Clone(written)
+	for name, value := range written {
+		if c, ok := value.Change(); ok {
+			changes[name] = c
+			from[name], to[name] = c.From, c.To
+		}
+	}
+	if len(changes) == 0 {
+		return resolveProperties(written, ancestors)
+	}
+	start, end := resolveProperties(from, ancestors), resolveProperties(to, ancestors)
+	for name, value := range end {
+		c, ok := changeOf(changes, name)
+		if !ok || reflect.DeepEqual(start[name], value) {
+			continue
+		}
+		end[name] = changePayload(c, start[name], value)
+	}
+	return end
+}
+
+// changeOf is the change that moves an output value: its own property's, or, for geometry, the one moving its axis.
+func changeOf(changes map[string]propertyrule.Change, name string) (propertyrule.Change, bool) {
+	if c, ok := changes[name]; ok {
+		return c, true
+	}
+	if a, ok := propertyrule.AxisOf(name); ok {
+		for _, member := range []string{a.Start, a.End, a.Size} {
+			if c, ok := changes[member]; ok {
+				return c, true
+			}
+		}
+	}
+	return propertyrule.Change{}, false
+}
+
+func changePayload(c propertyrule.Change, from, to any) boundary.Change {
+	if text, ok := to.(string); ok {
+		if hex, isColour := propertyrule.Hex(text); isColour {
+			from, _ = propertyrule.Hex(from.(string))
+			to = hex
+		}
+	}
+	return boundary.Change{From: from, To: to, StartedAt: c.StartedAt, Duration: boundary.Seconds(c.Duration.Seconds()), Steps: c.Steps()}
 }
 
 // resolveProperties takes a value that broke its rule as unwritten, so it never reaches the wire.

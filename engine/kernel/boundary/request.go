@@ -32,6 +32,9 @@ type ActionRequest struct {
 	ValueFrom   *ValueSource
 	Repetitions int
 	RepeatDelay Seconds
+	// Duration and By make a set a Gradual attribution: the change lasts Duration, in steps of By as written, or linearly when By is empty (A.3.14 pp.141–142).
+	Duration Seconds
+	By       string
 	ActionContext
 	// Origin names what asked for the action: a Link or an input commands it, while a script's post reports it (D.5.5 p.385).
 

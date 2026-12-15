@@ -34,7 +34,7 @@ const (
 
 var kernelModules = []string{
 	"presentation", "links", "contenttime", "preparation", "displayhold", "interaction", "editing",
-	"nclua", "settings", "output", "nesteddocuments", "remotedevices", "contextmanager",
+	"nclua", "settings", "output", "nesteddocuments", "remotedevices", "contextmanager", "gradualattributions",
 }
 
 var shellParts = []struct {

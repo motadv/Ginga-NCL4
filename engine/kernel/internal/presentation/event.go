@@ -21,10 +21,12 @@ type eventSM struct {
 	boundary.EventState
 	// begun tells apart an Event that ran from one never started: an abort leaves both sleeping with no occurrence (A.3.9 p.129).
 	begun bool
+	// gradual is an attribution whose value changes over a duration, so it occurs until the change completes (A.4.2.6 p.182).
+	gradual bool
 }
 
 func (sm *eventSM) fireThrough() bool {
-	return (sm.Key.EventType == document.EventTypeSelection || sm.Key.EventType == document.EventTypeAttribution) && !sm.Lasting
+	return (sm.Key.EventType == document.EventTypeSelection || sm.Key.EventType == document.EventTypeAttribution) && !sm.Lasting && !sm.gradual
 }
 
 func (sm *eventSM) Apply(a document.Action) (transition string, changed bool) {

@@ -1,0 +1,10 @@
+{
+  "behaviour": "An actionType written as a connector parameter takes the link's value before the action is read, and one with no value leaves the reserved role's own action",
+  "norm": [
+    {"clause": "A.3.9", "page": "132", "assertion": "eventType and actionType can be inferred from a reserved role value; the project reads a written one as replacing what the role implies"},
+    {"clause": "A.3.9", "page": "134", "assertion": "An attribute written $name takes its value from a bindParam or linkParam; the project reads a parameter with no value as an attribute not written"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"t": {"state": "occurring"}, "u": {"state": "occurring"}}}
+  ]
+}

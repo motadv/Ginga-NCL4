@@ -1,7 +1,6 @@
 {
   "bundle": "tv-shopping",
   "title": "A viewer opens and closes the shop, and the show shrinks into the corner and grows back over the sets' 1 s duration",
-  "disabled": "a set with duration assigns its value at once (#307)",
   "tests": "A viewer opens and closes the shop, and the show shrinks into the corner and grows back over the sets' 1 s duration (A.3.14 pp.141-142, A.3.9 p.133, A.3.6 p.119, A.3.13 p.141, A.4.3.4 p.186).",
   "steps": [
     {"expect": {"tvShopping/offer/presentationEvent/state": "occurring"}, "within": [0, 4000], "see": "About 2 s in, the show puts SNEAKERS on screen and PRESS RED TO SHOP (red) appears bottom right."},

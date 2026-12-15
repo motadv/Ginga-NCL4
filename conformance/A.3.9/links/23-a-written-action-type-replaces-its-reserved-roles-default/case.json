@@ -1,0 +1,9 @@
+{
+  "behaviour": "A simpleAction with a reserved role acts by the actionType it writes instead of the one its role implies",
+  "norm": [
+    {"clause": "A.3.9", "page": "132", "assertion": "eventType and actionType can be inferred from a reserved role value; the project reads a written one as replacing what the role implies, as a condition's written eventType and transition do"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"t": {"state": "occurring"}}}
+  ]
+}

@@ -8,11 +8,11 @@ import (
 )
 
 func evaluate(link preparedLink, trigger boundary.Trigger, v Reader, latch latches) bool {
-	cc := link.Connector
-	if cc.SimpleCondition.Role != "" {
-		return evalSimpleCondition(link, &cc.SimpleCondition, trigger, v.Addressing(), latch, "role:"+cc.SimpleCondition.Role)
+	connector := link.Connector
+	if connector.SimpleCondition.Role != "" {
+		return evalSimpleCondition(link, &connector.SimpleCondition, trigger, v.Addressing(), latch, "role:"+connector.SimpleCondition.Role)
 	}
-	return evalCompoundCondition(link, &cc.CompoundCondition, trigger, reader{v, v.Addressing()}, latch, "c")
+	return evalCompoundCondition(link, &connector.CompoundCondition, trigger, reader{v, v.Addressing()}, latch, "c")
 }
 
 var keyMatchers = map[string]func(condKey, eventKey string) bool{
@@ -55,7 +55,7 @@ func evalSimpleCondition(link preparedLink, sc *document.SimpleCondition, trigge
 			total++
 		}
 		if addressed && trigger.Event.ComponentPath == a.Node().Path && trigger.Event.Anchor == a.Anchor() {
-			condKey := substituteParams(sc.Key, mergeBindParams(link.Params, &b))
+			condKey := link.bindParams(i).substitute(sc.Key)
 			if keyMatches(et, condKey, trigger.Key) && (condKey != "" || !trigger.NamedKeyOnly) {
 				matchedID = id
 			}
@@ -67,9 +67,9 @@ func evalSimpleCondition(link preparedLink, sc *document.SimpleCondition, trigge
 
 	qualifier := sc.Qualifier
 	if qualifier == "" {
-		qualifier = "or"
+		qualifier = document.OperatorOr
 	}
-	if qualifier == "and" {
+	if qualifier == document.OperatorAnd {
 		if total == 1 {
 			return true
 		}
@@ -78,57 +78,57 @@ func evalSimpleCondition(link preparedLink, sc *document.SimpleCondition, trigge
 	return true
 }
 
-func evalCompoundCondition(link preparedLink, cc *document.CompoundCondition, trigger boundary.Trigger, state reader, latch latches, group string) bool {
-	switch cc.Operator {
-	case "and":
-		for i := range cc.AssessmentStatements {
-			if evalAssessmentStatement(&cc.AssessmentStatements[i], link, state) != truthTrue {
+func evalCompoundCondition(link preparedLink, cond *document.CompoundCondition, trigger boundary.Trigger, state reader, latch latches, group string) bool {
+	switch cond.Operator {
+	case document.OperatorAnd:
+		for i := range cond.AssessmentStatements {
+			if evalAssessmentStatement(&cond.AssessmentStatements[i], link, state) != truthTrue {
 				return false
 			}
 		}
-		for i := range cc.CompoundStatements {
-			if evalCompoundStatement(&cc.CompoundStatements[i], link, state) != truthTrue {
+		for i := range cond.CompoundStatements {
+			if evalCompoundStatement(&cond.CompoundStatements[i], link, state) != truthTrue {
 				return false
 			}
 		}
-		total := len(cc.SimpleConditions) + len(cc.CompoundConditions)
+		total := len(cond.SimpleConditions) + len(cond.CompoundConditions)
 		if total == 0 {
 			return true
 		}
 		completed := false
-		for i := range cc.SimpleConditions {
-			if evalSimpleCondition(link, &cc.SimpleConditions[i], trigger, state.addressing, latch, group+"/s"+strconv.Itoa(i)) {
+		for i := range cond.SimpleConditions {
+			if evalSimpleCondition(link, &cond.SimpleConditions[i], trigger, state.addressing, latch, group+"/s"+strconv.Itoa(i)) {
 				if latch.mark(link.ref, group, "s"+strconv.Itoa(i), total) {
 					completed = true
 				}
 			}
 		}
-		for i := range cc.CompoundConditions {
-			if evalCompoundCondition(link, &cc.CompoundConditions[i], trigger, state, latch, group+"/c"+strconv.Itoa(i)) {
+		for i := range cond.CompoundConditions {
+			if evalCompoundCondition(link, &cond.CompoundConditions[i], trigger, state, latch, group+"/c"+strconv.Itoa(i)) {
 				if latch.mark(link.ref, group, "c"+strconv.Itoa(i), total) {
 					completed = true
 				}
 			}
 		}
 		return completed
-	case "or":
-		for i := range cc.SimpleConditions {
-			if evalSimpleCondition(link, &cc.SimpleConditions[i], trigger, state.addressing, latch, group+"/s"+strconv.Itoa(i)) {
+	case document.OperatorOr:
+		for i := range cond.SimpleConditions {
+			if evalSimpleCondition(link, &cond.SimpleConditions[i], trigger, state.addressing, latch, group+"/s"+strconv.Itoa(i)) {
 				return true
 			}
 		}
-		for i := range cc.CompoundConditions {
-			if evalCompoundCondition(link, &cc.CompoundConditions[i], trigger, state, latch, group+"/c"+strconv.Itoa(i)) {
+		for i := range cond.CompoundConditions {
+			if evalCompoundCondition(link, &cond.CompoundConditions[i], trigger, state, latch, group+"/c"+strconv.Itoa(i)) {
 				return true
 			}
 		}
-		for i := range cc.AssessmentStatements {
-			if evalAssessmentStatement(&cc.AssessmentStatements[i], link, state) == truthTrue {
+		for i := range cond.AssessmentStatements {
+			if evalAssessmentStatement(&cond.AssessmentStatements[i], link, state) == truthTrue {
 				return true
 			}
 		}
-		for i := range cc.CompoundStatements {
-			if evalCompoundStatement(&cc.CompoundStatements[i], link, state) == truthTrue {
+		for i := range cond.CompoundStatements {
+			if evalCompoundStatement(&cond.CompoundStatements[i], link, state) == truthTrue {
 				return true
 			}
 		}
@@ -171,7 +171,7 @@ func evalAssessmentStatement(as *document.AssessmentStatement, link preparedLink
 func evalCompoundStatement(cs *document.CompoundStatement, link preparedLink, state reader) truth {
 	result := truthTrue
 	decisive := truthFalse
-	if cs.Operator == "or" {
+	if cs.Operator == document.OperatorOr {
 		result, decisive = truthFalse, truthTrue
 	}
 	combine := func(value truth) {
@@ -228,14 +228,14 @@ func lookupAttributeValue(aa document.AttributeAssessment, link preparedLink, st
 		case document.AttributeTypeNodeProperty:
 			return state.AssessedProperty(a), true
 		case document.AttributeTypeOccurrences, document.AttributeTypeRepetitions:
-			key := substituteParams(aa.Key, mergeBindParams(link.Params, &b))
+			key := link.bindParams(i).substitute(aa.Key)
 			n := state.OccurrencesOfEvent(a.Node().Path, document.EventKey{Anchor: a.Anchor(), EventType: eventType, Key: key})
 			if attrType == document.AttributeTypeRepetitions && n > 0 {
 				n--
 			}
 			return strconv.Itoa(n), true
 		case document.AttributeTypeState:
-			key := substituteParams(aa.Key, mergeBindParams(link.Params, &b))
+			key := link.bindParams(i).substitute(aa.Key)
 			return state.StateOfEvent(a.Node().Path, document.EventKey{Anchor: a.Anchor(), EventType: eventType, Key: key}).NCLName(), true
 		}
 		return "", false

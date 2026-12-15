@@ -1,8 +1,10 @@
 package boundrule
 
 import (
+	"fmt"
 	"strconv"
 
+	"ncl4/engine/ncl/diagnostic"
 	"ncl4/engine/ncl/document"
 )
 
@@ -14,7 +16,7 @@ func roles(c *document.CausalConnector) map[string]bool {
 	}
 	for _, sa := range actions(c) {
 		roles[sa.Role] = true
-		if sa.Role == document.RoleSet || sa.EventType == document.EventTypeAttribution {
+		if eventType, _, ok := document.ResolveActionEvent(sa.EventType, sa.ActionType, sa.Role); ok && eventType == document.EventTypeAttribution {
 			if name, ok := document.AnyNameRole(sa.Value); ok {
 				roles[name] = true
 			}
@@ -104,4 +106,42 @@ func cardinalities(c *document.CausalConnector) []cardinality {
 		add(sa.Role, sa.Min, sa.Max)
 	}
 	return all
+}
+
+// interactionConditionRoles are Table A.29's roles (A.3.18 p.149); those the Engine does not reserve yet only warn.
+var interactionConditionRoles = map[string]bool{
+	document.RoleOnSelection: true, "onVoiceRecognition": true, "onFaceExpressionRecognition": true, document.RoleOnHandPoseRecognition: true,
+	"onBeginEyeGaze": true, "onEndEyeGaze": true, "onAbortEyeGaze": true, "onBeginTouch": true, "onEndTouch": true,
+}
+
+func reservedCondition(role string) bool {
+	_, _, reserved := document.ResolveConditionEvent("", "", role)
+	return reserved
+}
+
+func reservedAction(role string) bool {
+	_, _, reserved := document.ResolveActionEvent("", "", role)
+	return reserved
+}
+
+func roleEvent(d input, report reporter) {
+	eachLink(d, func(l *document.Link) {
+		for _, sc := range conditions(l.Connector) {
+			switch {
+			case reservedCondition(sc.Role) || sc.EventType != "" && sc.Transition != "":
+			case interactionConditionRoles[sc.Role]:
+				report(sc.Place.Of("role"), diagnostic.RoleUnsupported, "simpleCondition.role",
+					fmt.Sprintf("role %q is not supported yet, so its links never fire", sc.Role))
+			default:
+				report(sc.Place.Of("role"), diagnostic.RoleNeedsEvent, "simpleCondition.role",
+					fmt.Sprintf("role %q is no reserved value, so its <simpleCondition> needs eventType and transition", sc.Role))
+			}
+		}
+		for _, sa := range actions(l.Connector) {
+			if !reservedAction(sa.Role) && (sa.EventType == "" || sa.ActionType == "") {
+				report(sa.Place.Of("role"), diagnostic.RoleNeedsEvent, "simpleAction.role",
+					fmt.Sprintf("role %q is no reserved value, so its <simpleAction> needs eventType and actionType", sa.Role))
+			}
+		}
+	})
 }

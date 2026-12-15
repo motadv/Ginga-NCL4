@@ -154,7 +154,7 @@ func (s State) transitioned(v Reader, r boundary.Transitioned) []boundary.Reques
 
 func (s State) trigger(v Reader, r boundary.Triggered) (State, []boundary.Request) {
 	if r.Next == 0 {
-		r.Since = s.drops
+		r.DropsBefore = s.drops
 	}
 	candidates := s.index[r.Trigger.Event]
 	node := v.Node(r.Trigger.Event.ComponentPath)
@@ -162,7 +162,7 @@ func (s State) trigger(v Reader, r boundary.Triggered) (State, []boundary.Reques
 	for i := r.Next; i < len(candidates); i++ {
 		checked++
 		link, ok := resolve(v, candidates[i])
-		if !ok || s.placementHeld[link.ref] || (node != nil && !inPerspective(v, link.Owner, node)) || s.suspended(link.Owner, r.Since) {
+		if !ok || s.placementHeld[link.ref] || (node != nil && !inPerspective(v, link.Owner, node)) || s.suspended(link.Owner) || s.droppedSince(link.Owner, r.DropsBefore) {
 			continue
 		}
 		if evaluate(link, r.Trigger, v, s.latches) {
@@ -352,22 +352,22 @@ func (ix index) conditionEvents(eventType string) []boundary.TriggerEvent {
 	return events
 }
 
-func conditionEventForRole(cc *document.CausalConnector, role string) (eventType, transition string, ok bool) {
-	if cc.SimpleCondition.Role == role {
-		return document.ResolveConditionEvent(cc.SimpleCondition.EventType, cc.SimpleCondition.Transition, role)
+func conditionEventForRole(connector *document.CausalConnector, role string) (eventType, transition string, ok bool) {
+	if connector.SimpleCondition.Role == role {
+		return document.ResolveConditionEvent(connector.SimpleCondition.EventType, connector.SimpleCondition.Transition, role)
 	}
-	return searchCompoundConditionForRole(&cc.CompoundCondition, role)
+	return searchCompoundConditionForRole(&connector.CompoundCondition, role)
 }
 
-func searchCompoundConditionForRole(cc *document.CompoundCondition, role string) (string, string, bool) {
-	for i := range cc.SimpleConditions {
-		sc := &cc.SimpleConditions[i]
+func searchCompoundConditionForRole(cond *document.CompoundCondition, role string) (string, string, bool) {
+	for i := range cond.SimpleConditions {
+		sc := &cond.SimpleConditions[i]
 		if sc.Role == role {
 			return document.ResolveConditionEvent(sc.EventType, sc.Transition, role)
 		}
 	}
-	for i := range cc.CompoundConditions {
-		if et, tr, ok := searchCompoundConditionForRole(&cc.CompoundConditions[i], role); ok {
+	for i := range cond.CompoundConditions {
+		if et, tr, ok := searchCompoundConditionForRole(&cond.CompoundConditions[i], role); ok {
 			return et, tr, ok
 		}
 	}

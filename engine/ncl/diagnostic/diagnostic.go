@@ -108,6 +108,8 @@ const (
 	LuaSyntax
 	BodyIDClash
 	NamedFocus
+	RoleNeedsEvent
+	RoleUnsupported
 
 	PathEndsNowhere
 	ValueUnreadable
@@ -122,6 +124,8 @@ const (
 	DisplayClockSkew
 	DisplayPositionGap
 	ValueIgnored
+	InstantAttribution
+	StepUnit
 	PresentationReportIgnored
 
 	BindInterface
@@ -169,6 +173,8 @@ var Table = [codeCount]Row{
 	LuaSyntax:                 {"lua-syntax", Warn, "A.4.5 p.188", "An NCLua script does not parse, so starting it does nothing."},
 	BodyIDClash:               {"body-id-clash", Warn, "A.3.3 p.107; Wire contract", "The body's id, the first level of every node topic, is a name the document's own topics use."},
 	NamedFocus:                {"named-focus", Warn, "Wire contract", "A child node or interface named focus has topics beside its parent's Focus flag."},
+	RoleNeedsEvent:            {"role-needs-event", Error, "A.3.9 p.128, p.132", "A condition's or action's role is no reserved value and does not write the eventType and transition or actionType it needs."},
+	RoleUnsupported:           {"role-unsupported", Warn, "A.3.18 p.149", "A condition role Table A.29 reserves is not supported yet, so its links never fire."},
 	PathEndsNowhere:           {"path-ends-nowhere", Warn, "A.3.10 p.135", "An action reaches a port with no target or a switchPort whose switch chose no member or has no mapping for its chosen member."},
 	ValueUnreadable:           {"value-unreadable", Warn, "A.3.10 p.135", "A $ value is read along a path that reaches no anchor, so the assignment is dropped."},
 	TransitionIgnored:         {"transition-ignored", Debug, "Table A.22 p.127", "An action requests a transition that does not exist from the current event state."},
@@ -181,6 +187,8 @@ var Table = [codeCount]Row{
 	DisplayClockSkew:          {"display-clock-skew", Warn, "main-player-timing ADR", "A display report's shownAt is ahead of its arrival or more than one second behind it, so timing uses arrival."},
 	DisplayPositionGap:        {"display-position-gap", Warn, "main-player-timing ADR", "The displayed position differs by more than 100 ms from the authored discontinuity."},
 	ValueIgnored:              {"value-ignored", Warn, "A.3.6 p.119; A.3.7 p.122", "A property value is not one its rule allows, so the assignment is ignored."},
+	InstantAttribution:        {"instant-attribution", Warn, "A.3.14 p.141", "A set declares a duration on a property whose rule reads no number, length or colour, so the value is assigned at once."},
+	StepUnit:                  {"step-unit", Warn, "A.3.14 p.141", "A set's by is written in a unit its value is not, so the change runs linearly."},
 	PresentationReportIgnored: {"presentation-report-ignored", Debug, "A.3.9 p.127", "A Player's event report names an object or an event state the Engine has no use for, so it is dropped."},
 	BindInterface:             {"bind-interface", Warn, "A.3.8 p.124; ADR Void", "A bind names an interface its component does not declare and reaches Void."},
 	PortComponent:             {"port-component", Warn, "A.3.6 p.120; ADR Void", "A port names no component and reaches Void."},

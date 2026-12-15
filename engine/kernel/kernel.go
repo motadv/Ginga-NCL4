@@ -13,6 +13,7 @@ import (
 	"ncl4/engine/kernel/internal/contextmanager"
 	"ncl4/engine/kernel/internal/displayhold"
 	"ncl4/engine/kernel/internal/editing"
+	"ncl4/engine/kernel/internal/gradualattributions"
 	"ncl4/engine/kernel/internal/interaction"
 	"ncl4/engine/kernel/internal/links"
 	"ncl4/engine/kernel/internal/nclua"
@@ -33,6 +34,7 @@ type State struct {
 	presentation presentation.State
 	links        links.State
 	content      contenttime.State
+	gradual      gradualattributions.State
 	preparation  preparation.State
 	display      displayhold.State
 	interaction  interaction.State
@@ -67,7 +69,7 @@ func open(loaded boundary.Loaded) (State, error) {
 	}
 	linkView := links.New(own.View(view.EmptyKernel{}), nil)
 	s := State{open: true, app: loaded.App, port: loaded.Assessment, presentation: own,
-		links: links.Open(linkView), content: contenttime.Open(), preparation: preparation.Open(), display: displayhold.Open(loaded.ExpectPlayer), interaction: interaction.Open(),
+		links: links.Open(linkView), content: contenttime.Open(), gradual: gradualattributions.Open(), preparation: preparation.Open(), display: displayhold.Open(loaded.ExpectPlayer), interaction: interaction.Open(),
 		settings: settings.Open(), editing: documents, output: output.Open(loaded.App), nclua: nclua.Open(loaded.Scripts), nested: nested,
 		remote: remotedevices.Open(), context: contextmanager.Open(),
 		children: map[string]State{}, body: nested.Body()}
@@ -376,7 +378,7 @@ func (w scheduledWork) before(o scheduledWork) bool {
 	return w.rank < o.rank
 }
 
-// nextTimer is the work due first among content time's edges, the Links module's delays, display and preparation backstops, and delayed edits.
+// nextTimer is the work due first among content time's edges, the Links module's delays, display and preparation backstops, delayed edits and the ends of Gradual attributions.
 func (s State) nextTimer() (time.Time, boundary.Request, bool) {
 	var work []scheduledWork
 	if due, ok := s.content.Next(); ok {
@@ -394,9 +396,12 @@ func (s State) nextTimer() (time.Time, boundary.Request, bool) {
 	if due, ok := s.editing.Next(); ok {
 		work = append(work, scheduledWork{due.Due, due.Scheduled, 5, due})
 	}
+	if due, ok := s.gradual.Next(); ok {
+		work = append(work, scheduledWork{due.Due, due.Scheduled, 6, due})
+	}
 	for _, path := range slices.Sorted(maps.Keys(s.children)) {
 		if due := s.children[path].NextDue(); !due.IsZero() {
-			work = append(work, scheduledWork{due, 0, 6, boundary.NestedDue{MediaPath: path, To: due}})
+			work = append(work, scheduledWork{due, 0, 7, boundary.NestedDue{MediaPath: path, To: due}})
 		}
 	}
 	if len(work) == 0 {
@@ -579,6 +584,7 @@ func carry(out *boundary.Output, req boundary.Request) bool {
 // Copy shares the bound document tree, its path index and the scripts with s; Snapshot copies those too.
 func (s State) Copy() State {
 	s.presentation, s.links, s.content, s.preparation = s.presentation.Copy(), s.links.Copy(), s.content.Copy(), s.preparation.Copy()
+	s.gradual = s.gradual.Copy()
 	s.display, s.interaction, s.output = s.display.Copy(), s.interaction.Copy(), s.output.Copy()
 	s.settings, s.editing = s.settings.Copy(), s.editing.Copy()
 	s.nclua = s.nclua.Copy()
@@ -592,6 +598,7 @@ func (s State) Snapshot() State {
 	s.presentation = s.presentation.Clone()
 	s.links = s.links.Copy()
 	s.content = s.content.Copy()
+	s.gradual = s.gradual.Copy()
 	s.preparation = s.preparation.Copy()
 	s.display = s.display.Copy()
 	s.interaction = s.interaction.Copy()
@@ -619,7 +626,7 @@ func copyChildren(children map[string]State, copy func(State) State) map[string]
 func (s State) Same(o State) bool { return s.same(o) }
 
 func (s State) same(o State) bool {
-	return s.open == o.open && s.app == o.app && equal(s.presentation, o.presentation) && equal(s.links, o.links) && equal(s.content, o.content) && equal(s.preparation, o.preparation) && equal(s.display, o.display) && equal(s.interaction, o.interaction) && equal(s.settings, o.settings) && equal(s.editing, o.editing) && equal(s.output, o.output) && equal(s.nclua, o.nclua) && equal(s.nested, o.nested) && equal(s.remote, o.remote) && equal(s.context, o.context) && sameChildren(s.children, o.children)
+	return s.open == o.open && s.app == o.app && equal(s.presentation, o.presentation) && equal(s.links, o.links) && equal(s.content, o.content) && equal(s.gradual, o.gradual) && equal(s.preparation, o.preparation) && equal(s.display, o.display) && equal(s.interaction, o.interaction) && equal(s.settings, o.settings) && equal(s.editing, o.editing) && equal(s.output, o.output) && equal(s.nclua, o.nclua) && equal(s.nested, o.nested) && equal(s.remote, o.remote) && equal(s.context, o.context) && sameChildren(s.children, o.children)
 }
 
 // sameChildren leaves the assessment port out, as it is a function the State never changes and only the Shell owns.
@@ -664,7 +671,7 @@ func (s State) Property(path, name string) string {
 
 // Diff names the first place two States differ, or "" when they are the same.
 func (s State) Diff(o State) string {
-	return where(s.presentation, o.presentation) + where(s.links, o.links) + where(s.content, o.content) + where(s.preparation, o.preparation) + where(s.display, o.display) + where(s.interaction, o.interaction) + where(s.settings, o.settings) + where(s.editing, o.editing) + where(s.output, o.output) + where(s.nclua, o.nclua) + where(s.nested, o.nested) + where(s.remote, o.remote) + where(s.context, o.context) + diffChildren(s.children, o.children)
+	return where(s.presentation, o.presentation) + where(s.links, o.links) + where(s.content, o.content) + where(s.gradual, o.gradual) + where(s.preparation, o.preparation) + where(s.display, o.display) + where(s.interaction, o.interaction) + where(s.settings, o.settings) + where(s.editing, o.editing) + where(s.output, o.output) + where(s.nclua, o.nclua) + where(s.nested, o.nested) + where(s.remote, o.remote) + where(s.context, o.context) + diffChildren(s.children, o.children)
 }
 
 func diffChildren(a, b map[string]State) string {

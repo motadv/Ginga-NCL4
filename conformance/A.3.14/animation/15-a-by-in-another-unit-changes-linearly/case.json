@@ -1,0 +1,13 @@
+{
+  "behaviour": "A set whose by is written in a unit its value is not changes linearly, with a warning",
+  "norm": [
+    {"clause": "A.3.14", "page": "141", "assertion": "The step size is specified by the by attribute, which the norm gives no unit"},
+    {"clause": "A.3.14", "page": "141", "assertion": "The project reads by in its value's unit and runs a by in another unit linearly, with a warning (#307)"}
+  ],
+  "steps": [
+    {"input": {"start": "box"}},
+    {"input": {"start": "go"}, "diagnostics": [{"code": "step-unit", "path": "box", "interface": "transparency"}], "outputs": {"box": {"properties": {"transparency": {"from": 0, "to": 1, "startedAt": 0, "duration": 2}}}}},
+    {"at": 1, "state": {"box": {"properties": {"transparency": "0.5"}}}},
+    {"at": 2, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "properties": {"transparency": "1"}}}}
+  ]
+}

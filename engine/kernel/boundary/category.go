@@ -43,6 +43,12 @@ func (ScriptEnded) domainEvent()          {}
 func (NestedDocumentEnded) domainEvent()  {}
 func (PlayerLeft) domainEvent()           {}
 
+// Presentation control owns a Gradual attribution's value, so it states each moment of the change; the Gradual attributions module keeps its time.
+func (GradualAttributionStarted) domainEvent() {}
+func (GradualAttributionPaused) domainEvent()  {}
+func (GradualAttributionResumed) domainEvent() {}
+func (GradualAttributionEnded) domainEvent()   {}
+
 func (DecidePendingStart) requestToOwner()    {}
 func (ActOnPreparation) requestToOwner()      {}
 func (HoldBodyStart) requestToOwner()         {}
@@ -61,5 +67,8 @@ func (ReleasePreparations) requestToOwner() {}
 
 // The NCLua bridge owns the script, and only a set no attribution transition followed needs asking; a transition says the rest.
 func (PostScriptAttribution) requestToOwner() {}
+
+// Presentation control owns the value a change reaches, so ending it when its duration is up is asked of it (A.4.2.6 p.182).
+func (EndGradualAttribution) requestToOwner() {}
 
 func (EditSettled) answer() {}

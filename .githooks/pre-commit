@@ -1,14 +1,10 @@
 #!/bin/sh
-# Regenerates the import rules' section, the Reaction map, the NCL rules and the diagrams, stages what changed, then runs the checks.
-# Both run in the dev container, so the hook needs the Docker daemon. A passing suite stays silent: only a failure's output reaches the commit transcript.
-if ! out=$(scripts/docs-gen 2>&1); then
+# Regenerates generated docs and diagrams and runs the checks in one dev container, then stages what changed.
+# A passing suite stays silent: only a failure's output reaches the commit transcript.
+if ! out=$(scripts/in-container dev sh -c 'scripts/docs-gen && scripts/check' 2>&1); then
 	printf '%s\n' "$out"
 	exit 1
 fi
 for generated in docs/architecture/05-building-blocks.md docs/ncl-rules.md docs/architecture/diagrams; do
 	git diff --quiet -- "$generated" || git add -u -- "$generated" || exit 1
 done
-if ! out=$(make -s check 2>&1); then
-	printf '%s\n' "$out"
-	exit 1
-fi

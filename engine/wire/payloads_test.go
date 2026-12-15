@@ -21,7 +21,9 @@ func TestPayloadsMarshalToTheirExamples(t *testing.T) {
 		"key-release.json":        EventNotification{Transition: TransitionStops, Key: "CURSOR_DOWN"},
 		"recognition.json":        EventNotification{Transition: TransitionStarts, Key: "wave"},
 		"edit-result.json":        EditResult{ID: "7", Scope: ScopeDocument, Command: CommandSetPropertyValue, Outcome: OutcomeScheduled, At: 1767225602500},
-		"display.json":            DisplayRecord{ID: "player-1", Screen: Screen{Width: 1280, Height: 720}},
+		"change.json": Change{From: map[string]any{"fraction": 0.02, "px": 0}, To: map[string]any{"fraction": 0.51, "px": 0},
+			StartedAt: 1767225600000, Duration: 2, Steps: []float64{0.25}},
+		"display.json": DisplayRecord{ID: "player-1", Screen: Screen{Width: 1280, Height: 720}},
 		"canvas.json": CanvasBatch{Width: 300, Height: 100, Ops: []CanvasOp{
 			{Canvas: 0, Op: CanvasAttrColor, Args: []any{255, 0, 0, 255}},
 			{Canvas: 0, Op: CanvasDrawRect, Args: []any{"fill", 0, 0, 300, 100}},

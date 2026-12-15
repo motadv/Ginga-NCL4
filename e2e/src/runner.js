@@ -3,7 +3,7 @@ import { matches, observed } from './match.js';
 
 export const STEP_TYPES = ['key', 'recognize', 'edit', 'expect', 'never', 'pixels', 'capture'];
 const CHECK_TYPES = new Set(['expect', 'never', 'pixels']);
-const DEFAULT_TIMEOUT_MS = 5000;
+export const DEFAULT_TIMEOUT_MS = 5000;
 const STAGE_TIMEOUT_MS = 2000;
 
 export const stepType = (step) => STEP_TYPES.find((type) => Object.hasOwn(step, type));
@@ -69,17 +69,17 @@ function checkState(step, previous, entries, through) {
         if (through < end) return undefined;
         return { at: end, entryIndex: -1, failure: `the Reaction to ${previous.refs[0]} never arrived within [${start - previous.at}, ${end - previous.at}] ms` };
     }
-    if (reaction) through = Math.max(through, reaction.entry.at);
-    const received = states.filter(({ entry }) => entry.at <= through);
     // A check after an input opens on the state its Reaction left, never on the state the input was about to change.
-    const opening = reaction?.entry.at >= start ? reaction : undefined;
+    const opening = reaction && reaction.entry.at >= (start === previous.at ? Math.floor(start) : start) ? reaction : undefined;
+    if (reaction) through = Math.max(through, opening ? Math.max(start, opening.entry.at) : reaction.entry.at);
+    const received = states.filter(({ entry }) => entry.at <= through);
     const beforeWindow = ({ entry, entryIndex }) => entry.at < start ||
         (entry.at === start && start === previous.at && entryIndex <= previous.entryIndex);
     const initial = opening ?? received.findLast(beforeWindow);
     const candidates = [
-        ...(initial && start <= through ? [{ ...initial, at: Math.max(start, initial.entry.at) }] : []),
+        ...(initial && start <= through ? [{ ...initial, at: opening ? opening.entry.at : Math.max(start, initial.entry.at) }] : []),
         ...received.slice(opening ? received.indexOf(opening) + 1 : 0)
-            .filter((candidate) => candidate.entry.at <= end && !beforeWindow(candidate)).map((candidate) => ({ ...candidate, at: candidate.entry.at })),
+            .filter((candidate) => candidate.entry.at <= end && (opening || !beforeWindow(candidate))).map((candidate) => ({ ...candidate, at: candidate.entry.at })),
     ];
     for (const { entry, entryIndex, at } of candidates) {
         if (!matches(pattern, absentAsNull(pattern, entry.state))) continue;

@@ -103,6 +103,7 @@ func (c *Control) driveContent(rt *nodeHandle, a document.Action) {
 	case document.Stop, document.Abort:
 		c.endContent(rt, a)
 	}
+	c.carryToChanges(rt, a)
 }
 
 func (c *Control) carryToAreasAndMembers(rt *nodeHandle, a document.Action) {

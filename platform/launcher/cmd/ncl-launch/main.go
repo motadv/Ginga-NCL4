@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"flag"
 	"fmt"
 	"io"
@@ -77,7 +79,11 @@ func serve(args []string) {
 type broker struct{ client mqtt.Client }
 
 func connect(url string) broker {
-	opts := mqtt.NewClientOptions().AddBroker(url).SetClientID(fmt.Sprintf("ncl_launcher_%d", os.Getpid())).
+	var nonce [4]byte
+	_, _ = rand.Read(nonce[:])
+	// Containers share PID 1, so use a random nonce so multiple Launchers never collide on the broker.
+	clientID := fmt.Sprintf("ncl_launcher_%s", hex.EncodeToString(nonce[:]))
+	opts := mqtt.NewClientOptions().AddBroker(url).SetClientID(clientID).
 		SetConnectRetry(true).SetConnectRetryInterval(time.Second).SetAutoReconnect(true)
 	client := mqtt.NewClient(opts)
 	if tok := client.Connect(); tok.Wait() && tok.Error() != nil {

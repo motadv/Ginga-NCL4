@@ -56,26 +56,36 @@ function installedFont(family) {
 function keepTone(openPage) {
     let page = null;
     let reused = false;
-    const plays = () => page.evaluate(toneAdvances).catch(() => false);
+    let lastTime = -1;
+    let pending;
+    const plays = async () => {
+        const current = await page.evaluate(toneTime, lastTime).catch(() => null);
+        if (current === null) return false;
+        lastTime = current;
+        return true;
+    };
+    const ensure = async () => {
+        if (reused && (!page || page.isClosed())) return false;
+        if (page && !page.isClosed() && (await plays())) return false;
+        for (let attempt = 1; ; attempt++) {
+            try {
+                if (!page || page.isClosed()) page = await openPage();
+                const from = await page.evaluate(startTone, TONE_GAIN);
+                await page.waitForFunction((t) => window.__e2eTone.currentTime >= t + 1, from, { timeout: TONE_START_TIMEOUT_MS });
+                lastTime = await page.evaluate(() => window.__e2eTone.currentTime);
+                return true;
+            } catch (err) {
+                if (attempt === TONE_START_ATTEMPTS) throw new Error(`Chrome cannot play the keep-awake tone: ${err.message.split('\n')[0]}`);
+            }
+        }
+    };
     return {
         use: (shared) => {
             page = shared;
             reused = true;
+            lastTime = -1;
         },
-        ensure: async () => {
-            if (reused && (!page || page.isClosed())) return false;
-            if (page && !page.isClosed() && (await plays())) return false;
-            for (let attempt = 1; ; attempt++) {
-                try {
-                    if (!page || page.isClosed()) page = await openPage();
-                    const from = await page.evaluate(startTone, TONE_GAIN);
-                    await page.waitForFunction((t) => window.__e2eTone.currentTime >= t + 1, from, { timeout: TONE_START_TIMEOUT_MS });
-                    return true;
-                } catch (err) {
-                    if (attempt === TONE_START_ATTEMPTS) throw new Error(`Chrome cannot play the keep-awake tone: ${err.message.split('\n')[0]}`);
-                }
-            }
-        },
+        ensure: () => (pending ??= ensure().finally(() => { pending = undefined; })),
     };
 }
 
@@ -90,12 +100,13 @@ async function startTone(gain) {
     return audio.currentTime;
 }
 
-async function toneAdvances() {
+async function toneTime(previous) {
     const audio = window.__e2eTone;
-    if (audio?.state !== 'running') return false;
+    if (audio?.state !== 'running') return null;
     const from = audio.currentTime;
+    if (previous >= 0 && from > previous) return from;
     await new Promise((resolve) => setTimeout(resolve, 100));
-    return audio.currentTime > from;
+    return audio.currentTime > from ? audio.currentTime : null;
 }
 
 async function closingOnFailure(close, work) {
@@ -108,7 +119,7 @@ async function closingOnFailure(close, work) {
 }
 
 async function openPlayer(browser, url, { app, title, onStage, onPlayer, onConsole }) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     return closingOnFailure(() => context.close(), async () => {
         await context.route('**/favicon.ico', (route) => route.fulfill({ status: 204 }));

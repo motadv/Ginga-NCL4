@@ -1,0 +1,58 @@
+name: Build e2e stack images
+description: Set up cached Go/Node, build engine/player/launcher images with BuildKit GHA cache, and install the resident font.
+
+inputs:
+  export-cache:
+    description: Whether to export BuildKit layers back to GitHub Actions cache
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: engine/go.mod
+        cache-dependency-path: engine/go.sum
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: npm
+        cache-dependency-path: e2e/package-lock.json
+    - uses: docker/setup-buildx-action@v3
+    - name: Build stack images (with cache export)
+      if: inputs.export-cache == 'true'
+      uses: docker/bake-action@v5
+      with:
+        files: docker-compose.yml
+        targets: |
+          engine
+          player
+          launcher
+        load: true
+        set: |
+          engine.cache-from=type=gha,scope=engine
+          player.cache-from=type=gha,scope=player
+          launcher.cache-from=type=gha,scope=launcher
+          engine.cache-to=type=gha,mode=max,scope=engine
+          player.cache-to=type=gha,mode=max,scope=player
+          launcher.cache-to=type=gha,mode=max,scope=launcher
+    - name: Build stack images
+      if: inputs.export-cache != 'true'
+      uses: docker/bake-action@v5
+      with:
+        files: docker-compose.yml
+        targets: |
+          engine
+          player
+          launcher
+        load: true
+        set: |
+          engine.cache-from=type=gha,scope=engine
+          player.cache-from=type=gha,scope=player
+          launcher.cache-from=type=gha,scope=launcher
+    - name: Install the resident font
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y fonts-noto-core

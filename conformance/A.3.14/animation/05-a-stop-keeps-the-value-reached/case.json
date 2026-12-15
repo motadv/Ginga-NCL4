@@ -1,0 +1,13 @@
+{
+  "behaviour": "A stop on a Gradual attribution's event keeps the value it reached, and the attribution ends with its occurrence",
+  "norm": [
+    {"clause": "A.4.2.2", "page": "180", "assertion": "A stop instruction moves the event to sleeping, notifies stops and counts an occurrence"},
+    {"clause": "A.3.14", "page": "141", "assertion": "The project reads a stopped Gradual attribution as keeping the value it reached (#307)"}
+  ],
+  "steps": [
+    {"input": {"start": "box"}},
+    {"input": {"start": "go"}},
+    {"at": 1, "input": {"start": "halt"}, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "occurrences": {"attribution:transparency": 1}, "properties": {"transparency": "0.5"}}}, "outputs": {"box": {"properties": {"transparency": 0.5}}}},
+    {"at": 3, "state": {"box": {"occurrences": {"attribution:transparency": 1}, "properties": {"transparency": "0.5"}}}}
+  ]
+}

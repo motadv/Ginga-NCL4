@@ -1,0 +1,16 @@
+{
+  "behaviour": "A pause on a Gradual attribution's event freezes its value, and a resume continues the change from there, ending later by the time it was paused",
+  "norm": [
+    {"clause": "A.4.2.4", "page": "181", "assertion": "A pause instruction moves the event to paused"},
+    {"clause": "A.4.2.5", "page": "181", "assertion": "A resume instruction moves a paused event back to occurring"},
+    {"clause": "A.3.14", "page": "141", "assertion": "The project reads a paused Gradual attribution as frozen where it was, and its resume as the rest of the change (#307)"}
+  ],
+  "steps": [
+    {"input": {"start": "box"}},
+    {"input": {"start": "go"}},
+    {"at": 0.5, "input": {"start": "hold"}, "state": {"box": {"events": {"attribution:transparency": "paused"}, "properties": {"transparency": "0.25"}}}, "outputs": {"box": {"properties": {"transparency": 0.25}}}},
+    {"at": 1.5, "input": {"start": "carryOn"}, "state": {"box": {"events": {"attribution:transparency": "occurring"}, "properties": {"transparency": "0.25"}}}, "outputs": {"box": {"properties": {"transparency": {"from": 0, "to": 1, "startedAt": 1, "duration": 2}}}}},
+    {"at": 2.5, "state": {"box": {"events": {"attribution:transparency": "occurring"}, "properties": {"transparency": "0.75"}}}},
+    {"at": 3, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "occurrences": {"attribution:transparency": 1}, "properties": {"transparency": "1"}}}}
+  ]
+}

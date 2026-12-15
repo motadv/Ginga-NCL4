@@ -281,6 +281,8 @@ func wireValue(v any) any {
 		return nodeEntries(v)
 	case boundary.Length:
 		return wire.Length(v)
+	case boundary.Change:
+		return wire.Change{From: wireValue(v.From), To: wireValue(v.To), StartedAt: v.StartedAt.UnixMilli(), Duration: float64(v.Duration), Steps: v.Steps}
 	case []boundary.InterfaceEntry:
 		list := make([]wire.InterfaceEntry, len(v))
 		for i, e := range v {

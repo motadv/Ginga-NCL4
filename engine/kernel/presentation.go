@@ -62,6 +62,11 @@ func (v kernelView) presentation() view.Presentation {
 	return v.s.presentation.View(v)
 }
 
+func (v kernelView) Screen() (width, height int, ok bool) {
+	screen, ok := v.s.display.Screen()
+	return screen.Width, screen.Height, ok
+}
+
 func (v kernelView) ScriptError(object string) string {
 	return v.s.nclua.ScriptError(v.presentation(), object)
 }

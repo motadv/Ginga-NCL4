@@ -22,6 +22,7 @@ func TestEachShapeReachesWhatItStresses(t *testing.T) {
 	for _, shape := range bench.Shapes {
 		for _, n := range bench.Sizes {
 			t.Run(fmt.Sprintf("%s/N=%d", shape.Name, n), func(t *testing.T) {
+				t.Parallel()
 				doc := shape.Build(n)
 				if len(doc.Reached) == 0 && doc.Applied == "" {
 					t.Fatal("names nothing its Reaction reaches")

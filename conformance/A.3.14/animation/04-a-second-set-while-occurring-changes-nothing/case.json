@@ -1,0 +1,13 @@
+{
+  "behaviour": "A set on a property whose attribution event occurs changes nothing, so the first change runs to its end",
+  "norm": [
+    {"clause": "A.4.2.6", "page": "182", "assertion": "Assigning a value moves the attribution event to occurring and, after the attribution is completed, back to sleeping"},
+    {"clause": "A.3.9", "page": "127", "assertion": "Table A.22 has no start transition from occurring"},
+    {"clause": "A.3.14", "page": "141", "assertion": "The project reads a second set while the change runs as a start with no transition, rather than a new change (#307)"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}},
+    {"at": 1, "input": {"start": "again"}, "state": {"box": {"events": {"attribution:transparency": "occurring"}, "properties": {"transparency": "0.5"}}}, "diagnostics": [{"code": "transition-ignored", "path": "box"}]},
+    {"at": 2, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "occurrences": {"attribution:transparency": 1}, "properties": {"transparency": "1"}}}}
+  ]
+}

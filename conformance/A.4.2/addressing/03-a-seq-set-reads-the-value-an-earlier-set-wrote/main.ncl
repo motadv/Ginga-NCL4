@@ -5,7 +5,7 @@
       <causalConnector id="onBeginSetThenCopy">
         <simpleCondition role="onBegin"/>
         <compoundAction operator="seq">
-          <simpleAction role="assign" eventType="attribution" actionType="set" value="5"/>
+          <simpleAction role="assign" eventType="attribution" actionType="start" value="5"/>
           <simpleAction role="set" value="$from"/>
         </compoundAction>
       </causalConnector>

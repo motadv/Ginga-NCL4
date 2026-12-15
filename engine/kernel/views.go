@@ -9,6 +9,7 @@ import (
 	"ncl4/engine/kernel/internal/contextmanager"
 	"ncl4/engine/kernel/internal/displayhold"
 	"ncl4/engine/kernel/internal/editing"
+	"ncl4/engine/kernel/internal/gradualattributions"
 	"ncl4/engine/kernel/internal/interaction"
 	"ncl4/engine/kernel/internal/links"
 	"ncl4/engine/kernel/internal/nclua"
@@ -120,6 +121,10 @@ func (call *session) handler(name string) (moduleCall, bool) {
 	case "contenttime":
 		return func(_ context.Context, req boundary.Request) []boundary.Request {
 			return contenttime.Handle(v.presentation, &call.state.content, req)
+		}, true
+	case "gradualattributions":
+		return func(_ context.Context, req boundary.Request) []boundary.Request {
+			return gradualattributions.Handle(v.presentation, &call.state.gradual, req)
 		}, true
 	case "nesteddocuments":
 		return func(_ context.Context, req boundary.Request) []boundary.Request {

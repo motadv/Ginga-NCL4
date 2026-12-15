@@ -34,6 +34,10 @@ var Rules = []Rule{
     <bind role="begin" component="question"/>`),
 		Right: wrapLink(`<bind role="onEnd" component="intro"/>
     <bind role="start" component="question"/>`)},
+	{Name: "role-event", About: "A simpleCondition or simpleAction whose role is no reserved value of Table A.23 or A.26 writes its eventType and its transition or actionType; a Table A.29 role the Engine does not support yet loads with a warning, as its links never fire.",
+		Source: "A.3.9 p.128, p.132; A.3.18 p.149", check: roleEvent,
+		Wrong: roleLink(`<simpleAction role="show"/>`, "show", "onBeginTouch"),
+		Right: roleLink(`<simpleAction role="show" eventType="presentation" actionType="start"/>`, "show", "onSelection")},
 	{Name: "bind-count", About: "A link binds each role of its connector at least min and at most max times, both 1 when not written.",
 		Source: "A.3.9 p.131", check: bindCount,
 		Wrong: wrapLink(`<bind role="onEnd" component="intro"/>
@@ -101,6 +105,12 @@ var Rules = []Rule{
 		Source: "A.3.6 p.118", check: propertyValues,
 		Wrong: values(``, `<media id="logo" src="logo.png"><property name="transparency" value="half"/></media>`),
 		Right: values(``, `<media id="logo" src="logo.png"><property name="transparency" value="50%"/></media>`)},
+	{Name: "instant-attribution", About: "A set with a duration names a media's property whose Property rule reads a number, a length or a colour; any other property takes its value at once.",
+		Source: "A.3.14 p.141", check: instantAttribution,
+		Wrong: gradualSet(`visible`, `false`, ``), Right: gradualSet(`transparency`, `100%`, ``)},
+	{Name: "step-unit", About: "A set's by is written with no unit or in the unit of its value; one in another unit runs the change linearly.",
+		Source: "A.3.14 p.141", check: stepUnits,
+		Wrong: gradualSet(`transparency`, `1`, `25%`), Right: gradualSet(`transparency`, `100%`, `25%`)},
 }
 
 // Check reports each Diagnostic once, as a Referrer's copy holds the links its Referent wrote.
@@ -216,6 +226,31 @@ func eachLinkIn(d input, visit func(owner *document.Node, l *document.Link)) {
 	}
 }
 
+func roleLink(action, actionRole string, conditionRole ...string) string {
+	condition := "onEnd"
+	if len(conditionRole) > 0 {
+		condition = conditionRole[0]
+	}
+	return `<ncl id="quiz" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
+<head>
+  <connectorBase>
+    <causalConnector id="whenThen">
+      <simpleCondition role="` + condition + `"/>
+      ` + action + `
+    </causalConnector>
+  </connectorBase>
+</head>
+<body id="b">
+  <media id="intro" src="intro.mp4"/>
+  <media id="question" src="question.png"/>
+  <link xconnector="whenThen">
+    <bind role="` + condition + `" component="intro"/>
+    <bind role="` + actionRole + `" component="question"/>
+  </link>
+</body>
+</ncl>`
+}
+
 func values(head, body string) string {
 	return `<ncl id="quiz" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
 <head>` + head + `</head>
@@ -229,6 +264,30 @@ const script = `<ncl id="quiz" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfil
   <media id="game" src="game.lua"/>
 </body>
 </ncl>`
+
+func gradualSet(property, value, by string) string {
+	if by != "" {
+		by = ` by="` + by + `"`
+	}
+	return `<ncl id="quiz" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
+<head>
+  <connectorBase>
+    <causalConnector id="onEndFade">
+      <simpleCondition role="onEnd"/>
+      <simpleAction role="set" value="` + value + `" duration="2s"` + by + `/>
+    </causalConnector>
+  </connectorBase>
+</head>
+<body id="b">
+  <media id="intro" src="intro.mp4"/>
+  <media id="logo" src="logo.png"><property name="` + property + `"/></media>
+  <link xconnector="onEndFade">
+    <bind role="onEnd" component="intro"/>
+    <bind role="set" component="logo" interface="` + property + `"/>
+  </link>
+</body>
+</ncl>`
+}
 
 // wrapLink gives an example one connector: with a param, its action waits on it.
 func wrapLink(binds string, param ...string) string {

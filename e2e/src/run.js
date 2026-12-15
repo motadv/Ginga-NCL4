@@ -23,6 +23,7 @@ export function createRun({
     let wake;
     let completeThrough = -Infinity;
     let lateReaction;
+    let settledAt;
     const throwIfAborted = () => { if (signal?.aborted) throw abortError(); };
 
     function observe(entry) {
@@ -72,6 +73,8 @@ export function createRun({
         const readsState = !readsStage;
         // The Player converges after delivery; a default visual window starts when it can be sampled.
         if (readsStage && !step.within) previous = { ...previous, at: Math.max(previous.at, clock.now()) };
+        // An opening default state expect checks the settled Reaction without waiting a delivery horizon past its stamp.
+        if (readsState && step.expect && !step.within && previous.settledAt !== undefined) previous = { ...previous, at: previous.settledAt };
         const [start, end] = checkWindow(step, previous);
         const deadline = end + (readsState ? DELIVERY_HORIZON_MS : 0);
         const windowStartDelivered = readsState ? start + DELIVERY_HORIZON_MS : Infinity;
@@ -181,7 +184,7 @@ export function createRun({
     }
 
     async function execute(steps) {
-        const cursor = { at: clock.now(), entryIndex: timeline.length - 1 };
+        const cursor = { at: clock.now(), entryIndex: timeline.length - 1, ...(settledAt !== undefined && { settledAt }) };
         const runner = scenarioSteps(steps, cursor, { continueOnFailure });
         let next = runner.next();
         while (!next.done) {
@@ -205,6 +208,7 @@ export function createRun({
             while (index < end) state.record(timeline[index++]);
             const waiting = state.waitingFor();
             if (!waiting.length) {
+                settledAt = timeline.findLast((entry) => entry.kind === 'state')?.at;
                 note({ kind: 'settled' });
                 return { ok: true };
             }

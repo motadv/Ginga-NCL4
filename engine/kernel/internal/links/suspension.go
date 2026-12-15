@@ -22,13 +22,18 @@ func (s suspension) copy() suspension {
 }
 
 // suspended reads a Link's owner and every context around it, as a pause or stop of any of them reaches its Links.
-func (s State) suspended(owner *document.Node, since uint64) bool {
+func (s State) suspended(owner *document.Node) bool {
 	for k := owner; k != nil; k = k.Parent {
 		if _, paused := s.held[k.Path]; paused || s.stopping[k.Path] > 0 {
 			return true
 		}
 	}
-	return s.droppedAt[owner.Path] > since
+	return false
+}
+
+// droppedSince catches a context dropped by an earlier Link's actions during the same Trigger's dispatch.
+func (s State) droppedSince(owner *document.Node, dropsBefore uint64) bool {
+	return s.droppedAt[owner.Path] > dropsBefore
 }
 
 // A context ending by derivation instructs nothing, so its Links keep their delays (A.4.3.4–7 p.186).

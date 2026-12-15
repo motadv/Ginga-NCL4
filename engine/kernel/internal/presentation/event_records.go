@@ -197,9 +197,14 @@ func (rt *nodeHandle) sm(key document.EventKey) *eventSM {
 }
 
 func (c *Control) applyTo(rt *nodeHandle, key document.EventKey, a document.Action) (transition string, changed bool) {
-	transition, changed = rt.sm(key).Apply(a)
+	sm := rt.sm(key)
+	gradual := sm.gradual
+	transition, changed = sm.Apply(a)
 	if changed {
 		c.runtimeChanged(rt.node.Path)
+	}
+	if changed && gradual {
+		c.moveChange(rt, key, a)
 	}
 	if changed && key == wholePresentation && rt.media() != nil {
 		c.driveContent(rt, a)
@@ -218,6 +223,9 @@ func (c *Control) sweepToSleeping(rt *nodeHandle, key document.EventKey) {
 	sm := rt.sm(key)
 	if sm.State == document.StateSleeping {
 		return
+	}
+	if sm.gradual {
+		c.endChange(rt, key)
 	}
 	sm.State = document.StateSleeping
 	c.runtimeChanged(rt.node.Path)

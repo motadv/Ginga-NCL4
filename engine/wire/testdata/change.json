@@ -1,0 +1,15 @@
+{
+  "from": {
+    "fraction": 0.02,
+    "px": 0
+  },
+  "to": {
+    "fraction": 0.51,
+    "px": 0
+  },
+  "startedAt": 1767225600000,
+  "duration": 2,
+  "steps": [
+    0.25
+  ]
+}

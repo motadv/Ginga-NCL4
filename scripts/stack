@@ -17,7 +17,7 @@ case "${1:-}" in
 up)
 	shift
 	build=()
-	[ "${1:-}" = --build ] && { build=(--build); shift; }
+	[ "${1:-}" = --build ] && { [ "${NCL4_SKIP_BUILD:-}" = 1 ] || build=(--build); shift; }
 	docker compose up -d "${build[@]}" "$@"
 	started="$(if [ $# -gt 0 ]; then printf '%s\n' "$@"; else docker compose config --services; fi)"
 	waits=()

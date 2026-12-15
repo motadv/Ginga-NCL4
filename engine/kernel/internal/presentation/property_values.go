@@ -4,6 +4,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"time"
 
 	"ncl4/engine/kernel/boundary"
 	"ncl4/engine/ncl/document"
@@ -153,7 +154,9 @@ func descriptorAttributes(d *document.Descriptor) []document.Property {
 type propertyValues struct {
 	assigned     map[string]propertyrule.Value
 	sleepingSets map[string]writtenValue
-	everBegun    bool
+	// sleepingChanges are the Gradual attributions set while no instance holds the values, so a start takes each where it is then.
+	sleepingChanges map[string]propertyrule.Value
+	everBegun       bool
 }
 
 type propertyStore struct {
@@ -162,10 +165,12 @@ type propertyStore struct {
 	reuse  *document.ReuseGroup
 	// The owner's callback, kept off the values so they copy.
 	forecast descriptorForecast
+	// now is the instant a Gradual attribution is read at (ADR gradual-attribution).
+	now time.Time
 }
 
 func (c *Control) properties(rt *nodeHandle) propertyStore {
-	return propertyStoreOf(rt.nodeRuntime, rt.node, c.readView().forecast)
+	return propertyStoreOf(rt.nodeRuntime, rt.node, c.readView().forecast, c.clock.Instant())
 }
 
 func (c *Control) beginProperties(rt *nodeHandle, members []*document.Node) {
@@ -189,9 +194,39 @@ func (s propertyStore) Value(name string) string {
 
 func (s propertyStore) current(name string) string {
 	if !s.values.everBegun {
+		if change, ok := s.values.sleepingChanges[name]; ok {
+			return change.At(s.now).Text()
+		}
 		return s.StartValues([]*document.Node{s.node})[name].Text
 	}
-	return s.values.assigned[name].Text()
+	return s.values.assigned[name].At(s.now).Text()
+}
+
+// held keeps a change set before any start, as no instance holds the values yet.
+func (s propertyStore) held(name string) propertyrule.Value {
+	if change, ok := s.values.sleepingChanges[name]; ok && !s.values.everBegun {
+		return change
+	}
+	return s.values.assigned[name]
+}
+
+// startHeld lets a change set while sleeping outlive the Start values, as the start takes it where it is (#307).
+func (s propertyStore) startHeld(members []*document.Node) map[string]propertyrule.Value {
+	held := heldValues(s.StartValues(members))
+	maps.Copy(held, s.values.sleepingChanges)
+	return held
+}
+
+// runningOrReached keeps a running change as it is and reads a paused one where it froze, which no instant moves.
+func (s propertyStore) runningOrReached(held map[string]propertyrule.Value) map[string]propertyrule.Value {
+	values := make(map[string]propertyrule.Value, len(held))
+	for name, v := range held {
+		if c, ok := v.Change(); ok && !c.Running() {
+			v = v.At(s.now)
+		}
+		values[name] = v
+	}
+	return values
 }
 
 func (s propertyStore) Snapshot() map[string]string {
@@ -223,23 +258,71 @@ func (s propertyStore) initial(members []*document.Node) map[string]writtenValue
 }
 
 func (s propertyStore) Begin(members []*document.Node) {
-	s.values.assigned = heldValues(s.StartValues(members))
-	s.values.sleepingSets = nil
+	s.values.assigned = s.startHeld(members)
+	s.values.sleepingSets, s.values.sleepingChanges = nil, nil
 	s.values.everBegun = true
 }
 
 func (s propertyStore) set(name, value string, sleeping bool) {
 	v := mediaValue(value)
-	if s.values.assigned == nil {
-		s.values.assigned = make(map[string]propertyrule.Value)
-	}
-	s.values.assigned[name] = v.held(name)
+	s.hold(name, v.held(name), false)
 	if sleeping {
 		if s.values.sleepingSets == nil {
 			s.values.sleepingSets = make(map[string]writtenValue)
 		}
 		s.values.sleepingSets[name] = v
 	}
+}
+
+// hold keeps v, a change held apart while sleeping so the Start values a start reads still name the written value.
+func (s propertyStore) hold(name string, v propertyrule.Value, sleeping bool) {
+	if s.values.assigned == nil {
+		s.values.assigned = make(map[string]propertyrule.Value)
+	}
+	s.values.assigned[name] = v
+	delete(s.values.sleepingChanges, name)
+	if sleeping {
+		if s.values.sleepingChanges == nil {
+			s.values.sleepingChanges = make(map[string]propertyrule.Value)
+		}
+		s.values.sleepingChanges[name] = v
+		delete(s.values.sleepingSets, name)
+	}
+}
+
+// fix holds the value a change reached at the store's instant, as a sleeping set writes it if the change began while sleeping.
+func (s propertyStore) fix(name string) (fixed string, wasChanging bool) {
+	v := s.held(name)
+	if _, ok := v.Change(); !ok {
+		return v.Text(), false
+	}
+	_, sleeping := s.values.sleepingChanges[name]
+	reached := v.At(s.now)
+	s.hold(name, reached, false)
+	if sleeping {
+		s.set(name, reached.Text(), true)
+	}
+	return reached.Text(), true
+}
+
+// pause and resume reach a change set while sleeping too, as a start would take it where it froze.
+func (s propertyStore) pause(name string) {
+	s.restate(name, propertyrule.Value.Paused)
+}
+
+func (s propertyStore) resume(name string) (due time.Time, ok bool) {
+	s.restate(name, propertyrule.Value.Resumed)
+	c, ok := s.held(name).Change()
+	return c.StartedAt.Add(c.Duration), ok
+}
+
+func (s propertyStore) restate(name string, at func(propertyrule.Value, time.Time) propertyrule.Value) {
+	v := s.held(name)
+	if _, ok := v.Change(); !ok {
+		return
+	}
+	_, sleeping := s.values.sleepingChanges[name]
+	s.hold(name, at(v, s.now), sleeping)
 }
 
 func joinList(names []string, value func(string) string) string {
@@ -255,6 +338,7 @@ func joinList(names []string, value func(string) string) string {
 func (v propertyValues) copy() propertyValues {
 	v.assigned = maps.Clone(v.assigned)
 	v.sleepingSets = maps.Clone(v.sleepingSets)
+	v.sleepingChanges = maps.Clone(v.sleepingChanges)
 	return v
 }
 

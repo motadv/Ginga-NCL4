@@ -1,0 +1,13 @@
+{
+  "behaviour": "A media's abort aborts its running Gradual attributions, which keep the value they reached and count no occurrence",
+  "norm": [
+    {"clause": "A.4.2.3", "page": "181", "assertion": "An abort of the main event aborts the monitored events occurring with it"},
+    {"clause": "A.3.14", "page": "141", "assertion": "The project reads a Gradual attribution as a monitored event of its media, keeping the value it reached (#307)"}
+  ],
+  "steps": [
+    {"input": {"start": "box"}},
+    {"input": {"start": "go"}},
+    {"at": 1, "input": {"abort": "box"}, "state": {"box": {"events": {"attribution:transparency": "sleeping"}, "occurrences": {"attribution:transparency": 0}, "properties": {"transparency": "0.5"}}}},
+    {"at": 3, "state": {"box": {"occurrences": {"attribution:transparency": 0}, "properties": {"transparency": "0.5"}}}}
+  ]
+}

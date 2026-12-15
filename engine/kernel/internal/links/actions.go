@@ -10,32 +10,14 @@ import (
 	"ncl4/engine/ncl/document"
 )
 
-type roleAction struct {
-	action    document.Action
-	eventType string
-}
-
-var actionRoles = map[string]roleAction{
-	document.RoleStart:             {document.Start, document.EventTypePresentation},
-	document.RoleStop:              {document.Stop, document.EventTypePresentation},
-	document.RolePause:             {document.Pause, document.EventTypePresentation},
-	document.RoleResume:            {document.Resume, document.EventTypePresentation},
-	document.RoleAbort:             {document.Abort, document.EventTypePresentation},
-	document.RoleSet:               {document.Start, document.EventTypeAttribution},
-	document.RoleStartPreparation:  {document.Start, document.EventTypePreparation},
-	document.RoleAbortPreparation:  {document.Abort, document.EventTypePreparation},
-	document.RolePausePreparation:  {document.Pause, document.EventTypePreparation},
-	document.RoleResumePreparation: {document.Resume, document.EventTypePreparation},
-}
-
 // actionsOf builds every action at once, as building one reads no runtime state.
 func actionsOf(link preparedLink) []boundary.Request {
 	w := &walk{link: link}
-	cc := link.Connector
-	if cc.SimpleAction.Role != "" {
-		w.schedule(0, &cc.SimpleAction, nil)
+	connector := link.Connector
+	if connector.SimpleAction.Role != "" {
+		w.schedule(0, &connector.SimpleAction, nil)
 	} else {
-		w.compound(&cc.CompoundAction, 0, nil)
+		w.compound(&connector.CompoundAction, 0, nil)
 	}
 	return w.raised
 }
@@ -47,16 +29,16 @@ func delayedAction(link preparedLink, place []int, bind int) []boundary.Request 
 		return nil
 	}
 	w := &walk{link: link}
-	w.request(sa, actionRoles[sa.Role], bind, mergeBindParams(link.Params, &link.Binds[bind]))
+	w.request(sa, bind, link.bindParams(bind))
 	return w.raised
 }
 
 // An empty place is the connector's own simpleAction, as it has no compoundAction to index.
-func actionAt(cc *document.CausalConnector, at []int) *document.SimpleAction {
+func actionAt(connector *document.CausalConnector, at []int) *document.SimpleAction {
 	if len(at) == 0 {
-		return &cc.SimpleAction
+		return &connector.SimpleAction
 	}
-	ca := &cc.CompoundAction
+	ca := &connector.CompoundAction
 	for _, i := range at[:len(at)-1] {
 		if i >= len(ca.CompoundActions) {
 			return nil
@@ -75,24 +57,19 @@ type walk struct {
 }
 
 func (w *walk) linkLevelDelay(s string) boundary.Seconds {
-	return seconds(substituteParams(s, w.link.Params))
+	return seconds(w.link.Params.substitute(s))
 }
 
 func (w *walk) schedule(offset boundary.Seconds, sa *document.SimpleAction, at []int) {
-	ra, ok := actionRoles[sa.Role]
-	if !ok {
-		return
-	}
 	for i := range w.link.Binds {
-		b := &w.link.Binds[i]
-		if b.Role != sa.Role {
+		if w.link.Binds[i].Role != sa.Role {
 			continue
 		}
-		p := mergeBindParams(w.link.Params, b)
-		if due := offset + seconds(substituteParams(sa.Delay, p)); due > 0 {
+		p := w.link.bindParams(i)
+		if due := offset + seconds(p.substitute(sa.Delay)); due > 0 {
 			w.raised = append(w.raised, boundary.LinkDelayed{Action: boundary.LinkAction{Link: w.link.ref, Place: at, Bind: i}, Due: due})
 		} else {
-			w.request(sa, ra, i, p)
+			w.request(sa, i, p)
 		}
 	}
 }
@@ -112,31 +89,34 @@ func (w *walk) compound(ca *document.CompoundAction, offset boundary.Seconds, at
 	}
 }
 
-func (w *walk) request(sa *document.SimpleAction, ra roleAction, i int, p map[string]string) {
-	if w.link.Binds[i].Void {
+func (w *walk) request(sa *document.SimpleAction, i int, p paramValues) {
+	eventType, action, ok := document.ResolveActionEvent(p.substituteWritten(sa.EventType), p.substituteWritten(sa.ActionType), sa.Role)
+	if !ok || w.link.Binds[i].Void {
 		return
 	}
 	req := boundary.ActionRequest{
 		Address: boundary.Address{Path: w.link.bindPath(i), Interface: w.link.Binds[i].Interface},
-		Action:  ra.action, EventType: ra.eventType,
+		Action:  action, EventType: eventType,
 	}
-	if ra.action == document.Start && ra.eventType != document.EventTypePreparation {
-		req.Repetitions, _ = parseRepeat(substituteParams(sa.Repeat, p))
-		req.RepeatDelay = seconds(substituteParams(sa.RepeatDelay, p))
+	if action == document.Start && eventType != document.EventTypePreparation {
+		req.Repetitions, _ = parseRepeat(p.substitute(sa.Repeat))
+		req.RepeatDelay = seconds(p.substitute(sa.RepeatDelay))
 	}
-	if ra.eventType == document.EventTypeAttribution {
+	if eventType == document.EventTypeAttribution {
 		var named bool
 		if req.Value, req.ValueFrom, named = w.assignedValue(sa.Value, p); !named {
 			return
 		}
+		req.Duration = seconds(p.substitute(sa.Duration))
+		req.By = p.substitute(sa.By)
 	}
 	w.raised = append(w.raised, req)
 }
 
-func (w *walk) assignedValue(v string, p map[string]string) (string, *boundary.ValueSource, bool) {
+func (w *walk) assignedValue(v string, p paramValues) (string, *boundary.ValueSource, bool) {
 	name, ok := document.AnyNameRole(v)
-	if _, param := p[name]; !ok || param {
-		return substituteParams(v, p), nil, true
+	if !ok || p.has(name) {
+		return p.substitute(v), nil, true
 	}
 	for i := range w.link.Binds {
 		if w.link.Binds[i].Role == name {
@@ -159,6 +139,8 @@ func seconds(s string) boundary.Seconds {
 	}
 	return boundary.Seconds(d.Seconds())
 }
+
+// step reads by as a number in the target's unit; "indefinite", or anything else no step can be read from, changes linearly (A.3.14 p.141).
 
 func parseRepeat(s string) (int, bool) {
 	s = strings.TrimSpace(s)

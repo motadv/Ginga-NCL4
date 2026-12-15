@@ -91,7 +91,8 @@ func Handle(v view.Presentation, s *State, req boundary.Request) []boundary.Requ
 		s.playheads[r.Instance] = p
 		s.members[r.Member] = member{instance: r.Instance, facts: f}
 		s.presentedMain[r.Member] = f.main
-		raised, _ = s.arm(v, r.Member, math.Inf(-1))
+		// A start counts only the areas ending past its Main event's beginning-time (A.4.2.1 p.180).
+		raised, _ = s.arm(v, r.Member, f.mainBegin())
 	case boundary.InstancePaused:
 		if r.Changed {
 			s.playheads[r.Instance] = s.playheads[r.Instance].pause(now)
@@ -247,8 +248,8 @@ func (s *State) settle(instance string, now time.Time) {
 	s.playheads[instance] = p
 }
 
-// arm classifies the member's areas from the playhead and sets the edges ahead of it; from is where a seek left (A.4.2.11).
-func (s *State) arm(v view.Presentation, path string, from float64) (raised []boundary.Request, stopped []document.EventKey) {
+// arm classifies the member's areas from the playhead and sets the edges ahead of it; an area passed that ends after countedAfter counts an occurrence silently (A.4.2.1, A.4.2.11).
+func (s *State) arm(v view.Presentation, path string, countedAfter float64) (raised []boundary.Request, stopped []document.EventKey) {
 	m := s.members[path]
 	p := s.playheads[m.instance]
 	now := v.Now()
@@ -295,7 +296,7 @@ func (s *State) arm(v view.Presentation, path string, from float64) (raised []bo
 			ask(key, document.Start, boundary.Classified)
 			ask(key, document.Stop, boundary.Classified)
 			after(ph, lambdaEvent, document.Stop)
-		case !leftBehind && a.end > from:
+		case !leftBehind && a.end > countedAfter:
 			ask(key, document.Start, boundary.Classified)
 			ask(key, document.Stop, boundary.Classified)
 		}
@@ -313,10 +314,10 @@ func (s *State) arm(v view.Presentation, path string, from float64) (raised []bo
 }
 
 // rearm reports the stops a seek causes only once every member is classified, as they share one playhead.
-func (s *State) rearm(v view.Presentation, members []string, from float64, paused bool) []boundary.Request {
+func (s *State) rearm(v view.Presentation, members []string, countedAfter float64, paused bool) []boundary.Request {
 	var raised, notified []boundary.Request
 	for _, path := range members {
-		classified, stopped := s.arm(v, path, from)
+		classified, stopped := s.arm(v, path, countedAfter)
 		raised = append(raised, classified...)
 		if paused {
 			for _, a := range s.members[path].facts.areas {

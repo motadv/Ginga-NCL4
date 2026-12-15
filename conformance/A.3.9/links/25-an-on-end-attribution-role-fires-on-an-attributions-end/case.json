@@ -1,0 +1,9 @@
+{
+  "behaviour": "A simpleCondition with role onEndAttribution and no eventType or transition holds when an attribution of its bound property ends",
+  "norm": [
+    {"clause": "A.3.9", "page": "129", "assertion": "Table A.23 reserves onEndAttribution for the stops transition of an attribution event, so eventType and transition can be inferred from it"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"holder": {"properties": {"level": "1"}}, "t": {"state": "occurring"}}}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "behaviour": "A delayed simpleAction whose role is not a reserved value acts by its eventType and actionType when its delay ends",
+  "norm": [
+    {"clause": "A.3.9", "page": "132", "assertion": "eventType and actionType can be inferred from a reserved role value; otherwise they are mandatory, and they define the event type and the transition the action triggers"},
+    {"clause": "A.3.9", "page": "133", "assertion": "A simpleAction's delay specifies that the action in progress shall wait for the specified time before performing the operation"}
+  ],
+  "steps": [
+    {"input": {"start": "go"}, "state": {"t": {"state": "sleeping"}}},
+    {"at": 2, "state": {"t": {"state": "occurring"}}}
+  ]
+}

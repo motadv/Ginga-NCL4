@@ -56,6 +56,8 @@ const (
 	RoleOnResume              = "onResume"
 	RoleOnSelection           = "onSelection"
 	RoleOnHandPoseRecognition = "onHandPoseRecognition"
+	RoleOnBeginAttribution    = "onBeginAttribution"
+	RoleOnEndAttribution      = "onEndAttribution"
 	RoleOnBeginPreparation    = "onBeginPreparation"
 	RoleOnEndPreparation      = "onEndPreparation"
 	RoleOnAbortPreparation    = "onAbortPreparation"
@@ -108,6 +110,8 @@ var conditionRoleDefaults = map[string][2]string{
 	RoleOnResume:              {EventTypePresentation, TransitionResumes},
 	RoleOnSelection:           {EventTypeSelection, TransitionStarts},
 	RoleOnHandPoseRecognition: {EventTypeHandPoseRecognition, TransitionStarts},
+	RoleOnBeginAttribution:    {EventTypeAttribution, TransitionStarts},
+	RoleOnEndAttribution:      {EventTypeAttribution, TransitionStops},
 
 	RoleOnBeginPreparation:  {EventTypePreparation, TransitionStarts},
 	RoleOnEndPreparation:    {EventTypePreparation, TransitionStops},
@@ -116,9 +120,41 @@ var conditionRoleDefaults = map[string][2]string{
 	RoleOnResumePreparation: {EventTypePreparation, TransitionResumes},
 }
 
-var actionRoles = map[string]bool{
-	RoleStart: true, RoleStop: true, RoleAbort: true, RolePause: true, RoleResume: true, RoleSet: true,
-	RoleStartPreparation: true, RoleAbortPreparation: true, RolePausePreparation: true, RoleResumePreparation: true,
+type actionDefault struct {
+	eventType string
+	action    Action
+}
+
+// actionRoleDefaults is Table A.26 (A.3.9 p.132).
+var actionRoleDefaults = map[string]actionDefault{
+	RoleStart:             {EventTypePresentation, Start},
+	RoleStop:              {EventTypePresentation, Stop},
+	RoleAbort:             {EventTypePresentation, Abort},
+	RolePause:             {EventTypePresentation, Pause},
+	RoleResume:            {EventTypePresentation, Resume},
+	RoleSet:               {EventTypeAttribution, Start},
+	RoleStartPreparation:  {EventTypePreparation, Start},
+	RoleAbortPreparation:  {EventTypePreparation, Abort},
+	RolePausePreparation:  {EventTypePreparation, Pause},
+	RoleResumePreparation: {EventTypePreparation, Resume},
+}
+
+var actionTypes = map[string]Action{"start": Start, "stop": Stop, "abort": Abort, "pause": Pause, "resume": Resume}
+
+// ResolveActionEvent lets a written eventType or actionType replace its reserved role's default, as ResolveConditionEvent does (A.3.9 p.132).
+func ResolveActionEvent(eventType, actionType, role string) (string, Action, bool) {
+	d, reserved := actionRoleDefaults[role]
+	if eventType == "" {
+		eventType = d.eventType
+	}
+	action, read := d.action, reserved
+	if actionType != "" {
+		action, read = actionTypes[actionType]
+	}
+	if eventType == "" || !read {
+		return "", 0, false
+	}
+	return eventType, action, true
 }
 
 func ResolveConditionEvent(eventType, transition, role string) (string, string, bool) {
@@ -145,7 +181,8 @@ func AnyNameRole(value string) (string, bool) {
 	if !ok || name == "" || strings.ContainsAny(name, "$ \t\r\n") {
 		return "", false
 	}
-	if _, reserved := conditionRoleDefaults[name]; reserved || actionRoles[name] {
+	_, condition := conditionRoleDefaults[name]
+	if _, action := actionRoleDefaults[name]; condition || action {
 		return "", false
 	}
 	return name, true
@@ -168,6 +205,11 @@ var Comparators = map[string]bool{
 	ComparatorGT:  true,
 	ComparatorGTE: true,
 }
+
+const (
+	OperatorAnd = "and"
+	OperatorOr  = "or"
+)
 
 func Compare(v1, v2, comparator string) bool {
 	n1, err1 := strconv.ParseFloat(v1, 64)

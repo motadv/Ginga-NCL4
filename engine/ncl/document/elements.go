@@ -283,6 +283,7 @@ type SimpleCondition struct {
 	Min        string
 	Max        string
 	Qualifier  string
+	Place      Place
 }
 
 type CompoundCondition struct {
@@ -309,6 +310,7 @@ type SimpleAction struct {
 	RepeatDelay string
 	Duration    string
 	By          string
+	Place       Place
 }
 
 type CompoundAction struct {
