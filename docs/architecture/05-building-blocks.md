@@ -414,7 +414,7 @@ The rules table (`engine/structure/rules.go`) is an import allowlist enforced by
 
 | Package | Group | May import |
 |---|---|---|
-| `cmd/ncl-engine` | cmd/ | `shell/broker`, `shell`, `kernel`, `ncl/parser`, `ncl/document`, `ncl/diagnostic`, `config` |
+| `cmd/ncl-engine` | cmd/ | `shell/broker`, `github.com/redis/go-redis/v9`, `shell`, `kernel`, `ncl/parser`, `ncl/document`, `ncl/diagnostic`, `config` |
 | `cmd/ncl-parse` | cmd/ | `shell/bundle`, `shell`, `kernel`, `ncl/parser`, `ncl/document`, `ncl/diagnostic`, `config` |
 | `cmd/ncl-paths` | cmd/ | `shell/bundle`, `shell`, `kernel`, `ncl/parser`, `ncl/document`, `ncl/diagnostic`, `config` |
 | `shell/inbox` | Shell | `kernel/boundary` |

@@ -29,21 +29,47 @@ type supervisor struct {
 	selection  *bundle.Selection
 	topics     atomic.Pointer[activeTopics]
 	subscribed chan struct{}
+	// chosen is the App given to Choose: its service and main document.
+	chosen App
 }
 
 func (sh *Shell) Follow(b subscriptions, app App) error {
-	s := &supervisor{broker: b, shell: sh, app: app, subscribed: make(chan struct{})}
-	if !sh.inbox.Put(queuedInput{resolve: func() queuedInput { sh.supervisor = s; return queuedInput{} }}) {
-		return fmt.Errorf("cannot follow currentApp after the Shell has stopped")
+	s, err := sh.supervise(b, app)
+	if err != nil {
+		return err
 	}
 	defer close(s.subscribed)
-	b.OnArrival(s.arrive)
 	currentApp := broker.CurrentAppTopic(app.Service)
 	if err := b.Subscribe(currentApp); err != nil {
 		return fmt.Errorf("subscribing to %s: %w", currentApp, err)
 	}
 	slog.Info("Waiting for currentApp", "topic", currentApp)
 	return nil
+}
+
+// Supervise lets Choose replace the App, in place of following currentApp.
+func (sh *Shell) Supervise(b subscriptions, app App) error {
+	s, err := sh.supervise(b, app)
+	if err != nil {
+		return err
+	}
+	close(s.subscribed)
+	return nil
+}
+
+// Choose replaces the App with app, read from app.Location with app.Main as
+// its main document in app.Service; an app without ID only clears the App.
+func (sh *Shell) Choose(app App) bool {
+	return sh.inbox.Put(queuedInput{resolve: func() queuedInput { return sh.supervisor.choose(app) }})
+}
+
+func (sh *Shell) supervise(b subscriptions, app App) (*supervisor, error) {
+	s := &supervisor{broker: b, shell: sh, app: app, subscribed: make(chan struct{})}
+	if !sh.inbox.Put(queuedInput{resolve: func() queuedInput { sh.supervisor = s; return queuedInput{} }}) {
+		return nil, fmt.Errorf("cannot supervise the App after the Shell has stopped")
+	}
+	b.OnArrival(s.arrive)
+	return s, nil
 }
 
 func (s *supervisor) arrive(topic string, payload []byte) {
@@ -88,6 +114,17 @@ func (s *supervisor) selectApp(id string) queuedInput {
 	return input
 }
 
+func (s *supervisor) choose(app App) queuedInput {
+	input := s.selectApp("")
+	s.chosen = app
+	if app.ID != "" {
+		s.selection = &bundle.Selection{App: app.ID}
+		s.selection.Path(app.Location)
+		s.loadNext(s.selection)
+	}
+	return input
+}
+
 func (s *supervisor) stop() {
 	<-s.subscribed
 	s.selectApp("")
@@ -107,6 +144,9 @@ func (s *supervisor) loadNext(sel *bundle.Selection) {
 	}
 	app := s.app
 	app.ID, app.Location = sel.App, location
+	if sel.App == s.chosen.ID {
+		app.Service, app.Main = s.chosen.Service, s.chosen.Main
+	}
 	go func() {
 		input, diagnostics, err := s.shell.read(app)
 		LogDiagnostics(diagnostics)

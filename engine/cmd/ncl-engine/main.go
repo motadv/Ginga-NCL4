@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"log/slog"
@@ -38,9 +39,12 @@ func main() {
 		fatal("Failed to start MQTT broker: %v", err)
 	}
 
-	if cfg.Dynamic {
+	switch {
+	case cfg.TV30:
+		runTV30(cfg, mqttBroker)
+	case cfg.Dynamic:
 		runDynamic(cfg, mqttBroker)
-	} else {
+	default:
 		runStatic(cfg, mqttBroker)
 	}
 
@@ -82,6 +86,28 @@ func runDynamic(cfg *config.Config, mqttBroker *broker.MqttClient) {
 	sh.Start()
 	if err := sh.Follow(mqttBroker, appOf(cfg)); err != nil {
 		fatal("%v", err)
+	}
+}
+
+func runTV30(cfg *config.Config, mqttBroker *broker.MqttClient) {
+	store, err := newRedisStore(cfg.RedisURL)
+	if err != nil {
+		fatal("%v", err)
+	}
+	sh := shell.New(mqttBroker, cfg.PublishMetrics)
+	sh.Start()
+	if err := sh.Supervise(mqttBroker, appOf(cfg)); err != nil {
+		fatal("%v", err)
+	}
+	notices, err := broker.NewMqttClient(cfg.Broker.URL, cfg.Broker.ClientID+"-lifecycle")
+	if err != nil {
+		fatal("Failed to start MQTT broker: %v", err)
+	}
+	follower := newFollower(sh, mqttBroker, store, appOf(cfg))
+	notices.OnArrival(follower.notice)
+	go follower.run(context.Background())
+	if err := notices.Subscribe(tv30NoticeTopic); err != nil {
+		fatal("Error subscribing to %s: %v", tv30NoticeTopic, err)
 	}
 }
 

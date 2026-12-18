@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"time"
@@ -23,6 +24,8 @@ type Config struct {
 		AppId     string `yaml:"app_id"`
 	} `yaml:"app"`
 	Dynamic        bool          `yaml:"-"`
+	TV30           bool          `yaml:"-"`
+	RedisURL       string        `yaml:"-"`
 	PublishMetrics bool          `yaml:"-"`
 	ExpectPlayer   bool          `yaml:"-"`
 	ScriptDeadline time.Duration `yaml:"-"`
@@ -56,6 +59,11 @@ func Resolve(path string) (*Config, error) {
 	cfg.App.ServiceId = r.Engine.ServiceID
 	cfg.App.AppId = r.Engine.AppID
 	cfg.Dynamic = r.Engine.Dynamic
+	cfg.TV30 = r.Engine.TV30
+	cfg.RedisURL = r.Engine.RedisURL
+	if cfg.TV30 && cfg.RedisURL == "" {
+		return nil, fmt.Errorf("%s=%s needs %s", env.VarLifecycle, env.LifecycleTV30, env.VarRedisURL)
+	}
 	cfg.PublishMetrics = r.Engine.PublishMetrics
 	cfg.ExpectPlayer = r.Engine.ExpectPlayer
 	cfg.ScriptDeadline = r.Engine.ScriptDeadline

@@ -18,9 +18,13 @@ const (
 	VarMetrics        = "NCL_METRICS"
 	VarPlayer         = "NCL_PLAYER"
 	VarScriptDeadline = "NCL_SCRIPT_DEADLINE_MS"
+	VarRedisURL       = "REDIS_URL"
 )
 
 const LifecycleDynamic = "dynamic"
+
+// LifecycleTV30 follows the running application of the TV 3.0 testbed.
+const LifecycleTV30 = "tv30"
 
 const MetricsOn = "1"
 
@@ -55,6 +59,8 @@ type Engine struct {
 	ServiceID      string
 	AppID          string
 	Dynamic        bool
+	TV30           bool
+	RedisURL       string
 	PublishMetrics bool
 	ExpectPlayer   bool
 	ScriptDeadline time.Duration
@@ -84,6 +90,8 @@ func Resolve(lookup LookupFunc, d Defaults) Resolved {
 			ServiceID:      value(VarServiceID, d.ServiceID),
 			AppID:          value(VarAppID, d.AppID),
 			Dynamic:        value(VarLifecycle, "") == LifecycleDynamic,
+			TV30:           value(VarLifecycle, "") == LifecycleTV30,
+			RedisURL:       value(VarRedisURL, ""),
 			PublishMetrics: value(VarMetrics, "") == MetricsOn,
 			ExpectPlayer:   value(VarPlayer, "") == PlayerExpected,
 			ScriptDeadline: milliseconds(value(VarScriptDeadline, "")),

@@ -30,6 +30,8 @@ const (
 	mqtt = "github.com/eclipse/paho.mqtt.golang"
 	lua  = "github.com/yuin/gopher-lua"
 	yaml = "github.com/goccy/go-yaml"
+	// The tv30 lifecycle of cmd/ncl-engine reads the running application of the TV 3.0 testbed.
+	redis = "github.com/redis/go-redis/v9"
 )
 
 var kernelModules = []string{
@@ -104,7 +106,7 @@ func targetRows() []Row {
 		Row{Package: configPkg, Group: Config, May: []string{configEnv, yaml}},
 		Row{Package: configEnv, Group: Config},
 
-		Row{Package: "ncl4/engine/cmd/ncl-engine", Group: Cmd, May: append([]string{shellPkg + "/broker"}, facades...)},
+		Row{Package: "ncl4/engine/cmd/ncl-engine", Group: Cmd, May: append([]string{shellPkg + "/broker", redis}, facades...)},
 		Row{Package: "ncl4/engine/cmd/ncl-parse", Group: Cmd, May: append([]string{bundlePkg}, facades...)},
 		Row{Package: "ncl4/engine/cmd/ncl-paths", Group: Cmd, May: append([]string{bundlePkg}, facades...)},
 

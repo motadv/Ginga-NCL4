@@ -90,3 +90,25 @@ func TestAnAppClearedAndSelectedAgainHearsTheConnectedPlayersDisplayRecordAgain(
 		subs.arrive(current, []byte(""))
 	}
 }
+
+func TestChooseLoadsTheMainDocumentOfItsServiceAndReplacesIt(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/pkg/entry.ncl" {
+			http.NotFound(w, r)
+			return
+		}
+		io.WriteString(w, focusDocument)
+	}))
+	defer server.Close()
+	sh := shell.New(&broker{}, false)
+	sh.Start()
+	defer sh.Stop()
+	subs := &subscriptions{subscribed: make(chan string, 64)}
+	if err := sh.Supervise(subs, shell.App{}); err != nil {
+		t.Fatal(err)
+	}
+	for _, service := range []string{"svc", "other"} {
+		sh.Choose(shell.App{Service: service, ID: "app", Location: server.URL + "/pkg/", Main: "entry.ncl"})
+		subs.await(t, mqttbroker.ForApp(service, "app").DisplayPattern())
+	}
+}
