@@ -3,7 +3,9 @@ package main
 // The tv30 lifecycle follows the running broadcaster application of the
 // TV 3.0 testbed: each notice of its application lifecycle manager is the
 // cue to read the running application from Redis. An NCL application runs
-// in the engine, which publishes it as currentApp and path for the Player.
+// in the engine, which publishes it as currentApp and path for the Player,
+// and keeps its node inventory in Redis for the other parts of the
+// testbed.
 
 import (
 	"context"
@@ -31,10 +33,14 @@ type publisher interface {
 	Publish(topic string, payload []byte, retain bool, qos byte) broker.Receipt
 }
 
-// store reads the fields of the running application; none when no
-// broadcaster application runs.
+// store reads the fields of the running application, none when no
+// broadcaster application runs, and keeps the node inventory of each NCL
+// application.
 type store interface {
 	CurrentApp(ctx context.Context) (map[string]string, error)
+	WriteDocNodes(ctx context.Context, service string, app string, nodes []byte) error
+	RemoveDocNodes(ctx context.Context, service string, app string) error
+	ClearDocNodes(ctx context.Context) error
 }
 
 // follower keeps the NCL application it gave to the Shell.
@@ -45,6 +51,31 @@ type follower struct {
 	template  shell.App
 	running   application
 	notices   chan struct{}
+	inventory chan publication
+}
+
+// A message of the broker.
+type publication struct {
+	topic   string
+	payload []byte
+}
+
+// An entry of the node inventory the engine publishes.
+type inventoryEntry struct {
+	ID     string `json:"id"`
+	Type   string `json:"type"`
+	MIME   string `json:"mime"`
+	Src    string `json:"src"`
+	Device string `json:"device"`
+}
+
+// A node of the document as the testbed keeps it.
+type docNode struct {
+	ID       string `json:"id"`
+	Type     string `json:"type"`
+	MIMEType string `json:"mimeType,omitempty"`
+	Src      string `json:"src,omitempty"`
+	Device   string `json:"device,omitempty"`
 }
 
 // redisStore is the store of the testbed.
@@ -75,8 +106,14 @@ const tv30EndRequestTopic = "aop/application-lifecycle-manager/end-request"
 // announces each change of the running application.
 const tv30NoticeTopic = "aop/application-lifecycle-manager/graphics-application"
 
+// tv30DocNodesFilter is every node inventory the engine publishes.
+var tv30DocNodesFilter = broker.ForApp("+", "+").NodesTopic()
+
 const (
 	currentAppKey = "session:current-app"
+	bodyType      = "body"
+	contextType   = "context"
+	inventorySize = 16
 	nclAppType    = "TV30-Ginga-NCL"
 	retainedQoS   = 1
 	eventQoS      = 1
@@ -92,6 +129,7 @@ func newFollower(sh chooser, pub publisher, st store, template shell.App) *follo
 		store:     st,
 		template:  template,
 		notices:   make(chan struct{}, 1),
+		inventory: make(chan publication, inventorySize),
 	}
 }
 
@@ -115,9 +153,34 @@ func (r *redisStore) CurrentApp(ctx context.Context) (map[string]string, error) 
 	return r.client.HGetAll(ctx, currentAppKey).Result()
 }
 
-// notice takes a message of tv30NoticeTopic: run reads the running application
-// once for any number of notices waiting.
-func (f *follower) notice(topic string, payload []byte) {
+// WriteDocNodes keeps the nodes of an application.
+func (r *redisStore) WriteDocNodes(ctx context.Context, service string, app string, nodes []byte) error {
+	return r.client.FCall(ctx, "tv30_doc_nodes_write", nil, service, app, nodes).Err()
+}
+
+// RemoveDocNodes removes the nodes of an application.
+func (r *redisStore) RemoveDocNodes(ctx context.Context, service string, app string) error {
+	return r.client.FCall(ctx, "tv30_doc_nodes_remove", nil, service, app).Err()
+}
+
+// ClearDocNodes removes the nodes of every application.
+func (r *redisStore) ClearDocNodes(ctx context.Context) error {
+	return r.client.FCall(ctx, "tv30_doc_nodes_clear", nil).Err()
+}
+
+// arrive takes a message of tv30NoticeTopic or of tv30DocNodesFilter, in the
+// order of the broker.
+func (f *follower) arrive(topic string, payload []byte) {
+	if topic == tv30NoticeTopic {
+		f.notice()
+		return
+	}
+	f.inventory <- publication{topic: topic, payload: payload}
+}
+
+// notice makes run read the running application once for any number of
+// notices waiting.
+func (f *follower) notice() {
 	select {
 	case f.notices <- struct{}{}:
 	default:
@@ -132,6 +195,8 @@ func (f *follower) run(ctx context.Context) {
 			return
 		case <-f.notices:
 			f.apply(ctx)
+		case inventory := <-f.inventory:
+			f.keep(ctx, inventory)
 		}
 	}
 }
@@ -151,6 +216,7 @@ func (f *follower) apply(ctx context.Context) {
 	previous := f.running
 	f.running = next
 	if previous.id != "" {
+		f.removeNodes(ctx, previous)
 		f.publish(broker.AppPathTopic(previous.service, previous.id), "")
 		if previous.service != next.service {
 			f.publish(broker.CurrentAppTopic(previous.service), "")
@@ -178,6 +244,35 @@ func (f *follower) backLeft(service string, app string) {
 	receipt := f.publisher.Publish(tv30EndRequestTopic, request, false, eventQoS)
 	if receipt.Wait() && receipt.Error() != nil {
 		slog.Error("Publish", "topic", tv30EndRequestTopic, "error", receipt.Error())
+	}
+}
+
+// keep writes to the store the node inventory of the running application;
+// an empty one removes its nodes, and that of another application is left
+// out.
+func (f *follower) keep(ctx context.Context, inventory publication) {
+	running := f.running
+	if running.id == "" || inventory.topic != broker.ForApp(running.service, running.id).NodesTopic() {
+		return
+	}
+	if len(inventory.payload) == 0 {
+		f.removeNodes(ctx, running)
+		return
+	}
+	nodes, err := docNodesOf(inventory.payload)
+	if err != nil {
+		slog.Error("Node inventory not read", "topic", inventory.topic, "error", err)
+		return
+	}
+	if err := f.store.WriteDocNodes(ctx, running.service, running.id, nodes); err != nil {
+		slog.Error("Nodes of the document not written", "service", running.service, "app", running.id,
+			"error", err)
+	}
+}
+
+func (f *follower) removeNodes(ctx context.Context, app application) {
+	if err := f.store.RemoveDocNodes(ctx, app.service, app.id); err != nil {
+		slog.Error("Nodes of the document not removed", "service", app.service, "app", app.id, "error", err)
 	}
 }
 
@@ -213,4 +308,23 @@ func applicationOf(fields map[string]string) application {
 		location: location.String(),
 		main:     main,
 	}
+}
+
+// The nodes of the store from a node inventory of the engine: the body is a
+// context node, and the media type is that of the media node (ABNT NBR
+// 25608, C.6.4.8.3).
+func docNodesOf(payload []byte) ([]byte, error) {
+	var inventory []inventoryEntry
+	if err := json.Unmarshal(payload, &inventory); err != nil {
+		return nil, err
+	}
+	nodes := make([]docNode, len(inventory))
+	for i, entry := range inventory {
+		nodeType := entry.Type
+		if nodeType == bodyType {
+			nodeType = contextType
+		}
+		nodes[i] = docNode{ID: entry.ID, Type: nodeType, MIMEType: entry.MIME, Src: entry.Src, Device: entry.Device}
+	}
+	return json.Marshal(nodes)
 }

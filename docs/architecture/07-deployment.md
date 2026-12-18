@@ -50,7 +50,7 @@ Every host port below can be overridden in `.env` (for example `PLAYER_HTTP_PORT
 **`engine`** (`engine/Dockerfile`)
 - `BROKER_URL`: `tcp://broker:7856`
 - `SERVICE_ID`: defaults to `tv-service-01`
-- `NCL_LIFECYCLE`: `dynamic` (subscribes to `currentApp`/`path`); `tv30` follows the running application of the TV 3.0 testbed instead (its `graphics-application` notice, then `session:current-app` in Redis) and publishes `currentApp`/`path` for the Player
+- `NCL_LIFECYCLE`: `dynamic` (subscribes to `currentApp`/`path`); `tv30` follows the running application of the TV 3.0 testbed instead (its `graphics-application` notice, then `session:current-app` in Redis) and publishes `currentApp`/`path` for the Player; it also keeps the `doc/nodes` inventory of the running application in the Redis hash `app:doc-nodes:{serviceContextId}`, by `appId`, cleared on boot
 - `REDIS_URL`: the Redis of the TV 3.0 testbed, required with `NCL_LIFECYCLE=tv30`
 - `NCL_PLAYER`: `expected` (holds `<body>` startup until a Display record exists)
 - `NCL_METRICS`: `1` (publishes Metrics and exposes `/debug/pprof` on `:6060`, published locally on `127.0.0.1:7859`)

@@ -94,6 +94,9 @@ func runTV30(cfg *config.Config, mqttBroker *broker.MqttClient) {
 	if err != nil {
 		fatal("%v", err)
 	}
+	if err := store.ClearDocNodes(context.Background()); err != nil {
+		fatal("Nodes of the documents not cleared: %v", err)
+	}
 	sh := shell.New(mqttBroker, cfg.PublishMetrics)
 	follower := newFollower(sh, mqttBroker, store, appOf(cfg))
 	sh.WithUnhandledBack(follower.backLeft)
@@ -105,10 +108,12 @@ func runTV30(cfg *config.Config, mqttBroker *broker.MqttClient) {
 	if err != nil {
 		fatal("Failed to start MQTT broker: %v", err)
 	}
-	notices.OnArrival(follower.notice)
+	notices.OnArrival(follower.arrive)
 	go follower.run(context.Background())
-	if err := notices.Subscribe(tv30NoticeTopic); err != nil {
-		fatal("Error subscribing to %s: %v", tv30NoticeTopic, err)
+	for _, topic := range []string{tv30NoticeTopic, tv30DocNodesFilter} {
+		if err := notices.Subscribe(topic); err != nil {
+			fatal("Error subscribing to %s: %v", topic, err)
+		}
 	}
 }
 
