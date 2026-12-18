@@ -67,6 +67,7 @@ Every host port below can be overridden in `.env` (for example `PLAYER_HTTP_PORT
 - Mounts `./player/config/standalone.json:/usr/share/nginx/html/config.json:ro` (`{"bundle_origin": "http://localhost:7858"}`).
 - Because `broker_ws_url` and `service_id` are omitted in `standalone.json`, the Player defaults to `ws://<page-host>:7857` and `tv-service-01`.
 - Any key in `config.json` (`service_id`, `app_id`, `broker_ws_url`, `bundle_origin`) can also be overridden via URL query parameters.
+- `embedded: true`, read from `config.json` only, makes the Player a layer over a platform's video: it starts without the click overlay and its stage is transparent.
 
 **`multimodal` / `multimodal-debug`** (`platform/multimodal/Dockerfile`)
 - Runs as non-root `uid 10001` with host device `${CAMERA_DEVICE:-/dev/video0}` and numeric video group `${CAMERA_GID:-44}` (`44` on Ubuntu/Debian, `39` on Fedora).

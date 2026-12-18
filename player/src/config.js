@@ -9,6 +9,8 @@ export const CONFIG = {
     app_id: 'app-video-01',
     broker_ws_url: '',
     bundle_origin: '',
+    // A layer over a platform's video: no start overlay, a transparent stage. Read from config.json only.
+    embedded: false,
 };
 
 const CONFIG_KEYS = ['service_id', 'app_id', 'broker_ws_url', 'bundle_origin'];
@@ -34,6 +36,7 @@ export async function loadConfig() {
             for (const key of CONFIG_KEYS) {
                 if (fromFile[key] != null) CONFIG[key] = fromFile[key];
             }
+            CONFIG.embedded = fromFile.embedded === true;
         }
     } catch (e) {
         addLog('error', `Falha ao carregar ./config.json: ${e.message}. Usando defaults.`);
