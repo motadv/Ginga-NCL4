@@ -135,3 +135,12 @@ func TestTheEndOrAnotherTypeClearsTheApplication(t *testing.T) {
 		})
 	}
 }
+
+func TestABackLeftToThePlatformAsksTheEndOfTheApplication(t *testing.T) {
+	f, _, publisher, _ := newTestFollower()
+	f.backLeft("svc", "app")
+	want := []published{{tv30EndRequestTopic, `{"serviceContextId":"svc","appId":"app"}`}}
+	if !reflect.DeepEqual(publisher.log, want) {
+		t.Fatalf("published %+v", publisher.log)
+	}
+}

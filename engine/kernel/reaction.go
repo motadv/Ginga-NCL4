@@ -176,7 +176,7 @@ var reactionTable = []ReactionRow{
 	{"initial-focus-awaited", []string{"interaction"}},
 	{"initial-focus-settled", []string{"interaction"}},
 	{"focus-moved", []string{"output"}},
-	{"key-selected", []string{"presentation"}},
+	{"key-selected", []string{"composer", "presentation"}},
 	{"key-control-offered", []string{"interaction"}},
 	{"script-ended", []string{"interaction"}},
 	{"nested-document-ended", []string{"interaction"}},

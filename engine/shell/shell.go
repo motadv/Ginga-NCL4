@@ -36,6 +36,7 @@ type Shell struct {
 	devices        rdm.Port
 	effects        sensoryeffect.Adapter
 	persistent     persistentmedia.Adapter
+	unhandledBack  func(service, app string)
 }
 
 type queuedInput struct {
@@ -57,7 +58,7 @@ func New(transport broker.Transport, publishMetrics bool) *Shell {
 	return &Shell{
 		inbox: inbox.New[queuedInput](), broker: adapter, canvas: nclua.NewCanvasRelay(adapter.PublishCanvas),
 		publishMetrics: publishMetrics, done: make(chan struct{}), devices: rdm.Placeholder{},
-		effects: sensoryeffect.Discard{}, persistent: persistentmedia.Discard{},
+		effects: sensoryeffect.Discard{}, persistent: persistentmedia.Discard{}, unhandledBack: func(string, string) {},
 	}
 }
 
@@ -76,6 +77,12 @@ func (s *Shell) WithSensoryEffect(a sensoryeffect.Adapter) *Shell {
 // WithPersistentMedia wires the Persistent Media Player adapter, whose stand-in drops every instruction.
 func (s *Shell) WithPersistentMedia(a persistentmedia.Adapter) *Shell {
 	s.persistent = a
+	return s
+}
+
+// WithUnhandledBack wires what the platform does with a BACK the App left to it (A.3.9), which by default is nothing.
+func (s *Shell) WithUnhandledBack(take func(service, app string)) *Shell {
+	s.unhandledBack = take
 	return s
 }
 
@@ -218,6 +225,9 @@ func (s *Shell) carryOutput(out boundary.Output, startedAt, steppedAt time.Time)
 		}
 		if s.scripts != nil && len(b.Scripts) != 0 {
 			s.scripts.Carry(b.Scripts)
+		}
+		if b.BackUnhandled {
+			s.unhandledBack(b.App.Service, b.App.ID)
 		}
 		if b.Reaction != nil {
 			LogDiagnostics(b.Reaction.Diagnostics)

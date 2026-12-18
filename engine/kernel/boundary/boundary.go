@@ -170,6 +170,9 @@ type Batch struct {
 	PersistentMedia []PersistentMedia
 	// Transitions record each transition's moment, in order; Output builds the wire from them at the seal.
 	Transitions []Transition
+	// BackUnhandled says this Reaction's BACK went to no media or script holding the keys and fired no link,
+	// so the document left it to the platform (A.3.9).
+	BackUnhandled bool
 }
 
 type Reaction struct {

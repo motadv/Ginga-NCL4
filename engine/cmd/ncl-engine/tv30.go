@@ -7,6 +7,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net/url"
@@ -51,6 +52,12 @@ type redisStore struct {
 	client *redis.Client
 }
 
+// The request to end the running application.
+type endRequest struct {
+	ServiceContextID string `json:"serviceContextId"`
+	AppID            string `json:"appId"`
+}
+
 // An NCL application: its service, its appId, the folder of its main
 // document and the name of that document. The zero value is none.
 type application struct {
@@ -60,6 +67,10 @@ type application struct {
 	main     string
 }
 
+// tv30EndRequestTopic is where the platform hears a request to end the
+// running application.
+const tv30EndRequestTopic = "aop/application-lifecycle-manager/end-request"
+
 // tv30NoticeTopic is where the application lifecycle manager of the testbed
 // announces each change of the running application.
 const tv30NoticeTopic = "aop/application-lifecycle-manager/graphics-application"
@@ -68,6 +79,7 @@ const (
 	currentAppKey = "session:current-app"
 	nclAppType    = "TV30-Ginga-NCL"
 	retainedQoS   = 1
+	eventQoS      = 1
 	pingTimeout   = 5 * time.Second
 )
 
@@ -152,6 +164,20 @@ func (f *follower) apply(ctx context.Context) {
 			"location", next.location, "main", next.main)
 		f.publish(broker.AppPathTopic(next.service, next.id), next.location)
 		f.publish(broker.CurrentAppTopic(next.service), next.id)
+	}
+}
+
+// backLeft asks the platform to end the application that left a BACK to it,
+// as the platform does with a Back an application does not cancel.
+func (f *follower) backLeft(service string, app string) {
+	request, err := json.Marshal(endRequest{ServiceContextID: service, AppID: app})
+	if err != nil {
+		slog.Error("End request not encoded", "error", err)
+		return
+	}
+	receipt := f.publisher.Publish(tv30EndRequestTopic, request, false, eventQoS)
+	if receipt.Wait() && receipt.Error() != nil {
+		slog.Error("Publish", "topic", tv30EndRequestTopic, "error", receipt.Error())
 	}
 }
 

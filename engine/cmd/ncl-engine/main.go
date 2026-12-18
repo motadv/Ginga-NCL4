@@ -95,6 +95,8 @@ func runTV30(cfg *config.Config, mqttBroker *broker.MqttClient) {
 		fatal("%v", err)
 	}
 	sh := shell.New(mqttBroker, cfg.PublishMetrics)
+	follower := newFollower(sh, mqttBroker, store, appOf(cfg))
+	sh.WithUnhandledBack(follower.backLeft)
 	sh.Start()
 	if err := sh.Supervise(mqttBroker, appOf(cfg)); err != nil {
 		fatal("%v", err)
@@ -103,7 +105,6 @@ func runTV30(cfg *config.Config, mqttBroker *broker.MqttClient) {
 	if err != nil {
 		fatal("Failed to start MQTT broker: %v", err)
 	}
-	follower := newFollower(sh, mqttBroker, store, appOf(cfg))
 	notices.OnArrival(follower.notice)
 	go follower.run(context.Background())
 	if err := notices.Subscribe(tv30NoticeTopic); err != nil {
