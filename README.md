@@ -23,7 +23,7 @@ Then open:
 Run `make` with no arguments to see every target:
 
 ```bash
-make up                     # standalone stack (APP=demo, CAMERA=1|debug, TV30=1, PLAYER=1)
+make up                     # standalone stack (APP=demo, CAMERA=1|debug, TV30=1)
 make down                   # stop everything: the stack, the camera, the docs
 make check                  # fast guardrail: Go, Player, Launcher, Conformance, Scenario files
 make e2e                    # Playwright E2E scenarios on the host (WATCH=1, ONLY=<id>, PACE=normal)
@@ -55,7 +55,7 @@ Key entry points:
 NCL4/
 ├── Makefile                 # Thin aliases over Compose; `make` lists them
 ├── docker-compose.yml       # Standalone stack (broker, engine, player, launcher, opt-in multimodal)
-├── docker-compose.tv30.yml  # Integrated override for TV 3.0 shared broker (ginga_net)
+├── docker-compose.tv30.yml  # Integrated override: the Engine inside the TV 3.0 testbed (ginga_net)
 ├── .env.example             # Shared config: active APP, identifiers, host ports (copied to .env)
 ├── GLOSSARY.md              # Project terminology
 ├── CODING_STANDARDS.md      # Code review standards

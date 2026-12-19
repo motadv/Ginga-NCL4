@@ -5,11 +5,11 @@ This chapter maps Ginga-NCL's building blocks onto concrete Docker containers, n
 Ginga-NCL ships with two Docker Compose topologies matching its two **Operating contexts** ([3. Context](03-context.md)):
 
 - **Standalone mode** (`docker-compose.yml`) — a self-contained single-host stack for authoring applications, running live demos, and executing automated end-to-end verification.
-- **Application-oriented Platform (AoP) mode** (`docker-compose.tv30.yml`) — an overlay that attaches Ginga-NCL to the external **WTVDI 2025 TV 3.0** platform stack over the shared `ginga_net` Docker network.
+- **Application-oriented Platform (AoP) mode** (`docker-compose.tv30.yml`) — an override that runs this repository's Engine inside the **TV 3.0 testbed** (multisens/TV30), over its `ginga_net` Docker network, in place of the testbed's own `ncl-engine`.
 
 Both topologies build and rebuild completely offline once a single online build has warmed Docker's layer cache ([ADR: offline-compose](../adr/offline-compose.md)).
 
-> **Same images in both Operating contexts:** The `engine`, `player`, and `multimodal` container images are identical across standalone and AoP modes. Only the MQTT broker URL, the TV service identifier (`SERVICE_ID`), the publisher of `currentApp`/`path`, and the Player's mounted `config.json` change.
+> **Same images in both Operating contexts:** The `engine` and `player` container images are identical across standalone and AoP modes. Only the MQTT broker URL, the lifecycle (`NCL_LIFECYCLE`), the publisher of `currentApp`/`path`, and the Player's `config.json` change.
 
 ---
 
@@ -78,30 +78,28 @@ Every host port below can be overridden in `.env` (for example `PLAYER_HTTP_PORT
 
 ---
 
-## AoP mode (TV 3.0 stack)
+## AoP mode (TV 3.0 testbed)
 
-In AoP mode, Ginga-NCL runs as the NCL 4.0 presentation engine inside the **WTVDI 2025 TV 3.0 platform**, which runs its own Docker Compose stack on the external Docker network `ginga_net`. Because the platform owns the MQTT broker (`mosquitto`), application catalog, and bundle hosting, this repository's `broker` and `launcher` containers are never started.
+In AoP mode, Ginga-NCL runs as the NCL 4.0 presentation engine inside the **TV 3.0 testbed**, which builds the Engine and the Player from this repository and runs them as its own `ncl-engine` and `ncl-player` containers on the Docker network `ginga_net`. The testbed owns the MQTT broker (`mqtt-broker`), Redis, the application lifecycle and the application origins, so this repository's `broker` and `launcher` containers are never started, and its `player` neither: the testbed serves the Player on the origin of the running NCL application, embedded in its graphics layer.
 
-Start the WTVDI platform stack first, then attach Ginga-NCL via `docker-compose.tv30.yml`:
+To run this repository's Engine in place of the testbed's, start the testbed, stop its Engine, then attach this one via `docker-compose.tv30.yml`:
 
 ```bash
-make up TV30=1                  # engine only (platform provides the presentation surface)
-make up TV30=1 PLAYER=1         # engine + this repository's nginx Player container
-make up TV30=1 CAMERA=1         # add the headless Multimodal component (or CAMERA=debug)
+docker compose stop ncl-engine  # from the testbed root
+make up TV30=1                  # from this repository: the engine on ginga_net
 ```
 
-Under the hood, `docker-compose.tv30.yml` uses Compose `include: [docker-compose.yml]`, assigns `broker` and `launcher` to the inactive `standalone` Compose profile, clears `depends_on` on `engine` and `multimodal*`, and attaches the active services to `ginga_net`.
+Under the hood, `make` sets `COMPOSE_FILE=docker-compose.yml:docker-compose.tv30.yml`; the override assigns `broker`, `launcher` and `player` to the inactive `standalone` Compose profile, clears `depends_on` on `engine`, and attaches it to `ginga_net`.
 
-![AoP mode — deployment on the WTVDI TV 3.0 stack](diagrams/deployment-aop.svg)
+![AoP mode — deployment in the TV 3.0 testbed](diagrams/deployment-aop.svg)
 
 ### Differences from standalone mode
 
 | Container | What changes in `docker-compose.tv30.yml` |
 |---|---|
-| **`broker`**, **`launcher`** | Moved to the `standalone` Compose profile and never started; the WTVDI platform provides `mosquitto` and AoP bundle hosting. |
-| **`engine`** | Joins `ginga_net` with `BROKER_URL=tcp://mosquitto:1883` and `SERVICE_ID=urn:tv30:service:ncl-demo`. All other Engine flags (`NCL_LIFECYCLE=dynamic`, `NCL_METRICS=1`, `NCL_PLAYER=expected`) remain identical. |
-| **`player`** *(opt-in via `PLAYER=1`)* | Joins `ginga_net` and overrides the read-only config mount with `player/config/tv30.json`, setting `service_id: "urn:tv30:service:ncl-demo"` and `broker_ws_url: "ws://localhost:9001/mqtt"`. `bundle_origin` is left unset because the browser can reach the AoP bundle host directly. |
-| **`multimodal`** / **`multimodal-debug`** *(opt-in via `CAMERA=1\|debug`)* | Joins `ginga_net` with `BROKER_URL=tcp://mosquitto:1883` and `SERVICE_ID=urn:tv30:service:ncl-demo`. |
+| **`broker`**, **`launcher`**, **`player`** | Moved to the `standalone` Compose profile and never started; the testbed provides `mqtt-broker`, the application lifecycle, the application origins and the Player. |
+| **`engine`** | Joins `ginga_net` with `BROKER_URL=tcp://mqtt-broker:1883`, `NCL_LIFECYCLE=tv30` with `REDIS_URL=redis://redis:6379`, and `HTTP_PROXY=http://aop-cc:8081`, the testbed's object proxy, which serves each application origin by its `Host` (those origins resolve only in the browser). `NCL_METRICS` is off: the testbed's broker refuses topics without a declared schema, and `aop/{service}/metrics` has none. `NCL_PLAYER=expected` remains. |
+| **`multimodal`** / **`multimodal-debug`** | Not part of AoP mode: the testbed's broker has no schema for the `multimodal` topics. |
 
 ---
 
