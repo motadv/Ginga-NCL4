@@ -66,7 +66,6 @@ Platform-level lifecycle topics read before any document is loaded ([ADR: tv30-a
 | `aop/{service}/{app}/path` | Bundle base URL | AoP / Launcher → Engine, Player | yes | *platform* | yes |
 | `aop/users` | Viewer data URL | Profile Manager → Context Manager | yes | *platform* *(designed around)* | no |
 | `aop/currentUser` | User UUID | Profile Manager → Context Manager | yes | *platform* *(designed around)* | no |
-| `aop/devices/{class}` | Registered device ids | TV 3.0 WebServices → RDM port | yes | *platform* *(designed around)* | no |
 | `aop/services`, `aop/currentService`, `aop/{service}/apps` | Platform metadata JSON / int | AoP → *(unused by Ginga-NCL)* | yes | *platform* | no |
 
 ---
@@ -79,7 +78,7 @@ The Engine keeps the full bound document internally and publishes a live project
 
 | Topic | Payload | Retained | Mark | Standalone |
 |---|---|---|---|---|
-| `{doc}/nodes` | Array of `{id, type, mime, src, device}` for every node in the presented document. `id` is the Composition path (or body id for the body); `type` is `body`, `context`, `switch`, or `media`; `mime` is Engine-resolved; `device` names remote placement only. | yes | *changed*: fixed schema + `device` | yes |
+| `{doc}/nodes` | Array of `{id, type, mime, src, device, deviceId}` for every node in the presented document. `id` is the Composition path (or body id for the body); `type` is `body`, `context`, `switch`, or `media`; `mime` is Engine-resolved; `device` names remote placement only; `deviceId` is the RDM's id of a remote copy's device. | yes | *changed*: fixed schema + `device` | yes |
 | `{doc}/head` | `{"fonts": […]}` — resolved head metadata needed by the Player. Future head metadata joins this JSON object rather than adding new topics. | yes | *extension* | yes |
 
 ### Per-node and per-interface topics
@@ -92,7 +91,7 @@ Under a node's wire path `…/{node}` (where `{event}` is `presentationEvent`, `
 | `…/{node}/{event}/state` | `"sleeping"`, `"occurring"`, or `"paused"` (Table A.22) | Engine | yes | *platform* |
 | `…/{node}/{event}/occurrences` | Integer | Engine | yes | *platform* |
 | `…/{node}/{event}/actionNotification` | JSON action object (see [Actions](#actions)) | Engine | no | *changed*: JSON object |
-| `…/{node}/{event}/eventNotification` | `{"transition": "stops"\|"aborts"}` (unpredictable transitions) | Player / Remote bridge | no | *platform* |
+| `…/{node}/{event}/eventNotification` | `{"transition": "stops"\|"aborts"}` (unpredictable transitions); the RDM adds `"device"`, the copy's `deviceId`, and the Engine hears a report on a node only from its device | Player / RDM | no | *platform* |
 | `…/{node}/preparationEvent/prepared` | `true` or `false` | Engine | yes | *platform* |
 | `…/{node}/selectionEvent/{key}/state`, `…/occurrences` | Same as any event | Engine | yes | *platform* |
 | `…/{node}/selectionEvent/{key}/user` | Selecting user id | Engine | yes | *platform* |
@@ -190,6 +189,7 @@ Document-wide and service-wide topics that sit outside individual node subtrees:
 | `aop/{service}/display/{id}` | `{"id": "…", "screen": {"width": W, "height": H}}` (Last Will clears it) | Player → Engine | yes | *extension* | yes |
 | `{doc}/keyEvent/eventNotification` | `{"transition": "starts"\|"stops", "key": "RED"}` | Player → Engine | no | *extension* | yes |
 | `aop/{service}/multimodal/{class}/eventNotification` | `{"transition": "starts", "key": "POINTING_UP"}` | Multimodal → Engine | no | *extension* | yes |
+| `{doc}/devices/{class}` | The class's available devices in availability order: `[{"id", "supportedTypes", "screenSize", "screenGraphicSize"}]`; no `supportedTypes` presents any type, empty clears the class (A.3.20.4, A.3.5 Table A.19) | RDM → Engine | yes | *extension* | no |
 | `{doc}/edit` | Editing command JSON (Table A.38 fields) | PBM / Launcher / WS → Engine | no | *extension* | yes |
 | `{doc}/edit/result` | Editing outcome JSON | Engine → Edit sender | no | *extension* | yes |
 | `aop/{service}/metrics` | Reaction or load Metric JSON ([Measurement](measurement.md)) | Engine → Harness (`NCL_METRICS=1`) | no | *extension* | yes |

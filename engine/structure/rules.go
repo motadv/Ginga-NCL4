@@ -50,7 +50,6 @@ var shellParts = []struct {
 	{"bundle", []string{boundary, parserPkg, document, diagPkg}},
 	{"metrics", []string{boundary, diagPkg}},
 	{"edit", []string{boundary, parserPkg, diagPkg}},
-	{"rdm", []string{boundary}},
 	{"sensoryeffect", []string{boundary}},
 	{"persistentmedia", []string{boundary}},
 }

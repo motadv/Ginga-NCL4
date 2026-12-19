@@ -253,7 +253,11 @@ func bodyOf(in Input, occurrence func(path string) int) (boundary.InputBody, err
 	case in.Display != "":
 		return boundary.DisplayPresent{ID: in.Display, Screen: boundary.Screen{Width: in.Width, Height: in.Height}}, nil
 	case in.Devices != nil:
-		return boundary.DevicesChanged{Class: in.Devices.Class, Devices: in.Devices.Devices}, nil
+		devices := make([]boundary.RemoteDevice, 0, len(in.Devices.Devices))
+		for _, id := range in.Devices.Devices {
+			devices = append(devices, boundary.RemoteDevice{ID: id, SupportedTypes: in.Devices.Types[id], ScreenSize: in.Devices.ScreenSizes[id]})
+		}
+		return boundary.DevicesChanged{Class: in.Devices.Class, Devices: devices}, nil
 	case in.Users != nil:
 		return boundary.UsersChanged{Users: in.Users}, nil
 	case in.Edit != nil:

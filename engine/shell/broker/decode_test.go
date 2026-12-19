@@ -161,3 +161,49 @@ func TestPublishedInterfacesDisambiguateReportsAfterANodeListEdit(t *testing.T) 
 	}
 	assertReport()
 }
+
+// A.3.20.3: the RDM's list of a class decodes in its order, an empty payload is a class with no device, and the RDM's report on
+// a remote copy is heard only from the copy's device, as the Player's is only on a node of the Base device.
+func TestDeviceListsAndReportsOnRemoteCopies(t *testing.T) {
+	adapter := broker.New(&capturingTransport{})
+	err := adapter.PublishBatch(boundary.Batch{App: boundary.AppID{Service: "svc", ID: "app"}, Messages: []boundary.Message{
+		boundary.Retained{At: boundary.Projected{Leaf: boundary.LeafNodes}, Value: []boundary.NodeEntry{
+			{Path: "show", Type: "body"}, {Path: "m", Type: "media", MIME: "image/png"},
+			{Path: "mRD00", Type: "media", MIME: "image/png", Device: "vr(1)", DeviceID: "d1"}}},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	topics := adapter.Topics("svc", "app")
+
+	list := `[{"id":"d1","supportedTypes":["image/png"],"screenSize":"1920,1080"},{"id":"d2","supportedTypes":[]}]`
+	got := topics.Decode(topics.DevicesTopic("vr"), []byte(list))
+	want := boundary.DevicesChanged{Class: "vr", Devices: []boundary.RemoteDevice{
+		{ID: "d1", SupportedTypes: []string{"image/png"}, ScreenSize: "1920,1080"}, {ID: "d2", SupportedTypes: []string{}}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("Decode(list) = %#v, want %#v", got, want)
+	}
+	if got := topics.Decode(topics.DevicesTopic("vr"), nil); !reflect.DeepEqual(got, boundary.DevicesChanged{Class: "vr"}) {
+		t.Fatalf("Decode(empty list) = %#v, want the class with no device", got)
+	}
+
+	copyEnd := "aop/svc/app/doc/show/mRD00/presentationEvent/eventNotification"
+	baseEnd := "aop/svc/app/doc/show/m/presentationEvent/eventNotification"
+	cases := []struct {
+		name, topic, payload string
+		heard                bool
+	}{
+		{"the copy's device on the copy", copyEnd, `{"transition":"stops","device":"d1"}`, true},
+		{"another device on the copy", copyEnd, `{"transition":"stops","device":"d2"}`, false},
+		{"the Player on the copy", copyEnd, `{"transition":"stops"}`, false},
+		{"the Player on the Base device", baseEnd, `{"transition":"stops"}`, true},
+		{"a device on the Base device", baseEnd, `{"transition":"stops","device":"d1"}`, false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if heard := topics.Decode(c.topic, []byte(c.payload)) != nil; heard != c.heard {
+				t.Fatalf("heard = %v, want %v", heard, c.heard)
+			}
+		})
+	}
+}

@@ -115,7 +115,7 @@ Instead of one monolithic object, the Kernel is a **composer** (`engine/kernel`)
 | **Settings** | `settings` | Implements the document's Settings node (`application/x-ginga-settings`): stores environment and formatter-managed `application.*` properties (available even without a declared settings node) and serves snapshots to Links and NCLua scripts | A.3.5 |
 | **Output** | `output` | Translates Kernel state into the minimal MQTT batch per Reaction: resolves final region geometry, tracks `freeze` last-frames (A.3.11), collapses cancelling actions, and diffs against the last published wire projection | — |
 | **Nested documents** | `nesteddocuments` | Embeds a full NCL document as a `<media type="application/x-ginga-NCL">` node: bridges the parent media's anchors/properties to the child's body ports, places child regions inside the parent's region, and prefixes child wire paths ([ADR: nested-ncl-documents](../adr/nested-ncl-documents.md)) | A.3.5 p.112 |
-| **Remote devices** | `remotedevices` | *(Designed around)* Replicates nodes placed on a device class once per registered remote device; copies nothing when no devices are registered | A.3.10, A.3.20.4 |
+| **Remote devices** | `remotedevices` | Replicates nodes placed on a device class once per available remote device that presents their type, from the RDM's device lists; copies nothing with no RDM | A.3.10, A.3.20.4 |
 | **Context Manager** | `contextmanager` | *(Designed around)* Tracks viewer profiles for user-adapted rules across devices; stand-in reports one anonymous user | A.3.20 p.152, A.3.17, A.3.20.5 |
 
 #### Two cross-module mechanics worth knowing
@@ -145,7 +145,7 @@ Instead of one monolithic object, the Kernel is a **composer** (`engine/kernel`)
 | Preparation | `preparation-input`, `act-on-preparation`, `preparation-release-asked`, `release-preparations`, `preparation-reported`, `complete-preparation`, `preparation-elapsed`, `preparation-follow-up` |
 | Composer → Output | `transition-recorded` |
 | Composer → Presentation control | `clear`, `applied`, `transition-done`, `key-selected` |
-| Remote devices | `devices-changed`, `remote-devices-changed`, `route-remote-action` |
+| Remote devices → Settings | `devices-changed` |
 | Context Manager | `users-changed` |
 | Preparation → Content time → Links → NCLua bridge → Nested documents → Remote devices → Display hold → Output → Editing → Presentation control | `transitioned` |
 | Interaction → Settings | `settled` |
@@ -160,6 +160,7 @@ Instead of one monolithic object, the Kernel is a **composer** (`engine/kernel`)
 | Links | `triggered`, `recognized`, `reading-link-held`, `reading-link-unheld`, `link-delayed`, `link-delay-elapsed` |
 | Content time → Interaction | `property-changed` |
 | Gradual attributions | `gradual-attribution-started`, `gradual-attribution-paused`, `gradual-attribution-resumed`, `gradual-attribution-ended`, `gradual-attribution-elapsed` |
+| Remote devices | `remote-devices-changed`, `route-remote-action` |
 | Output → Presentation control | `preparation-choice-released` |
 | Display hold → Presentation control | `pending-start-held` |
 | Display hold → Preparation → Interaction → Output | `pending-start-dropped` |
@@ -186,7 +187,6 @@ Shell components never import each other; only the top-level `shell` composer wi
 | **Bundle loader** | `shell/bundle` | Watches the broker's `currentApp`/`path` topics, fetches the Document graph (the main NCL file plus all `<importNCL>` / `<importBase>` imports) from a local folder, HTTP base URL, or in-memory test bundle, runs the Parser stages with timing stamps, and hands the bound document to the Inbox. |
 | **Metrics** | `shell/metrics` | Publishes one structured Metric per Reaction and per document load when `NCL_METRICS=1` ([Measurement](measurement.md)). |
 | **Edit pre-check** | `shell/edit` | Runs `syntax → grammar` on incoming edit XML fragments before they enter the Kernel Inbox, rejecting malformed XML or invalid attributes early in the Shell. |
-| **RDM port** | `shell/rdm` | *(Designed around)* Stand-in for the Remote Device Manager (A.3.20.1); reports no devices. |
 | **Sensory Effect Renderer** | `shell/sensoryeffect` | *(Designed around)* Stand-in for Common Core sensory effect renderers (A.4.8.1); drops instructions. |
 | **Persistent Media Player** | `shell/persistentmedia` | *(Designed around)* Stand-in for the Common Core Persistent Media Player (NBR §7.6); drops instructions. |
 
@@ -278,7 +278,7 @@ External TV 3.0 Common Core services sit outside standalone Ginga-NCL scope. Rat
 | Norm component | Seam in this codebase | Stand-in behaviour |
 |---|---|---|
 | **Context Manager** (A.3.20 p.152) | Kernel module `contextmanager` | Reports one anonymous user |
-| **Remote Device Manager** (A.3.20.1) | Shell port `shell/rdm` + Kernel module `remotedevices` | Reports no devices, so no nodes are copied |
+| **Remote Device Manager** (A.3.20.1) | Topics `{doc}/devices/{class}` and the `device` of reports ([wire contract](wire-contract.md)), read by `shell/broker`, + Kernel module `remotedevices` | No stand-in: with no RDM publishing lists, no nodes are copied |
 | **TV 3.0 WebServices bridge** (C.6.4.10) | `{doc}/edit` with `"scope":"presentation"` + `{doc}/edit/result` | Only NCLua emits presentation-scoped edits today (direct WebServices node-control requests, C.6.4.9, are not yet wired) |
 | **Sensory Effect Renderer** (A.4.8.1 p.190) | Shell adapter `shell/sensoryeffect` | Drops effect instructions |
 | **Persistent Media Player** (NBR §7.6) | Shell adapter `shell/persistentmedia` | Drops playback instructions |
@@ -336,7 +336,7 @@ How ABNT NBR 25608:2025's conceptual components (A.4.1 p.178; A.3.20.1 Figure A.
 | Media players | Browser Player (`player/`), NCLua host (`shell/nclua`), Nested documents module |
 | Interaction Manager | Interaction Kernel module (`kernel/internal/interaction`) |
 | Context Manager | Context Manager Kernel module *(designed around: anonymous user)* |
-| Remote Device Manager | `shell/rdm` + `kernel/internal/remotedevices` *(designed around: no devices)* |
+| Remote Device Manager | External, over `{doc}/devices/{class}` + `kernel/internal/remotedevices` |
 | Profile Manager | External AoP service *(designed around)* |
 | Private Base Manager | External AoP service *(Launcher stands in)* |
 | Interaction Modules (Common Core) | Multimodal component (`platform/multimodal/`, mock) |
@@ -368,7 +368,7 @@ engine/                     Go module ncl4/engine
     view/                   Read-only views of documents & runtime model (data-only leaf)
     internal/               One package per Kernel module (13 modules)
   shell/                    Event-loop composer
-    inbox/ broker/ timer/ nclua/ bundle/ metrics/ edit/ rdm/ sensoryeffect/ persistentmedia/
+    inbox/ broker/ timer/ nclua/ bundle/ metrics/ edit/ sensoryeffect/ persistentmedia/
   ncl/
     document/               Bound-document types & Addressing walk
     propertyrule/           Property value rules & defaults (leaf)
@@ -410,7 +410,7 @@ The rules table (`engine/structure/rules.go`) is an import allowlist enforced by
 - **Across modules.** `platform/launcher/` imports nothing from `engine/`.
 
 <details>
-<summary><strong>Full package allowlist (48 packages)</strong> — click to expand</summary>
+<summary><strong>Full package allowlist (47 packages)</strong> — click to expand</summary>
 
 | Package | Group | May import |
 |---|---|---|
@@ -424,10 +424,9 @@ The rules table (`engine/structure/rules.go`) is an import allowlist enforced by
 | `shell/bundle` | Shell | `kernel/boundary`, `ncl/parser`, `ncl/document`, `ncl/diagnostic` |
 | `shell/metrics` | Shell | `kernel/boundary`, `ncl/diagnostic` |
 | `shell/edit` | Shell | `kernel/boundary`, `ncl/parser`, `ncl/diagnostic` |
-| `shell/rdm` | Shell | `kernel/boundary` |
 | `shell/sensoryeffect` | Shell | `kernel/boundary` |
 | `shell/persistentmedia` | Shell | `kernel/boundary` |
-| `shell` | Shell | `kernel`, `kernel/boundary`, `ncl/diagnostic`, `shell/inbox`, `shell/broker`, `shell/timer`, `shell/nclua`, `shell/bundle`, `shell/metrics`, `shell/edit`, `shell/rdm`, `shell/sensoryeffect`, `shell/persistentmedia` |
+| `shell` | Shell | `kernel`, `kernel/boundary`, `ncl/diagnostic`, `shell/inbox`, `shell/broker`, `shell/timer`, `shell/nclua`, `shell/bundle`, `shell/metrics`, `shell/edit`, `shell/sensoryeffect`, `shell/persistentmedia` |
 | `kernel` | Kernel | `kernel/boundary`, `kernel/view`, `runtime/trace`, `kernel/internal/presentation`, `kernel/internal/links`, `kernel/internal/contenttime`, `kernel/internal/preparation`, `kernel/internal/displayhold`, `kernel/internal/interaction`, `kernel/internal/editing`, `kernel/internal/nclua`, `kernel/internal/settings`, `kernel/internal/output`, `kernel/internal/nesteddocuments`, `kernel/internal/remotedevices`, `kernel/internal/contextmanager`, `kernel/internal/gradualattributions` |
 | `kernel/boundary` (data only) | Kernel | `ncl/document`, `ncl/diagnostic` |
 | `kernel/view` (data only) | Kernel | `ncl/document`, `kernel/boundary`, `ncl/propertyrule` |

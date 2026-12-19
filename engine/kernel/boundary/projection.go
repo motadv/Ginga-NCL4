@@ -41,6 +41,8 @@ type NodeEntry struct {
 	MIME   string
 	Src    string
 	Device string
+	// DeviceID is the RDM's identifier of the device of a remote copy.
+	DeviceID string
 }
 
 const (

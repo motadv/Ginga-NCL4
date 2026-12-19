@@ -163,7 +163,7 @@ func TestABackLeftToThePlatformAsksTheEndOfTheApplication(t *testing.T) {
 
 const inventory = `[{"id":"nclExample","type":"body"},` +
 	`{"id":"panel","type":"media","mime":"image/svg+xml","src":"http://ctx.example/media/panel.svg"},` +
-	`{"id":"tablet","type":"media","mime":"video/mp4","src":"http://ctx.example/media/v.mp4","device":"phones(1)"},` +
+	`{"id":"tablet","type":"media","mime":"video/mp4","src":"http://ctx.example/media/v.mp4","device":"phones(1)","deviceId":"d1"},` +
 	`{"id":"menu","type":"switch"}]`
 
 func TestTheInventoryOfTheRunningApplicationIsKeptAsItsNodes(t *testing.T) {
@@ -174,7 +174,7 @@ func TestTheInventoryOfTheRunningApplicationIsKeptAsItsNodes(t *testing.T) {
 
 	want := `[{"id":"nclExample","type":"context"},` +
 		`{"id":"panel","type":"media","mimeType":"image/svg+xml","src":"http://ctx.example/media/panel.svg"},` +
-		`{"id":"tablet","type":"media","mimeType":"video/mp4","src":"http://ctx.example/media/v.mp4","device":"phones(1)"},` +
+		`{"id":"tablet","type":"media","mimeType":"video/mp4","src":"http://ctx.example/media/v.mp4","device":"phones(1)","deviceId":"d1"},` +
 		`{"id":"menu","type":"switch"}]`
 	if got := store.nodes["svc-a app-1"]; got != want {
 		t.Fatalf("nodes = %s, want %s", got, want)

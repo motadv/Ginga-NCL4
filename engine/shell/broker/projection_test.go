@@ -62,7 +62,8 @@ var oneReaction = []boundary.Message{
 		{Path: "show", Type: "body"},
 		{Path: "settings", Type: "media", MIME: "application/x-ginga-settings"},
 		{Path: "menu", Type: "context"},
-		{Path: "menu/video1", Type: "media", MIME: "video/mp4", Src: "media/clip.mp4", Device: "class_id(1)"}}},
+		{Path: "menu/video1", Type: "media", MIME: "video/mp4", Src: "media/clip.mp4"},
+		{Path: "menu/video1RD00", Type: "media", MIME: "video/mp4", Src: "media/clip.mp4", Device: "class_id(1)", DeviceID: "d1"}}},
 }
 
 func TestAReactionPublishesItsExampleInTheWireContractsOrder(t *testing.T) {

@@ -14,7 +14,7 @@ import (
 
 // State holds devices per class, copies per authored node, class and device, in-flight copy removals, each switch media's last Placement, and the Links held while a Placement is a class.
 type State struct {
-	devices map[string][]string
+	devices map[string][]boundary.RemoteDevice
 	copies  map[copyKey]placedCopy
 	// dropping tracks copies whose removal is in flight until the copy node itself leaves, so the earlier Links-removed event is recognized as its own.
 	dropping   map[string]placedCopy
@@ -39,7 +39,7 @@ type placedCopy struct {
 
 // Open opens the module with no devices, as the RDM placeholder reports none.
 func Open() State {
-	return State{devices: map[string][]string{}, copies: map[copyKey]placedCopy{}, dropping: map[string]placedCopy{},
+	return State{devices: map[string][]boundary.RemoteDevice{}, copies: map[copyKey]placedCopy{}, dropping: map[string]placedCopy{},
 		placements: map[string]string{}, nextSuffix: map[string]int{}, held: map[string][]boundary.ReadingLink{}}
 }
 
@@ -50,7 +50,7 @@ func (pc placedCopy) copy() placedCopy {
 }
 
 func (s State) Copy() State {
-	c := State{devices: make(map[string][]string, len(s.devices)), copies: make(map[copyKey]placedCopy, len(s.copies)),
+	c := State{devices: make(map[string][]boundary.RemoteDevice, len(s.devices)), copies: make(map[copyKey]placedCopy, len(s.copies)),
 		dropping:   make(map[string]placedCopy, len(s.dropping)),
 		placements: maps.Clone(s.placements), nextSuffix: maps.Clone(s.nextSuffix),
 		held: make(map[string][]boundary.ReadingLink, len(s.held))}
@@ -151,7 +151,7 @@ func (s *State) route(v view.Presentation, req boundary.ActionRequest) []boundar
 // targets lists the copies a class start reaches; none, as A.3.20.4 p.161 ignores a start with no device.
 func (s *State) targets(authored *document.Node, iface string, p placement) []boundary.RemoteTarget {
 	var targets []boundary.RemoteTarget
-	for _, d := range s.targetDevices(p) {
+	for _, d := range s.targetDevices(p, authored.Media.MIME()) {
 		if pc, ok := s.copies[copyKey{Authored: authored.Path, Class: p.class, Device: d.device}]; ok {
 			targets = append(targets, boundary.RemoteTarget{Path: pc.Path, Interface: pc.interfaceFor(iface)})
 		}
@@ -163,7 +163,7 @@ func (s *State) targets(authored *document.Node, iface string, p placement) []bo
 func (s *State) applyPlacement(v view.Presentation, authored *document.Node, p placement) []boundary.Request {
 	var raised []boundary.Request
 	wanted := map[string]bool{}
-	devices := s.targetDevices(p)
+	devices := s.targetDevices(p, authored.Media.MIME())
 	for _, d := range devices {
 		wanted[d.device] = true
 	}
@@ -342,12 +342,18 @@ type device struct {
 	index  int
 }
 
-// targetDevices lists the devices a Placement names in connection order (A.3.20.4 p.161).
-func (s State) targetDevices(p placement) []device {
+// targetDevices lists the devices a Placement names in availability order, among the class's devices that present the
+// node's type (A.3.20.4 pp.160–161).
+func (s State) targetDevices(p placement, mime string) []device {
 	if p.base || p.class == "" {
 		return nil
 	}
-	devices := s.devices[p.class]
+	var devices []string
+	for _, d := range s.devices[p.class] {
+		if d.Supports(mime) {
+			devices = append(devices, d.ID)
+		}
+	}
 	if p.all {
 		out := make([]device, 0, len(devices))
 		for i, d := range devices {
@@ -390,7 +396,7 @@ func deviceLabel(class string, index int) string {
 func (s *State) makeCopy(v view.Presentation, authored *document.Node, key copyKey, index int) []boundary.Request {
 	readings := readingLinks(v.Root(), authored)
 	suffix := s.freeSuffix(v.Root(), authored, readings)
-	node, areas := copyMedia(authored, suffix, deviceLabel(key.Class, index))
+	node, areas := copyMedia(authored, suffix, deviceLabel(key.Class, index), key.Device)
 	pc := placedCopy{Path: node.Path, ID: node.ID, AreaIDs: areas}
 	var links []boundary.RemoteCopyLink
 	for _, r := range readings {
@@ -455,11 +461,12 @@ func (s *State) drop(key copyKey, abort bool) []boundary.Request {
 }
 
 // copyMedia makes the copy's media and areas with fresh ids, and a plain descriptor so its Placement never changes.
-func copyMedia(authored *document.Node, suffix string, device string) (*document.Node, map[string]string) {
+func copyMedia(authored *document.Node, suffix string, device string, remoteDevice string) (*document.Node, map[string]string) {
 	id := authored.ID + suffix
 	media := *authored.Media
 	media.ID = id
 	media.Device = device
+	media.RemoteDevice = remoteDevice
 	media.DescriptorSwitch = nil
 	areas := make([]document.Area, len(authored.Media.Areas))
 	ids := make(map[string]string, len(areas))

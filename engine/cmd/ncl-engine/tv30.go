@@ -62,11 +62,12 @@ type publication struct {
 
 // An entry of the node inventory the engine publishes.
 type inventoryEntry struct {
-	ID     string `json:"id"`
-	Type   string `json:"type"`
-	MIME   string `json:"mime"`
-	Src    string `json:"src"`
-	Device string `json:"device"`
+	ID       string `json:"id"`
+	Type     string `json:"type"`
+	MIME     string `json:"mime"`
+	Src      string `json:"src"`
+	Device   string `json:"device"`
+	DeviceID string `json:"deviceId"`
 }
 
 // A node of the document as the testbed keeps it.
@@ -76,6 +77,7 @@ type docNode struct {
 	MIMEType string `json:"mimeType,omitempty"`
 	Src      string `json:"src,omitempty"`
 	Device   string `json:"device,omitempty"`
+	DeviceID string `json:"deviceId,omitempty"`
 }
 
 // redisStore is the store of the testbed.
@@ -324,7 +326,8 @@ func docNodesOf(payload []byte) ([]byte, error) {
 		if nodeType == bodyType {
 			nodeType = contextType
 		}
-		nodes[i] = docNode{ID: entry.ID, Type: nodeType, MIMEType: entry.MIME, Src: entry.Src, Device: entry.Device}
+		nodes[i] = docNode{ID: entry.ID, Type: nodeType, MIMEType: entry.MIME, Src: entry.Src, Device: entry.Device,
+			DeviceID: entry.DeviceID}
 	}
 	return json.Marshal(nodes)
 }

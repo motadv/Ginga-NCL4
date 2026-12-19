@@ -29,7 +29,7 @@ var reactionTable = []ReactionRow{
 
 	{"advance", []string{"presentation"}},
 	{"clear", []string{"composer", "presentation"}},
-	{"devices-changed", []string{"remotedevices"}},
+	{"devices-changed", []string{"remotedevices", "settings"}},
 	{"users-changed", []string{"contextmanager"}},
 	{"sealed", []string{"output"}},
 	{"withdraw", []string{"output"}},

@@ -18,7 +18,6 @@ import (
 	"ncl4/engine/shell/metrics"
 	"ncl4/engine/shell/nclua"
 	"ncl4/engine/shell/persistentmedia"
-	"ncl4/engine/shell/rdm"
 	"ncl4/engine/shell/sensoryeffect"
 	"ncl4/engine/shell/timer"
 )
@@ -33,7 +32,6 @@ type Shell struct {
 	canvas         *nclua.CanvasRelay
 	scripts        *ScriptHost
 	supervisor     *supervisor
-	devices        rdm.Port
 	effects        sensoryeffect.Adapter
 	persistent     persistentmedia.Adapter
 	unhandledBack  func(service, app string)
@@ -57,15 +55,9 @@ func New(transport broker.Transport, publishMetrics bool) *Shell {
 	adapter := broker.New(transport)
 	return &Shell{
 		inbox: inbox.New[queuedInput](), broker: adapter, canvas: nclua.NewCanvasRelay(adapter.PublishCanvas),
-		publishMetrics: publishMetrics, done: make(chan struct{}), devices: rdm.Placeholder{},
+		publishMetrics: publishMetrics, done: make(chan struct{}),
 		effects: sensoryeffect.Discard{}, persistent: persistentmedia.Discard{}, unhandledBack: func(string, string) {},
 	}
-}
-
-// WithDevices wires the Remote Device Manager port, whose placeholder reports no devices.
-func (s *Shell) WithDevices(p rdm.Port) *Shell {
-	s.devices = p
-	return s
 }
 
 // WithSensoryEffect wires the Sensory Effect Renderer adapter, whose stand-in drops every instruction.

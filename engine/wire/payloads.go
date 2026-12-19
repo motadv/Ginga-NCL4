@@ -9,9 +9,20 @@ const (
 )
 
 // EventNotification is every report to the Engine; Key names the key or the Recognition outside the node tree.
+// EventNotification is a report; Device names the device of a remote copy that reports on it (A.3.20.3).
 type EventNotification struct {
 	Transition string `json:"transition"`
 	Key        string `json:"key,omitempty"`
+	Device     string `json:"device,omitempty"`
+}
+
+// DeviceEntry is one device of an RDM list, in availability order: no supportedTypes presents any type
+// (A.3.20.4, A.3.5 Table A.19).
+type DeviceEntry struct {
+	ID                string   `json:"id"`
+	SupportedTypes    []string `json:"supportedTypes,omitempty"`
+	ScreenSize        string   `json:"screenSize,omitempty"`
+	ScreenGraphicSize string   `json:"screenGraphicSize,omitempty"`
 }
 
 const (
