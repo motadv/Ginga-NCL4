@@ -471,6 +471,8 @@ func (call *session) reaction(ctx context.Context, req boundary.Request) {
 	for len(followUps) > 0 {
 		followUps = call.drain(ctx, []boundary.Request{boundary.FollowUpDue{}}, false)
 	}
+	call.current.record.BackUnhandled = call.current.backOffered && call.current.record.Reaction.Work.LinksFired == 0
+	call.current.backOffered = false
 	call.drain(ctx, []boundary.Request{boundary.Sealed{Batch: *call.current.record, Quiet: call.current.quiet, Cause: call.current.record.Reaction.Cause.Input}}, true)
 	call.current.record = nil
 	if call.current.publishNodes {
@@ -539,6 +541,9 @@ func (call *session) composerRequest(ctx context.Context, req boundary.Request) 
 		return nil
 	case boundary.Clear:
 		call.current.withdraw = true
+		return nil
+	case boundary.KeySelected:
+		call.current.backOffered = r.Key == boundary.BackKey
 		return nil
 	}
 	if waitsForComposer(req) {

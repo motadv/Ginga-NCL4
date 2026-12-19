@@ -5,7 +5,7 @@ import "ncl4/engine/ncl/document"
 // RemoteDevicesChanged asks the Remote devices module to reconcile its copies after a device class changed.
 type RemoteDevicesChanged struct {
 	Class   string
-	Devices []string
+	Devices []RemoteDevice
 }
 
 // RouteRemoteAction asks the Remote devices module where an action on a placed node goes (A.3.20.4 p.160).

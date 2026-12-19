@@ -45,7 +45,7 @@ var Rules = []Rule{
   <area id="chorus" begin="1s"/>
   <property name="top"/>
 </media>`},
-	{Name: "body-id-clash", About: "The body's id, or the ncl's when the body has none, is none of the names the document's own topics take: nodes, head, edit, keyEvent.", Source: "A.3.3 p.107; docs/architecture/wire-contract.md §Conventions",
+	{Name: "body-id-clash", About: "The body's id, or the ncl's when the body has none, is none of the names the document's own topics take: nodes, head, edit, keyEvent, devices, effects.", Source: "A.3.3 p.107; docs/architecture/wire-contract.md §Conventions",
 		check: bodyIDClash,
 		Wrong: `<ncl id="quiz"><body id="nodes"/></ncl>`,
 		Right: `<ncl id="quiz"><body id="quizBody"/></ncl>`},
@@ -174,7 +174,7 @@ func isNCLua(media *syntax.Element) bool {
 }
 
 // documentLevels sit beside the body's id below the document's topic prefix (wire-contract.md §The document's projection).
-var documentLevels = []string{"nodes", "head", "edit", "keyEvent"}
+var documentLevels = []string{"nodes", "head", "edit", "keyEvent", "devices", "effects"}
 
 func bodyIDClash(root *syntax.Element, report reporter) {
 	if root.Name != "ncl" {

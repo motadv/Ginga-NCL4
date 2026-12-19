@@ -9,6 +9,11 @@ import (
 const RetainNotification = false
 
 const (
+	devicesSegment = "devices"
+	effectsSegment = "effects"
+)
+
+const (
 	PresentationEvent = "presentationEvent"
 	AttributionEvent  = "attributionEvent"
 	PreparationEvent  = "preparationEvent"
@@ -99,7 +104,27 @@ func (t Topics) ParseDisplayTopic(topic string) (id string, ok bool) {
 }
 
 func (t Topics) InboundPatterns() []string {
-	return slices.Concat(t.ReportPatterns(), []string{t.KeyEventTopic(), t.DisplayPattern(), t.EditTopic()}, t.CanvasAnswerPatterns(), t.MultimodalPatterns())
+	return slices.Concat(t.ReportPatterns(), []string{t.KeyEventTopic(), t.DisplayPattern(), t.EditTopic(), t.DevicesPattern()},
+		t.CanvasAnswerPatterns(), t.MultimodalPatterns())
+}
+
+// DevicesTopic carries the RDM's list of one device class (A.3.20.3).
+func (t Topics) DevicesTopic(class string) string {
+	return t.prefix + "/" + devicesSegment + "/" + class
+}
+
+// EffectsTopic carries the instructions for the document's effect elements to the Sensory Effect Renderer
+// (A.4.8.1 p.190).
+func (t Topics) EffectsTopic() string { return t.prefix + "/" + effectsSegment }
+
+func (t Topics) DevicesPattern() string { return t.DevicesTopic("+") }
+
+func (t Topics) ParseDevicesTopic(topic string) (class string, ok bool) {
+	class, found := strings.CutPrefix(topic, t.prefix+"/"+devicesSegment+"/")
+	if !found || class == "" || strings.Contains(class, "/") {
+		return "", false
+	}
+	return class, true
 }
 
 func (t Topics) RecognitionTopic(class string) string {

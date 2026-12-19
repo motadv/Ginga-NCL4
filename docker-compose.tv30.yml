@@ -1,47 +1,35 @@
-# Integrated mode: run NCL4 against TV30's shared broker on ginga_net. Start
-# TV30 first (from the TV30 root: `docker compose up -d --build`), then:
-#     docker compose -f docker-compose.tv30.yml up engine   # or `make up TV30=1`
-# Name `engine` so NCL4's own `broker` stays down and TV30's mosquitto is used.
-
-include:
-  - docker-compose.yml
+# Integrated mode: an override of docker-compose.yml that runs this
+# repository's Engine inside the TV 3.0 testbed, on its ginga_net network, in
+# place of the testbed's own ncl-engine. Start the testbed first and stop its
+# Engine (from the testbed root: `docker compose stop ncl-engine`), then:
+#     docker compose -f docker-compose.yml -f docker-compose.tv30.yml up engine
+# or `make up TV30=1`. The testbed serves its own Player, on the origin of the
+# NCL application.
 
 services:
-  # The platform owns the broker and says the app, so these two never start here.
+  # The testbed owns the broker, says the app and serves the Player, so these
+  # never start here.
   broker:
     profiles: [standalone]
 
   launcher:
     profiles: [standalone]
 
+  player:
+    profiles: [standalone]
+
   engine:
     depends_on: !reset []
     environment:
-      BROKER_URL: tcp://mosquitto:1883
-      NCL_LIFECYCLE: dynamic
-      SERVICE_ID: urn:tv30:service:ncl-demo
-    networks:
-      - ginga_net
-
-  player:
-    volumes: !override
-      - ./player/config/tv30.json:/usr/share/nginx/html/config.json:ro
-    networks:
-      - ginga_net
-
-  multimodal:
-    depends_on: !reset []
-    environment:
-      BROKER_URL: tcp://mosquitto:1883
-      SERVICE_ID: urn:tv30:service:ncl-demo
-    networks:
-      - ginga_net
-
-  multimodal-debug:
-    depends_on: !reset []
-    environment:
-      BROKER_URL: tcp://mosquitto:1883
-      SERVICE_ID: urn:tv30:service:ncl-demo
+      BROKER_URL: tcp://mqtt-broker:1883
+      # Follows the running application of the testbed, read from its Redis.
+      NCL_LIFECYCLE: tv30
+      REDIS_URL: redis://redis:6379
+      # The application origins resolve only in the browser: the document is
+      # asked of the testbed's object proxy, which serves each origin by Host.
+      HTTP_PROXY: http://aop-cc:8081
+      # The testbed's broker has no schema for the Metrics topic.
+      NCL_METRICS: ""
     networks:
       - ginga_net
 

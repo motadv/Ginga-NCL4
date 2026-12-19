@@ -202,6 +202,17 @@ test('retained occurring and paused states emit catchUp targets for local media 
     assert.equal(messages.length, before);
 });
 
+test('actions on a node placed on a remote device do not reach the Scene', () => {
+    const { send, messages } = wireOnMessages();
+    send(`${doc}/nodes`, [
+        { id: 'show', type: 'body' },
+        { id: 'remote', type: 'media', mime: 'image/png', src: 'r.png', device: 'vr(1)', deviceId: 'd1' },
+    ]);
+    send(`${doc}/show/remote/preparationEvent/actionNotification`, { action: 'start' });
+    send(`${doc}/show/remote/presentationEvent/actionNotification`, { action: 'start' });
+    assert.deepEqual(messages.filter((m) => m.kind === 'target'), []);
+});
+
 test('a cleared occurrence on document restart replaces the previous run count with zero', () => {
     const { send, messages } = mediaWire();
     send(`${doc}/show/v/presentationEvent/occurrences`, 7);

@@ -18,7 +18,6 @@ import (
 	"ncl4/engine/shell/metrics"
 	"ncl4/engine/shell/nclua"
 	"ncl4/engine/shell/persistentmedia"
-	"ncl4/engine/shell/rdm"
 	"ncl4/engine/shell/sensoryeffect"
 	"ncl4/engine/shell/timer"
 )
@@ -33,9 +32,16 @@ type Shell struct {
 	canvas         *nclua.CanvasRelay
 	scripts        *ScriptHost
 	supervisor     *supervisor
-	devices        rdm.Port
 	effects        sensoryeffect.Adapter
 	persistent     persistentmedia.Adapter
+	unhandledBack  func(service, app string)
+}
+
+// effectsOnBroker carries the instructions for effect elements to the broker (A.4.8.1 p.190).
+type effectsOnBroker struct{ broker broker.Adapter }
+
+func (e effectsOnBroker) Carry(app boundary.AppID, effects []boundary.SensoryEffect) error {
+	return e.broker.PublishEffects(app, effects)
 }
 
 type queuedInput struct {
@@ -56,18 +62,13 @@ func New(transport broker.Transport, publishMetrics bool) *Shell {
 	adapter := broker.New(transport)
 	return &Shell{
 		inbox: inbox.New[queuedInput](), broker: adapter, canvas: nclua.NewCanvasRelay(adapter.PublishCanvas),
-		publishMetrics: publishMetrics, done: make(chan struct{}), devices: rdm.Placeholder{},
-		effects: sensoryeffect.Discard{}, persistent: persistentmedia.Discard{},
+		publishMetrics: publishMetrics, done: make(chan struct{}),
+		effects: effectsOnBroker{broker: adapter}, persistent: persistentmedia.Discard{}, unhandledBack: func(string, string) {},
 	}
 }
 
-// WithDevices wires the Remote Device Manager port, whose placeholder reports no devices.
-func (s *Shell) WithDevices(p rdm.Port) *Shell {
-	s.devices = p
-	return s
-}
-
-// WithSensoryEffect wires the Sensory Effect Renderer adapter, whose stand-in drops every instruction.
+// WithSensoryEffect wires the Sensory Effect Renderer adapter, which by default publishes every instruction on the
+// app's effects topic.
 func (s *Shell) WithSensoryEffect(a sensoryeffect.Adapter) *Shell {
 	s.effects = a
 	return s
@@ -76,6 +77,12 @@ func (s *Shell) WithSensoryEffect(a sensoryeffect.Adapter) *Shell {
 // WithPersistentMedia wires the Persistent Media Player adapter, whose stand-in drops every instruction.
 func (s *Shell) WithPersistentMedia(a persistentmedia.Adapter) *Shell {
 	s.persistent = a
+	return s
+}
+
+// WithUnhandledBack wires what the platform does with a BACK the App left to it (A.3.9), which by default is nothing.
+func (s *Shell) WithUnhandledBack(take func(service, app string)) *Shell {
+	s.unhandledBack = take
 	return s
 }
 
@@ -211,13 +218,16 @@ func (s *Shell) carryOutput(out boundary.Output, startedAt, steppedAt time.Time)
 		err := s.broker.PublishBatch(b)
 		endedAt := time.Now()
 		if len(b.Effects) != 0 {
-			err = errors.Join(err, s.effects.Carry(b.Effects))
+			err = errors.Join(err, s.effects.Carry(b.App, b.Effects))
 		}
 		if len(b.PersistentMedia) != 0 {
 			err = errors.Join(err, s.persistent.Carry(b.PersistentMedia))
 		}
 		if s.scripts != nil && len(b.Scripts) != 0 {
 			s.scripts.Carry(b.Scripts)
+		}
+		if b.BackUnhandled {
+			s.unhandledBack(b.App.Service, b.App.ID)
 		}
 		if b.Reaction != nil {
 			LogDiagnostics(b.Reaction.Diagnostics)

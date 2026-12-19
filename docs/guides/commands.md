@@ -15,9 +15,7 @@ make up                         # Standalone: broker + engine + player + launche
 make up APP=cook                # Launch a specific app from ncl-applications/
 make up CAMERA=1                # Include the headless hand-pose recognizer
 make up CAMERA=debug            # Include hand-pose recognizer + MJPEG preview (:7861)
-make up TV30=1                  # Integrated mode: engine only on TV30's ginga_net broker
-make up TV30=1 PLAYER=1         # Integrated mode: engine + player
-make up TV30=1 CAMERA=1         # Integrated mode: engine + multimodal
+make up TV30=1                  # Integrated mode: the engine inside the TV 3.0 testbed (ginga_net)
 make down                       # Stop everything: the stack, the camera, the docs
 ```
 

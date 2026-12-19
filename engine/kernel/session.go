@@ -30,6 +30,8 @@ type currentReaction struct {
 	quiet        bool
 	publishNodes bool
 	withdraw     bool
+	// backOffered says Interaction offered BACK to the selection of the presented media.
+	backOffered bool
 }
 
 // newSession takes s as this call's own, so a child opens over the copy its parent already holds.

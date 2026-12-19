@@ -203,6 +203,7 @@ func (s State) Nodes() []view.OutputNode {
 				entry := view.OutputNode{Path: prefix + "/" + c.Path, Type: c.Type.String()}
 				if c.Media != nil {
 					entry.MIME, entry.Src, entry.Device = c.Media.MIME(), c.Media.Src, c.Media.Placement()
+					entry.DeviceID = c.Media.RemoteDevice
 				}
 				entries = append(entries, entry)
 				walk(c)

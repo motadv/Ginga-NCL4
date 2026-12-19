@@ -1,4 +1,4 @@
-import { loadConfig } from './config.js';
+import { CONFIG, loadConfig } from './config.js';
 import { initMQTT } from './transport.js';
 import { createScene } from './scene.js';
 import { domRenderers, domSurface } from './renderers.js';
@@ -14,10 +14,19 @@ export function boot({ installPanels } = {}) {
     installPanels?.(scene);
     reportAutonomousEvents();
 
-    overlay.addEventListener('click', async () => {
-        overlay.classList.add('hidden');
-        await loadConfig();
-        initMQTT((message) => (message.kind === 'fonts' ? useFonts(message.fonts) : scene.receive(message)));
+    const connect = () => initMQTT((message) => (message.kind === 'fonts' ? useFonts(message.fonts) : scene.receive(message)));
+    loadConfig().then(() => {
+        document.documentElement.classList.remove('booting');
+        if (CONFIG.embedded) {
+            document.documentElement.classList.add('embedded');
+            overlay.classList.add('hidden');
+            connect();
+            return;
+        }
+        overlay.addEventListener('click', () => {
+            overlay.classList.add('hidden');
+            connect();
+        });
     });
 
     const held = createHeldKeys();

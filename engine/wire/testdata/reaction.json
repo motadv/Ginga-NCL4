@@ -7,7 +7,8 @@
       {"id": "show", "type": "body"},
       {"id": "settings", "type": "media", "mime": "application/x-ginga-settings"},
       {"id": "menu", "type": "context"},
-      {"id": "menu/video1", "type": "media", "mime": "video/mp4", "src": "media/clip.mp4", "device": "class_id(1)"}
+      {"id": "menu/video1", "type": "media", "mime": "video/mp4", "src": "media/clip.mp4"},
+      {"id": "menu/video1RD00", "type": "media", "mime": "video/mp4", "src": "media/clip.mp4", "device": "class_id(1)", "deviceId": "d1"}
     ]},
     {"topic": "aop/tv-service-01/demo/doc/head", "retain": true, "payload": {"fonts": [
       {"family": "Tiresias", "src": "fonts/tiresias.ttf", "style": "normal", "weight": "bold"}

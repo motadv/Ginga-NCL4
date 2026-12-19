@@ -90,3 +90,72 @@ func TestAnAppClearedAndSelectedAgainHearsTheConnectedPlayersDisplayRecordAgain(
 		subs.arrive(current, []byte(""))
 	}
 }
+
+func TestChooseLoadsTheMainDocumentOfItsServiceAndReplacesIt(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/pkg/entry.ncl" {
+			http.NotFound(w, r)
+			return
+		}
+		io.WriteString(w, focusDocument)
+	}))
+	defer server.Close()
+	sh := shell.New(&broker{}, false)
+	sh.Start()
+	defer sh.Stop()
+	subs := &subscriptions{subscribed: make(chan string, 64)}
+	if err := sh.Supervise(subs, shell.App{}); err != nil {
+		t.Fatal(err)
+	}
+	for _, service := range []string{"svc", "other"} {
+		sh.Choose(shell.App{Service: service, ID: "app", Location: server.URL + "/pkg/", Main: "entry.ncl"})
+		subs.await(t, mqttbroker.ForApp(service, "app").DisplayPattern())
+	}
+}
+
+const remoteDocument = `<ncl id="app" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
+  <body id="b">
+    <port id="p" component="m"/>
+    <media id="m" src="m.png"><property name="device" value="vr"/></media>
+  </body>
+</ncl>`
+
+// A.3.20.4: the device list heard while the App is read reaches the Kernel before Run, so a node its port starts goes to the device.
+func TestTheDeviceListHeardWhileLoadingIsThereWhenTheDocumentStarts(t *testing.T) {
+	fetching, release := make(chan struct{}), make(chan struct{})
+	var start sync.Once
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start.Do(func() { close(fetching) })
+		<-release
+		io.WriteString(w, remoteDocument)
+	}))
+	defer server.Close()
+	released := sync.OnceFunc(func() { close(release) })
+	defer released()
+	b := &broker{}
+	sh := shell.New(b, false)
+	sh.Start()
+	defer sh.Stop()
+	subs := &subscriptions{subscribed: make(chan string, 64)}
+	if err := sh.Follow(subs, shell.App{Service: "svc"}); err != nil {
+		t.Fatal(err)
+	}
+	current, path := mqttbroker.CurrentAppTopic("svc"), mqttbroker.AppPathTopic("svc", "app")
+	topics := mqttbroker.ForApp("svc", "app")
+	subs.arrive(current, []byte("app"))
+	subs.await(t, path)
+	subs.arrive(path, []byte(server.URL))
+	subs.await(t, topics.DevicesPattern())
+	<-fetching
+	subs.arrive(topics.DevicesTopic("vr"), []byte(`[{"id":"d1","supportedTypes":["image/png"]}]`))
+	released()
+	started := "aop/svc/app/doc/b/mRD00/preparationEvent/actionNotification"
+	b.await(t, "the start of the copy", func(log []sent) bool {
+		for _, s := range log {
+			if s.topic == started {
+				return true
+			}
+		}
+		return false
+	})
+}

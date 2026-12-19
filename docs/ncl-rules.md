@@ -1456,7 +1456,7 @@ Right:
 
 ### body-id-clash
 
-The body's id, or the ncl's when the body has none, is none of the names the document's own topics take: nodes, head, edit, keyEvent.
+The body's id, or the ncl's when the body has none, is none of the names the document's own topics take: nodes, head, edit, keyEvent, devices, effects.
 
 Source: A.3.3 p.107; docs/architecture/wire-contract.md §Conventions.
 

@@ -133,6 +133,9 @@ const (
 	KeyRelease = "release"
 )
 
+// BackKey is the key that returns Focus from a media to the formatter (A.3.9).
+const BackKey = "BACK"
+
 const (
 	Seeked  = "seeked"
 	Resumed = "resumed"

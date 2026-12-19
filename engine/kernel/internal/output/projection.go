@@ -68,7 +68,8 @@ func (e projection) project(changed []string, all bool) boundary.Projection {
 	}
 	walk(e.Root())
 	for _, n := range e.nestedNodes {
-		nodes = append(nodes, boundary.NodeEntry{Path: n.Path, Type: n.Type, MIME: n.MIME, Src: n.Src, Device: n.Device})
+		nodes = append(nodes, boundary.NodeEntry{Path: n.Path, Type: n.Type, MIME: n.MIME, Src: n.Src, Device: n.Device,
+			DeviceID: n.DeviceID})
 	}
 	p[nodesGroup] = map[boundary.Projected]any{{Leaf: boundary.LeafNodes}: nodes}
 	p[headGroup] = map[boundary.Projected]any{{Leaf: boundary.LeafHead}: e.fontFaces()}
@@ -106,7 +107,7 @@ func (e projection) nodeEntry(n *document.Node) boundary.NodeEntry {
 		entry.Path = e.WirePath("")
 	}
 	if m := n.Media; m != nil {
-		entry.MIME, entry.Device = m.MIME(), m.Placement()
+		entry.MIME, entry.Device, entry.DeviceID = m.MIME(), m.Placement(), m.RemoteDevice
 		if !n.IsSettings() {
 			entry.Src = ResolveSrc(m.Src)
 		}

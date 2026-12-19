@@ -43,11 +43,31 @@ func (t Topics) Decode(topic string, payload []byte) boundary.InputBody {
 		}
 		return boundary.Received{App: t.app, Event: boundary.CanvasAnswered{Path: path, Answer: boundary.CanvasAnswer(answer)}}
 	}
+	if class, ok := t.ParseDevicesTopic(topic); ok {
+		return devicesChanged(topic, class, payload)
+	}
 	event := t.event(topic, payload)
 	if event == nil {
 		return nil
 	}
 	return boundary.Received{App: t.app, Ref: topic, Event: event}
+}
+
+// devicesChanged reads an RDM list; an empty payload is a class with no device.
+func devicesChanged(topic string, class string, payload []byte) boundary.InputBody {
+	changed := boundary.DevicesChanged{Class: class}
+	if len(payload) == 0 {
+		return changed
+	}
+	entries, ok := decode[[]wire.DeviceEntry](topic, payload)
+	if !ok {
+		return nil
+	}
+	for _, e := range entries {
+		changed.Devices = append(changed.Devices, boundary.RemoteDevice{ID: e.ID, SupportedTypes: e.SupportedTypes,
+			ScreenSize: e.ScreenSize, ScreenGraphicSize: e.ScreenGraphicSize})
+	}
+	return changed
 }
 
 func decode[T any](topic string, payload []byte) (T, bool) {
@@ -147,6 +167,10 @@ func (t Topics) report(topic string, payload []byte) boundary.InputBody {
 	}
 	notification, ok := decode[wire.EventNotification](topic, payload)
 	if !ok {
+		return nil
+	}
+	if notification.Device != node.DeviceID {
+		slog.Warn("Report dropped: it comes from another device than the node's", "topic", topic, "device", notification.Device)
 		return nil
 	}
 	state, ok := reportedStates[notification.Transition]
@@ -270,7 +294,7 @@ func (t Topics) follow(r boundary.Retained) {
 func nodeEntries(v []boundary.NodeEntry) []wire.NodeEntry {
 	nodes := make([]wire.NodeEntry, len(v))
 	for i, n := range v {
-		nodes[i] = wire.NodeEntry{ID: n.Path, Type: n.Type, MIME: n.MIME, Src: n.Src, Device: n.Device}
+		nodes[i] = wire.NodeEntry{ID: n.Path, Type: n.Type, MIME: n.MIME, Src: n.Src, Device: n.Device, DeviceID: n.DeviceID}
 	}
 	return nodes
 }

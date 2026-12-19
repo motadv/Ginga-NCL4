@@ -48,7 +48,7 @@ engine: "Engine  [Container · ncl-engine]" {
       }
 
       # Column 2 (center — MQTT wire & Lua host)
-      broker_ad: "Broker adapter  (shell/broker)\nOnly part importing wire;\npublishes & waits for PUBACKs" {
+      broker_ad: "Broker adapter  (shell/broker)\nOnly part importing wire;\npublishes & waits for PUBACKs;\ncarries effect instructions" {
         class: shell
       }
       nclua: "NCLua host  (shell/nclua)\ngopher-lua states; posts;\nrelays canvas to MQTT" {
@@ -59,7 +59,7 @@ engine: "Engine  [Container · ncl-engine]" {
       timer: "Timer service  (shell/timer)\nSingle wake-up at NextDue;\nruns Lua event.timer" {
         class: shell
       }
-      out_parts: "Metrics & Common Core\nshell/metrics (NCL_METRICS=1)\nSensory Effect · Persistent Media *" {
+      out_parts: "Metrics & Common Core\nshell/metrics (NCL_METRICS=1)\nPersistent Media *" {
         class: designed
       }
     }
