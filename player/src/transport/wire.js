@@ -103,7 +103,8 @@ export function createWire({ doc, receive }) {
             else if (payload === null) occurrences.delete(path);
             return;
         }
-        if (node.type !== 'media') return;
+        // A node on a remote device is presented there, not by the Player (A.3.20.4).
+        if (node.type !== 'media' || node.device) return;
         if (event === 'preparationEvent' && leaf === 'prepared' && payload === false) {
             target(node.id, { prepared: null }, topic);
             return;
