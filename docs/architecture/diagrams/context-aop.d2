@@ -82,8 +82,8 @@ aop_platform: "TV 3.0 Application-oriented Platform  (AoP)" {
     class: e_designed
     style.font-size: 20
   }
-  ginga -> core.ser: "Device API" {
-    class: e_designed
+  broker -> core.ser: "effect\ninstructions" {
+    class: e_mqtt
     style.font-size: 20
   }
   ginga -> core.pmp: "playback\ncontrol" {

@@ -43,7 +43,7 @@ These four areas are deliberately out of current scope, but the architecture pre
 ### Common Core peers
 
 - **Question:** How will Ginga-NCL talk over the wire to TV 3.0 Common Core peers — specifically the Sensory Effect Renderer (A.4.8.1 p.190) and Persistent Media Player (NBR §7.6) — given that NBR 25608 defines no wire protocol for them?
-- **Seams keeping it open:** Dedicated Shell adapters (`shell/sensoryeffect` and `shell/persistentmedia`) driven by Kernel outputs, currently backed by no-op stand-ins.
+- **Seams keeping it open:** Dedicated Shell adapters (`shell/sensoryeffect` and `shell/persistentmedia`) driven by Kernel outputs; the sensory effect one publishes on `{doc}/effects`, the persistent media one is still a no-op stand-in.
 
 ### Stated semantics for preparation, NCLua and editing
 
@@ -66,7 +66,8 @@ TV 3.0 Common Core integration is designed around with explicit seams and minima
 | **TV 3.0 WebServices bridge** | Presentation-scoped edits (`C.6.4.10`) have a wire path, but node control (`C.6.4.9`) has no bridge path yet. |
 | **Private Base Manager** | No broadcast DASH `<Event>` decoder; the Launcher stands in for transport edits. |
 | **Remote Device Manager & Context Manager** | Stand-ins report no remote devices and one anonymous user. Per-user link scoping, `<userProfile>` validation, device stand-by, and platform device/user list wiring are not connected yet. |
-| **Sensory Effect Renderer & Persistent Media Player** | Shell adapters exist and receive Kernel instructions, but stand-ins drop them. |
+| **Sensory Effect Renderer** | The Engine drives `<effect>` events itself and does not wait for the renderer's notifications (A.4.8.2): preparation ends at once, and a renderer losing its actuator does not end the effect. |
+| **Persistent Media Player** | The Shell adapter exists and receives Kernel instructions, but its stand-in drops them. |
 | **Platform-provided settings** | `system.*` and `default.*` settings groups are not seeded from a TV receiver environment, so rules reading them see empty strings unless declared in the document. |
 
 ---

@@ -25,6 +25,15 @@ type DeviceEntry struct {
 	ScreenGraphicSize string   `json:"screenGraphicSize,omitempty"`
 }
 
+// Effect is one instruction for an effect element: ID is the element's id, Type its type (A.3.19 p.150) and
+// Action one of prepare, start, pause, resume, stop, abort and set, with the properties the renderer runs with.
+type Effect struct {
+	ID         string         `json:"id"`
+	Type       string         `json:"type"`
+	Action     string         `json:"action"`
+	Properties map[string]any `json:"properties"`
+}
+
 const (
 	DisplayBegan = "displayBegan"
 	Seeked       = "seeked"

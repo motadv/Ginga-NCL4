@@ -187,7 +187,7 @@ Shell components never import each other; only the top-level `shell` composer wi
 | **Bundle loader** | `shell/bundle` | Watches the broker's `currentApp`/`path` topics, fetches the Document graph (the main NCL file plus all `<importNCL>` / `<importBase>` imports) from a local folder, HTTP base URL, or in-memory test bundle, runs the Parser stages with timing stamps, and hands the bound document to the Inbox. |
 | **Metrics** | `shell/metrics` | Publishes one structured Metric per Reaction and per document load when `NCL_METRICS=1` ([Measurement](measurement.md)). |
 | **Edit pre-check** | `shell/edit` | Runs `syntax → grammar` on incoming edit XML fragments before they enter the Kernel Inbox, rejecting malformed XML or invalid attributes early in the Shell. |
-| **Sensory Effect Renderer** | `shell/sensoryeffect` | *(Designed around)* Stand-in for Common Core sensory effect renderers (A.4.8.1); drops instructions. |
+| **Sensory Effect Renderer** | `shell/sensoryeffect` | Port to the Common Core sensory effect renderers (A.4.8.1); by default `shell/broker` publishes each instruction on `{doc}/effects` ([wire contract](wire-contract.md)). |
 | **Persistent Media Player** | `shell/persistentmedia` | *(Designed around)* Stand-in for the Common Core Persistent Media Player (NBR §7.6); drops instructions. |
 
 ---
@@ -280,7 +280,7 @@ External TV 3.0 Common Core services sit outside standalone Ginga-NCL scope. Rat
 | **Context Manager** (A.3.20 p.152) | Kernel module `contextmanager` | Reports one anonymous user |
 | **Remote Device Manager** (A.3.20.1) | Topics `{doc}/devices/{class}` and the `device` of reports ([wire contract](wire-contract.md)), read by `shell/broker`, + Kernel module `remotedevices` | No stand-in: with no RDM publishing lists, no nodes are copied |
 | **TV 3.0 WebServices bridge** (C.6.4.10) | `{doc}/edit` with `"scope":"presentation"` + `{doc}/edit/result` | Only NCLua emits presentation-scoped edits today (direct WebServices node-control requests, C.6.4.9, are not yet wired) |
-| **Sensory Effect Renderer** (A.4.8.1 p.190) | Shell adapter `shell/sensoryeffect` | Drops effect instructions |
+| **Sensory Effect Renderer** (A.4.8.1 p.190) | Shell adapter `shell/sensoryeffect`, publishing on `{doc}/effects` | No stand-in: with no renderer subscribed, instructions go unheard |
 | **Persistent Media Player** (NBR §7.6) | Shell adapter `shell/persistentmedia` | Drops playback instructions |
 | **Private Base Manager** (NBR §7.11) | External publisher on `{doc}/edit` | Replaced by the Launcher in standalone mode |
 
@@ -340,7 +340,7 @@ How ABNT NBR 25608:2025's conceptual components (A.4.1 p.178; A.3.20.1 Figure A.
 | Profile Manager | External AoP service *(designed around)* |
 | Private Base Manager | External AoP service *(Launcher stands in)* |
 | Interaction Modules (Common Core) | Multimodal component (`platform/multimodal/`, mock) |
-| Sensory Effect Renderer (Common Core) | External service via `shell/sensoryeffect` *(designed around)* |
+| Sensory Effect Renderer (Common Core) | External service via `{doc}/effects` |
 | Persistent Media Player (Common Core) | External service via `shell/persistentmedia` *(designed around)* |
 | Settings node | Settings Kernel module (`kernel/internal/settings`) |
 

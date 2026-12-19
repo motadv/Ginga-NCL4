@@ -3,12 +3,7 @@ package sensoryeffect
 
 import "ncl4/engine/kernel/boundary"
 
-// Adapter carries the Kernel's instructions for effect elements.
+// Adapter carries the Kernel's instructions for an app's effect elements.
 type Adapter interface {
-	Carry([]boundary.SensoryEffect) error
+	Carry(app boundary.AppID, effects []boundary.SensoryEffect) error
 }
-
-// Discard is the stand-in before a renderer exists: it drops every instruction.
-type Discard struct{}
-
-func (Discard) Carry([]boundary.SensoryEffect) error { return nil }

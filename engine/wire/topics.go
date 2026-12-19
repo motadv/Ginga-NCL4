@@ -8,7 +8,10 @@ import (
 
 const RetainNotification = false
 
-const devicesSegment = "devices"
+const (
+	devicesSegment = "devices"
+	effectsSegment = "effects"
+)
 
 const (
 	PresentationEvent = "presentationEvent"
@@ -109,6 +112,10 @@ func (t Topics) InboundPatterns() []string {
 func (t Topics) DevicesTopic(class string) string {
 	return t.prefix + "/" + devicesSegment + "/" + class
 }
+
+// EffectsTopic carries the instructions for the document's effect elements to the Sensory Effect Renderer
+// (A.4.8.1 p.190).
+func (t Topics) EffectsTopic() string { return t.prefix + "/" + effectsSegment }
 
 func (t Topics) DevicesPattern() string { return t.DevicesTopic("+") }
 

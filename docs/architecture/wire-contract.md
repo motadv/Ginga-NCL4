@@ -49,7 +49,7 @@ aop/tv-service-01/currentApp                            → "demo"
 ## Conventions
 
 - **Document prefix `{doc}`:** `aop/{service}/{app}/doc`.
-- **Hierarchical node paths:** Each composition adds one topic level. The first level below `{doc}` is the `<body>`'s `id` (or `<ncl>`'s `id` if the body has none; A.3.3), e.g., `{doc}/show/menu/video1/presentationEvent/state`. Interfaces sit at the same level as child nodes; readers distinguish them using `{doc}/nodes` and `…/interfaces`. A declared interface takes precedence over an event class of the same name. The Parser warns if the body id clashes with document-level names (`nodes`, `head`, `edit`, `keyEvent`).
+- **Hierarchical node paths:** Each composition adds one topic level. The first level below `{doc}` is the `<body>`'s `id` (or `<ncl>`'s `id` if the body has none; A.3.3), e.g., `{doc}/show/menu/video1/presentationEvent/state`. Interfaces sit at the same level as child nodes; readers distinguish them using `{doc}/nodes` and `…/interfaces`. A declared interface takes precedence over an event class of the same name. The Parser warns if the body id clashes with document-level names (`nodes`, `head`, `edit`, `keyEvent`, `devices`, `effects`).
 - **Nested NCL documents:** A nested document's nodes live under its embedding NCL media's wire path: `…/<nclMedia>/<childBody>/…` ([ADR: nested-ncl-documents](../adr/nested-ncl-documents.md)).
 - **The retain rule:** Durable state is **retained**; instantaneous events (actions, reports, keys, recognitions, edits, canvas traffic, metrics) are **never retained** ([8. Concepts §The retain rule](08-concepts.md#the-retain-rule)).
 - **Typed JSON payloads:** All values are pre-resolved typed JSON (numbers as JSON numbers, geometry as `{"fraction": ..., "px": ...}`; [ADR: per-node-topics](../adr/per-node-topics.md)). Payloads never repeat a node's path — the topic itself identifies the node.
@@ -190,6 +190,7 @@ Document-wide and service-wide topics that sit outside individual node subtrees:
 | `{doc}/keyEvent/eventNotification` | `{"transition": "starts"\|"stops", "key": "RED"}` | Player → Engine | no | *extension* | yes |
 | `aop/{service}/multimodal/{class}/eventNotification` | `{"transition": "starts", "key": "POINTING_UP"}` | Multimodal → Engine | no | *extension* | yes |
 | `{doc}/devices/{class}` | The class's available devices in availability order: `[{"id", "supportedTypes", "screenSize", "screenGraphicSize"}]`; no `supportedTypes` presents any type, empty clears the class (A.3.20.4, A.3.5 Table A.19) | RDM → Engine | yes | *extension* | no |
+| `{doc}/effects` | One instruction for an `<effect>` element: `{"id", "type", "action", "properties"}`, `action` one of `prepare`, `start`, `pause`, `resume`, `stop`, `abort` and `set`, `properties` what the renderer runs with (A.4.8.1 p.190) | Engine → Sensory Effect Renderer | no | *extension* | yes |
 | `{doc}/edit` | Editing command JSON (Table A.38 fields) | PBM / Launcher / WS → Engine | no | *extension* | yes |
 | `{doc}/edit/result` | Editing outcome JSON | Engine → Edit sender | no | *extension* | yes |
 | `aop/{service}/metrics` | Reaction or load Metric JSON ([Measurement](measurement.md)) | Engine → Harness (`NCL_METRICS=1`) | no | *extension* | yes |
@@ -198,6 +199,7 @@ Document-wide and service-wide topics that sit outside individual node subtrees:
 
 - **Keys are document-wide:** The Player reports raw press (`starts`) and release (`stops`) without knowing Focus; the Engine routes them to Focus, Selection, or `currentKeyMaster`.
 - **Recognitions are service-scoped:** One topic per A.3.18 modality (`handPoseRecognitionEvent`, `voiceRecognitionEvent`, …). One-shot modalities send only `starts`; continuous modalities (like eye gaze) send `starts` and `stops`.
+- **Effects leave the node tree:** `<effect>` elements are not in `{doc}/nodes` nor on per-node topics; the Engine drives their events itself, and the renderer follows the instructions on `{doc}/effects`, named by the element's `id`.
 - **Edits use a single topic per document:** Keeps MQTT topic ordering intact and supports `<head>` edits. Broker edits default to `"scope": "document"` unless `"scope": "presentation"` is specified. Example edit command and result:
   ```json
   // Publish to {doc}/edit

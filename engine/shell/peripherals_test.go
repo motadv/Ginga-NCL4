@@ -10,7 +10,7 @@ import (
 
 type recordingSensoryEffects struct{ seen chan boundary.SensoryEffect }
 
-func (r recordingSensoryEffects) Carry(in []boundary.SensoryEffect) error {
+func (r recordingSensoryEffects) Carry(_ boundary.AppID, in []boundary.SensoryEffect) error {
 	for _, effect := range in {
 		select {
 		case r.seen <- effect:

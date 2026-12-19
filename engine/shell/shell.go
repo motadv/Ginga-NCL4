@@ -37,6 +37,13 @@ type Shell struct {
 	unhandledBack  func(service, app string)
 }
 
+// effectsOnBroker carries the instructions for effect elements to the broker (A.4.8.1 p.190).
+type effectsOnBroker struct{ broker broker.Adapter }
+
+func (e effectsOnBroker) Carry(app boundary.AppID, effects []boundary.SensoryEffect) error {
+	return e.broker.PublishEffects(app, effects)
+}
+
 type queuedInput struct {
 	resolve    func() queuedInput
 	body       boundary.InputBody
@@ -56,11 +63,12 @@ func New(transport broker.Transport, publishMetrics bool) *Shell {
 	return &Shell{
 		inbox: inbox.New[queuedInput](), broker: adapter, canvas: nclua.NewCanvasRelay(adapter.PublishCanvas),
 		publishMetrics: publishMetrics, done: make(chan struct{}),
-		effects: sensoryeffect.Discard{}, persistent: persistentmedia.Discard{}, unhandledBack: func(string, string) {},
+		effects: effectsOnBroker{broker: adapter}, persistent: persistentmedia.Discard{}, unhandledBack: func(string, string) {},
 	}
 }
 
-// WithSensoryEffect wires the Sensory Effect Renderer adapter, whose stand-in drops every instruction.
+// WithSensoryEffect wires the Sensory Effect Renderer adapter, which by default publishes every instruction on the
+// app's effects topic.
 func (s *Shell) WithSensoryEffect(a sensoryeffect.Adapter) *Shell {
 	s.effects = a
 	return s
@@ -210,7 +218,7 @@ func (s *Shell) carryOutput(out boundary.Output, startedAt, steppedAt time.Time)
 		err := s.broker.PublishBatch(b)
 		endedAt := time.Now()
 		if len(b.Effects) != 0 {
-			err = errors.Join(err, s.effects.Carry(b.Effects))
+			err = errors.Join(err, s.effects.Carry(b.App, b.Effects))
 		}
 		if len(b.PersistentMedia) != 0 {
 			err = errors.Join(err, s.persistent.Carry(b.PersistentMedia))
