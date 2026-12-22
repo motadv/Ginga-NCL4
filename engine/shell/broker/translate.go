@@ -43,11 +43,31 @@ func (t Topics) Decode(topic string, payload []byte) boundary.InputBody {
 		}
 		return boundary.Received{App: t.app, Event: boundary.CanvasAnswered{Path: path, Answer: boundary.CanvasAnswer(answer)}}
 	}
+	if class, ok := t.ParseDevicesTopic(topic); ok {
+		return devicesChanged(topic, class, payload)
+	}
 	event := t.event(topic, payload)
 	if event == nil {
 		return nil
 	}
 	return boundary.Received{App: t.app, Ref: topic, Event: event}
+}
+
+// devicesChanged reads an RDM list; an empty payload is a class with no device.
+func devicesChanged(topic string, class string, payload []byte) boundary.InputBody {
+	changed := boundary.DevicesChanged{Class: class}
+	if len(payload) == 0 {
+		return changed
+	}
+	entries, ok := decode[[]wire.DeviceEntry](topic, payload)
+	if !ok {
+		return nil
+	}
+	for _, e := range entries {
+		changed.Devices = append(changed.Devices, boundary.RemoteDevice{ID: e.ID, SupportedTypes: e.SupportedTypes,
+			ScreenSize: e.ScreenSize, ScreenGraphicSize: e.ScreenGraphicSize})
+	}
+	return changed
 }
 
 func decode[T any](topic string, payload []byte) (T, bool) {
@@ -149,6 +169,10 @@ func (t Topics) report(topic string, payload []byte) boundary.InputBody {
 	if !ok {
 		return nil
 	}
+	if notification.Device != node.DeviceID {
+		slog.Warn("Report dropped: it comes from another device than the node's", "topic", topic, "device", notification.Device)
+		return nil
+	}
 	state, ok := reportedStates[notification.Transition]
 	if !ok {
 		slog.Warn("Report dropped: no such transition", "topic", topic, "transition", notification.Transition)
@@ -157,9 +181,18 @@ func (t Topics) report(topic string, payload []byte) boundary.InputBody {
 	return boundary.PlayerReport{Event: event, Report: boundary.Report{State: state, Transition: notification.Transition}}
 }
 
+// DecodeStoredEdit gives the edit of a document that is not presented.
+func DecodeStoredEdit(payload []byte) (boundary.Edit, error) {
+	var stored wire.StoredEdit
+	if err := json.Unmarshal(payload, &stored); err != nil {
+		return boundary.Edit{}, err
+	}
+	return editOf(stored.Edit), nil
+}
+
 func editOf(e wire.Edit) boundary.Edit {
 	edit := boundary.Edit{
-		Command: e.Command, ID: e.ID, Scope: e.Scope, BaseID: e.BaseID, DocumentID: e.DocumentID, InterfaceID: e.InterfaceID,
+		Command: e.Command, ID: e.ID, Scope: e.Scope, BaseID: e.BaseID, DocumentID: e.DocumentID, InterfaceID: e.InterfaceID, StartTime: boundary.Scalar(e.StartTime),
 		NodeID: e.NodeID, CompositeID: e.CompositeID, PropertyID: e.PropertyID, Value: boundary.Scalar(e.Value), LinkID: e.LinkID,
 		XMLNode: e.XMLNode, XMLInterface: e.XMLInterface, XMLLink: e.XMLLink, URIList: e.URIList,
 	}
@@ -270,7 +303,7 @@ func (t Topics) follow(r boundary.Retained) {
 func nodeEntries(v []boundary.NodeEntry) []wire.NodeEntry {
 	nodes := make([]wire.NodeEntry, len(v))
 	for i, n := range v {
-		nodes[i] = wire.NodeEntry{ID: n.Path, Type: n.Type, MIME: n.MIME, Src: n.Src, Device: n.Device}
+		nodes[i] = wire.NodeEntry{ID: n.Path, Type: n.Type, MIME: n.MIME, Src: n.Src, Device: n.Device, DeviceID: n.DeviceID}
 	}
 	return nodes
 }
@@ -309,7 +342,7 @@ func canvasOps(ops []boundary.CanvasOp) []wire.CanvasOp {
 
 func editResultOf(r boundary.EditResult) wire.EditResult {
 	result := wire.EditResult{ID: r.ID, Scope: r.Scope, Command: r.Command, Outcome: r.Outcome, Reason: r.Reason, At: r.At,
-		ParentID: r.ParentID, ElementID: r.ElementID}
+		ParentID: r.ParentID, ElementID: r.ElementID, Document: r.Document}
 	if r.Voided != nil {
 		result.Voided = &wire.Voided{Links: r.Voided.Links, Ports: r.Voided.Ports, BindRules: r.Voided.BindRules, DefaultComponents: r.Voided.DefaultComponents, Mappings: r.Voided.Mappings}
 	}

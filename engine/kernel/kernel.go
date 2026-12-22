@@ -51,9 +51,11 @@ type State struct {
 	body string
 }
 
-func Open(loaded boundary.Loaded) (State, error) { return open(loaded) }
+func Open(loaded boundary.Loaded) (State, error) {
+	return open(loaded, displayhold.Open(loaded.ExpectPlayer))
+}
 
-func open(loaded boundary.Loaded) (State, error) {
+func open(loaded boundary.Loaded, display displayhold.State) (State, error) {
 	nested := nesteddocuments.Open(loaded.Document, loaded.Nested)
 	own, err := presentation.OpenState(loaded)
 	if err != nil {
@@ -69,22 +71,30 @@ func open(loaded boundary.Loaded) (State, error) {
 	}
 	linkView := links.New(own.View(view.EmptyKernel{}), nil)
 	s := State{open: true, app: loaded.App, port: loaded.Assessment, presentation: own,
-		links: links.Open(linkView), content: contenttime.Open(), gradual: gradualattributions.Open(), preparation: preparation.Open(), display: displayhold.Open(loaded.ExpectPlayer), interaction: interaction.Open(),
+		links: links.Open(linkView), content: contenttime.Open(), gradual: gradualattributions.Open(), preparation: preparation.Open(), display: display, interaction: interaction.Open(),
 		settings: settings.Open(), editing: documents, output: output.Open(loaded.App), nclua: nclua.Open(loaded.Scripts), nested: nested,
 		remote: remotedevices.Open(), context: contextmanager.Open(),
 		children: map[string]State{}, body: nested.Body()}
 	for _, d := range nested.Documents() {
-		body := d.Body()
-		prefix := nested.Wire(d.MediaPath)
-		assessment := composeAssessment(loaded.Assessment, func(path string) string { return underBody(prefix, body, path) })
-		child, err := open(boundary.Loaded{App: loaded.App, Document: d.Document, Nested: d.Children, Syntax: d.Syntax, Epoch: loaded.Epoch,
-			ExpectPlayer: loaded.ExpectPlayer, Assessment: assessment, Scripts: loaded.Scripts})
-		if err != nil {
+		if err := s.openChild(d, loaded.Epoch, loaded.Scripts); err != nil {
 			return State{}, err
 		}
-		s.children[d.MediaPath] = child
 	}
 	return s, nil
+}
+
+// openChild opens the Kernel state of a Nested document, which starts on the displays its parent has.
+func (s *State) openChild(d nesteddocuments.Doc, epoch time.Time, scripts map[string][]byte) error {
+	body := d.Body()
+	prefix := d.Wire()
+	assessment := composeAssessment(s.port, func(path string) string { return underBody(prefix, body, path) })
+	child, err := open(boundary.Loaded{App: s.app, Document: d.Document, Nested: d.Children, Syntax: d.Syntax, Epoch: epoch,
+		Assessment: assessment, Scripts: scripts}, s.display.Fresh())
+	if err != nil {
+		return err
+	}
+	s.children[d.MediaPath] = child
+	return nil
 }
 
 // composeAssessment names a child's script as the parent publishes it, so a Link's assessment reaches the launched instance.
@@ -466,11 +476,10 @@ func (call *session) reaction(ctx context.Context, req boundary.Request) {
 	req, cause, call.current.quiet, before = call.openRequest(req)
 	call.drain(ctx, before, true)
 	call.current.record = &boundary.Batch{App: call.state.app, Reaction: &boundary.Reaction{Now: call.reads().presentation.Now(), Cause: cause}}
-	followUps := call.drain(ctx, []boundary.Request{req}, false)
-	// One step answers every follow-up held, as Preparation completes every waiting preparation in one call.
-	for len(followUps) > 0 {
-		followUps = call.drain(ctx, []boundary.Request{boundary.FollowUpDue{}}, false)
-	}
+	call.work(ctx, req)
+	call.catchUp(ctx)
+	call.current.record.BackUnhandled = call.current.backOffered && call.current.record.Reaction.Work.LinksFired == 0
+	call.current.backOffered = false
 	call.drain(ctx, []boundary.Request{boundary.Sealed{Batch: *call.current.record, Quiet: call.current.quiet, Cause: call.current.record.Reaction.Cause.Input}}, true)
 	call.current.record = nil
 	if call.current.publishNodes {
@@ -483,6 +492,38 @@ func (call *session) reaction(ctx context.Context, req boundary.Request) {
 	}
 
 	call.out.Fold()
+}
+
+// work runs one request with everything it raises, then the follow-ups it asked for.
+func (call *session) work(ctx context.Context, req boundary.Request) {
+	followUps := call.drain(ctx, []boundary.Request{req}, false)
+	// One step answers every follow-up held, as Preparation completes every waiting preparation in one call.
+	for len(followUps) > 0 {
+		followUps = call.drain(ctx, []boundary.Request{boundary.FollowUpDue{}}, false)
+	}
+}
+
+// catchUp starts the body at the past instant asked for and runs every timer due since, so the batch carries only the state it reached.
+func (call *session) catchUp(ctx context.Context) {
+	asked := call.current.catchUp
+	if asked == nil {
+		return
+	}
+	call.current.catchUp = nil
+	now := call.reads().presentation.Now()
+	call.work(ctx, boundary.CatchUpBegan{From: asked.From})
+	call.work(ctx, boundary.BodyStartReleased{Interface: asked.Interface})
+	for {
+		due, next, ok := call.state.nextTimer()
+		if !ok || due.After(now) {
+			break
+		}
+		req, _, _, before := call.openRequest(next)
+		call.drain(ctx, before, true)
+		call.work(ctx, req)
+	}
+	call.drain(ctx, []boundary.Request{boundary.Advance{To: now}}, true)
+	call.work(ctx, boundary.CatchUpEnded{At: now})
 }
 
 // waitsForComposer reports a follow-up, which the composer holds until the Reaction's other work is done.
@@ -539,6 +580,18 @@ func (call *session) composerRequest(ctx context.Context, req boundary.Request) 
 		return nil
 	case boundary.Clear:
 		call.current.withdraw = true
+		return nil
+	case boundary.RunCatchUp:
+		call.current.catchUp = &r
+		return nil
+	case boundary.CatchUpBegan:
+		return call.everyNested(r)
+	case boundary.CatchUpEnded:
+		return call.everyNested(boundary.Advance{To: r.At}, r)
+	case boundary.NestedAdded:
+		return call.openAdded(r)
+	case boundary.KeySelected:
+		call.current.backOffered = r.Key == boundary.BackKey
 		return nil
 	}
 	if waitsForComposer(req) {

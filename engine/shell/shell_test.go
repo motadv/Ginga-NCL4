@@ -389,6 +389,46 @@ func TestAnInvalidFragmentIsIgnoredBeforeItsDelayIsScheduled(t *testing.T) {
 	}
 }
 
+// An editing command of the DTV service generates a new document with all the editing results (A.3.22.2).
+func TestADocumentScopedEditAnswersWithTheDocumentItMade(t *testing.T) {
+	sh, b := started(t, oneVideo, false)
+	resultTopic := appTopics.EditResultTopic()
+	arrive(sh, appTopics.EditTopic(), []byte(`{"command":"addNode","id":"kept","xmlNode":"<media id=\"added\" src=\"a&amp;b.png\"/>"}`))
+	arrive(sh, appTopics.EditTopic(), []byte(`{"command":"addInterface","id":"again","nodeId":"added","xmlInterface":"<property name=\"left\" value=\"10%\"/>"}`))
+	arrive(sh, appTopics.EditTopic(), []byte(`{"command":"setPropertyValue","id":"shown","scope":"presentation","nodeId":"added","propertyId":"left","value":"20%"}`))
+	results := map[string]boundary.EditResult{}
+	b.await(t, "the three results", func(log []sent) bool {
+		for _, s := range log {
+			var result boundary.EditResult
+			if s.topic == resultTopic && json.Unmarshal(s.payload, &result) == nil {
+				results[result.ID] = result
+			}
+		}
+		return len(results) == 3
+	})
+	for id, result := range results {
+		if result.Outcome != boundary.OutcomeApplied {
+			t.Fatalf("%s = %+v, want applied", id, result)
+		}
+	}
+	if results["shown"].Document != "" {
+		t.Fatalf("a presentation-scoped edit answered with a document: %s", results["shown"].Document)
+	}
+	text := results["again"].Document
+	if !strings.Contains(text, `<media id="added" src="a&amp;b.png">`) || !strings.Contains(text, `<property name="left" value="10%"/>`) {
+		t.Fatalf("the document lacks an editing result:\n%s", text)
+	}
+	again, b := started(t, text, false)
+	arrive(again, appTopics.EditTopic(), []byte(`{"command":"setPropertyValue","id":"relaunched","nodeId":"added","propertyId":"left","value":"30%"}`))
+	b.await(t, "an edit of the added node after the document runs again", func(log []sent) bool {
+		return slices.ContainsFunc(log, func(s sent) bool {
+			var result boundary.EditResult
+			return s.topic == resultTopic && json.Unmarshal(s.payload, &result) == nil && result.ID == "relaunched" &&
+				result.Outcome == boundary.OutcomeApplied && strings.Contains(result.Document, `value="30%"`)
+		})
+	})
+}
+
 // displayReportOnWire is where a Player reports path's display, and the occurrences it holds beside the start, 0 when none is retained.
 func displayReportOnWire(log []sent, path string) (topic string, occurrence int) {
 	occurrences := "/" + path + "/presentationEvent/occurrences"

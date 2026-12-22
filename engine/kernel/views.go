@@ -128,7 +128,7 @@ func (call *session) handler(name string) (moduleCall, bool) {
 		}, true
 	case "nesteddocuments":
 		return func(_ context.Context, req boundary.Request) []boundary.Request {
-			return nesteddocuments.Handle(&call.state.nested, req)
+			return nesteddocuments.Handle(v.presentation, &call.state.nested, req)
 		}, true
 	case "contextmanager":
 		return func(_ context.Context, req boundary.Request) []boundary.Request {

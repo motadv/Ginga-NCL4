@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"time"
 
 	"ncl4/engine/kernel/boundary"
 	"ncl4/engine/ncl/document"
@@ -24,7 +25,7 @@ func (c *Control) releasePreparations() {
 	}
 }
 
-func (c *Control) startDocument(interfaceID string, bound *document.Document) error {
+func (c *Control) startDocument(interfaceID string, startTime time.Time, bound *document.Document) error {
 	if state := c.documentState(); state != document.StateSleeping {
 		return fmt.Errorf("the document is %s", state.NCLName())
 	}
@@ -33,11 +34,11 @@ func (c *Control) startDocument(interfaceID string, bound *document.Document) er
 	}
 	c.releasePreparations()
 	c.present(bound)
-	return c.askBodyStart(interfaceID)
+	return c.askBodyStart(interfaceID, startTime)
 }
 
-func (c *Control) askBodyStart(interfaceID string) error {
-	c.ask(boundary.HoldBodyStart{Interface: interfaceID})
+func (c *Control) askBodyStart(interfaceID string, startTime time.Time) error {
+	c.ask(boundary.HoldBodyStart{Interface: interfaceID, StartTime: startTime})
 	return nil
 }
 
@@ -110,7 +111,7 @@ func (c *Control) commandDocument(facts boundary.ActionContext, r boundary.Docum
 		c.stopDocument(facts)
 		return nil
 	case boundary.CommandStartDocument:
-		err := c.startDocument(r.InterfaceID, r.Bound)
+		err := c.startDocument(r.InterfaceID, r.StartTime, r.Bound)
 		if err == nil {
 			for _, d := range r.Warnings {
 				c.raise(d)

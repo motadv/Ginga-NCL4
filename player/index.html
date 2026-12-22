@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" class="booting">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,6 +30,22 @@
         .ncl-media {
             position: absolute;
             object-fit: contain;
+        }
+
+        /* Embedded as a layer over the platform's video, and until the configuration is read,
+           nothing presented is transparent. */
+        .booting,
+        .booting body,
+        .booting #stage,
+        .embedded,
+        .embedded body,
+        .embedded #stage {
+            background-color: transparent;
+        }
+
+        /* The start overlay waits for the configuration, which may say the Player is embedded. */
+        .booting #overlay {
+            display: none;
         }
 
         #overlay {

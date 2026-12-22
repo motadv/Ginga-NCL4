@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"path"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -73,6 +74,44 @@ func (a Adapter) PublishMetric(service string, metric boundary.Metric) error {
 		return fmt.Errorf("encode %s: %w", topic, err)
 	}
 	return await(topic, a.transport.Publish(topic, payload, false, 1))
+}
+
+// effectActions names on the wire each action the Kernel gives an effect element (A.4.8.1 p.190).
+var effectActions = map[string]string{
+	boundary.ActionPrepare: "prepare",
+	boundary.ActionStart:   "start",
+	boundary.ActionPause:   "pause",
+	boundary.ActionResume:  "resume",
+	boundary.ActionStop:    "stop",
+	boundary.ActionAbort:   "abort",
+	boundary.ActionSet:     "set",
+}
+
+// PublishEffects sends each instruction for an effect element, in order, on the app's effects topic, not retained.
+func (a Adapter) PublishEffects(app boundary.AppID, effects []boundary.SensoryEffect) error {
+	topic := wire.NewTopics(app.Service, app.ID).EffectsTopic()
+	var errs []error
+	for _, effect := range effects {
+		action, ok := effectActions[effect.Action]
+		if !ok {
+			errs = append(errs, fmt.Errorf("effect %s: no wire action for %s", effect.Path, effect.Action))
+			continue
+		}
+		properties := map[string]any(effect.Properties)
+		if properties == nil {
+			properties = map[string]any{}
+		}
+		message := wire.Effect{ID: path.Base(effect.Path), Type: effect.Type, Action: action, Properties: properties}
+		payload, err := json.Marshal(message)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("encode %s: %w", topic, err))
+			continue
+		}
+		if err := await(topic, a.transport.Publish(topic, payload, wire.RetainNotification, 1)); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
 }
 
 func await(topic string, receipt Receipt) error {

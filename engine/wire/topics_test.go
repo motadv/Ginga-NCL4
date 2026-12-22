@@ -221,8 +221,8 @@ func TestInboundPatternsHearKeysAndNotTheFocus(t *testing.T) {
 	if !slices.Contains(inbound, topics.KeyEventTopic()) || heard(inbound, topics.Of(NodeTopic{Node: "show/video", Leaf: LeafFocus})) {
 		t.Errorf("InboundPatterns() = %q, want the keyEvent topic and not the focus", inbound)
 	}
-	if len(inbound) != len(topics.ReportPatterns())+3+len(topics.CanvasAnswerPatterns())+len(topics.MultimodalPatterns()) {
-		t.Errorf("InboundPatterns() = %q, want reports, keys, Display records, edits, canvas answers and recognitions", inbound)
+	if len(inbound) != len(topics.ReportPatterns())+4+len(topics.CanvasAnswerPatterns())+len(topics.MultimodalPatterns()) {
+		t.Errorf("InboundPatterns() = %q, want reports, keys, Display records, edits, device lists, canvas answers and recognitions", inbound)
 	}
 }
 

@@ -43,6 +43,7 @@ type Edit struct {
 	BaseID       string           `json:"baseId,omitempty"`
 	DocumentID   string           `json:"documentId,omitempty"`
 	InterfaceID  string           `json:"interfaceId,omitempty"`
+	StartTime    Scalar           `json:"startTime,omitempty"`
 	NodeID       string           `json:"nodeId,omitempty"`
 	CompositeID  string           `json:"compositeId,omitempty"`
 	PropertyID   string           `json:"propertyId,omitempty"`
@@ -60,6 +61,8 @@ type CheckedFragment struct {
 	Tree    any
 	Err     error
 	Scripts map[string][]byte
+	// Nested holds the document each added NCL media embeds, by the media's id.
+	Nested map[string]NestedDocument
 }
 
 func (e Edit) Fragment() (param, text string) {
@@ -132,12 +135,32 @@ func (t *EditTime) Wait(now time.Time) (time.Duration, error) {
 	if t.Instant == "" {
 		return t.Seconds.Duration(), nil
 	}
+	at, err := t.parsed()
+	if err != nil {
+		return 0, fmt.Errorf("time %w", err)
+	}
+	return at.Sub(now), nil
+}
+
+// StartInstant is the instant startTime names, or the zero Time for a start from the document's initial point (A.3.22.2 Table A.38).
+func (e Edit) StartInstant() (time.Time, error) {
+	if e.StartTime == "" || e.StartTime == "0" {
+		return time.Time{}, nil
+	}
+	at, err := (&EditTime{Instant: string(e.StartTime)}).parsed()
+	if err != nil {
+		return time.Time{}, fmt.Errorf("startTime %w", err)
+	}
+	return at, nil
+}
+
+func (t *EditTime) parsed() (time.Time, error) {
 	stamp, _, _ := strings.Cut(t.Instant, "[")
 	at, err := time.Parse(time.RFC3339Nano, stamp)
 	if err != nil {
-		return 0, fmt.Errorf("time %q is not an RFC 9557 instant", t.Instant)
+		return time.Time{}, fmt.Errorf("%q is not an RFC 9557 instant", t.Instant)
 	}
-	return at.Sub(now), nil
+	return at, nil
 }
 
 type EditResult struct {
@@ -151,6 +174,8 @@ type EditResult struct {
 	ParentID  string  `json:"parentId,omitempty"`
 	ElementID string  `json:"elementId,omitempty"`
 	Voided    *Voided `json:"voided,omitempty"`
+	// Document is the kept document with every editing result so far, when this edit changed it (A.3.22.2).
+	Document string `json:"document,omitempty"`
 }
 
 type Voided struct {

@@ -35,6 +35,8 @@ type Media struct {
 	Region          *Region
 	RegionAncestors []*Region
 	Device          string
+	// RemoteDevice is the RDM's identifier of the device a remote copy presents on (A.3.20.4 p.160).
+	RemoteDevice string
 
 	DescriptorSwitch *DescriptorSwitch
 

@@ -1,6 +1,7 @@
 package boundary
 
 import (
+	"slices"
 	"time"
 
 	"ncl4/engine/ncl/diagnostic"
@@ -57,10 +58,24 @@ type Run struct{}
 
 type Clear struct{}
 
-// DevicesChanged is one device class's registered devices, listed in connection order (A.3.20.4 p.160).
+// DevicesChanged is one device class's available devices, listed in availability order (A.3.20.4 p.160).
 type DevicesChanged struct {
 	Class   string
-	Devices []string
+	Devices []RemoteDevice
+}
+
+// RemoteDevice is one device as the RDM lists it: its identifier, the media types it presents, nil for any,
+// and the screen sizes it informed, empty when it did not (A.3.20.4 p.160, A.3.5 Table A.19).
+type RemoteDevice struct {
+	ID                string
+	SupportedTypes    []string
+	ScreenSize        string
+	ScreenGraphicSize string
+}
+
+// Supports tells whether the device presents media of the type.
+func (d RemoteDevice) Supports(mime string) bool {
+	return d.SupportedTypes == nil || slices.Contains(d.SupportedTypes, mime)
 }
 
 // UsersChanged is the Context Manager's user list, which its stand-in reports as one anonymous user.
@@ -170,6 +185,9 @@ type Batch struct {
 	PersistentMedia []PersistentMedia
 	// Transitions record each transition's moment, in order; Output builds the wire from them at the seal.
 	Transitions []Transition
+	// BackUnhandled says this Reaction's BACK went to no media or script holding the keys and fired no link,
+	// so the document left it to the platform (A.3.9).
+	BackUnhandled bool
 }
 
 type Reaction struct {

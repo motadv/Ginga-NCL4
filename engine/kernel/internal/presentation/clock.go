@@ -41,3 +41,9 @@ func (c *Control) AdvanceTo(at time.Time) {
 	c.clock.AdvanceTo(at)
 	c.now = c.clock.Instant()
 }
+
+// setBack runs the clock from at again, as only a document starting in the past asks for (A.3.22.2 Table A.38).
+func (c *Control) setBack(at time.Time) {
+	c.clock.now = at
+	c.now = at
+}

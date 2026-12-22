@@ -11,6 +11,7 @@ import (
 
 	"ncl4/engine/kernel/boundary"
 	"ncl4/engine/kernel/view"
+	"ncl4/engine/ncl/diagnostic"
 	"ncl4/engine/ncl/document"
 )
 
@@ -29,6 +30,10 @@ type State struct {
 	pending []frameChange
 	// liveEffects names the sensory effects whose renderer instance is running (A.4.8.1 p.190).
 	liveEffects map[string]bool
+	// catchUp says whether a document runs through its past, whose seals wait for the present.
+	catchUp catchUp
+	// diagnostics are those of the seals a catch-up held.
+	diagnostics []diagnostic.Diagnostic
 }
 
 const (
@@ -54,6 +59,7 @@ func (s State) Copy() State {
 	s.frozen = maps.Clone(s.frozen)
 	s.pending = slices.Clone(s.pending)
 	s.liveEffects = maps.Clone(s.liveEffects)
+	s.diagnostics = slices.Clone(s.diagnostics)
 	return s
 }
 
@@ -120,9 +126,20 @@ func Handle(v view.Presentation, peers Peers, own *State, req boundary.Request) 
 	case boundary.DocumentStopped, boundary.DocumentStarted:
 		own.pending = append(own.pending, frameChange{body: true})
 		own.liveEffects = map[string]bool{}
+	case boundary.CatchUpBegan:
+		own.catchUp = running
+	case boundary.CatchUpEnded:
+		own.catchUp = reached
 	case boundary.Sealed:
+		if own.catchUp == running {
+			own.holdSeal(r.Batch)
+			return nil
+		}
 		r.Batch.Transitions = own.entries
 		own.entries = nil
+		if own.catchUp == reached {
+			own.settle(v, peers.Kernel, &r.Batch)
+		}
 		r.Batch.Messages = append(r.Batch.Messages, own.messages...)
 		own.messages = nil
 		r.Batch.Scripts = append(r.Batch.Scripts, own.scripts...)
@@ -135,6 +152,7 @@ func Handle(v view.Presentation, peers Peers, own *State, req boundary.Request) 
 		}
 		var raised []boundary.Request
 		*own, raised = project(*own, r.Batch, publishes, built, v)
+		own.catchUp = none
 		if built.Full != nil {
 			CheckOracle(own, built)
 		}
@@ -214,6 +232,9 @@ func project(own State, b boundary.Batch, publishes bool, built boundary.Project
 	}
 
 	frames, frozen := own.frames()
+	if own.catchUp == reached {
+		frames, out = lastFramesAfter(frames, out, frozen)
+	}
 	kept, after := netActions(append(frames, out...), frozenSet(own.frozen))
 	own.frozen = keepParents(frozen, after)
 	own.pending = nil

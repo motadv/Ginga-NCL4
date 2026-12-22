@@ -88,6 +88,8 @@ func (c *Control) Handle(req boundary.Request) []boundary.Request {
 	switch r := req.(type) {
 	case boundary.Advance:
 		c.AdvanceTo(r.To)
+	case boundary.CatchUpBegan:
+		c.setBack(r.From)
 	case boundary.InputArrived:
 		switch body := r.Body.(type) {
 		case boundary.Run:

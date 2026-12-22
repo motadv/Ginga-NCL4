@@ -2,71 +2,71 @@
 
 direction: down
 
-net: "External Docker network  [ginga_net]" {
+net: "TV 3.0 testbed  [Docker network ginga_net]" {
   class: box_neutral
 
-  ours: "Ginga-NCL  [docker-compose.tv30.yml]" {
+  ours: "Ginga-NCL  [built from this repository]" {
     class: box_system
     grid-rows: 1
     horizontal-gap: 48
 
-    player: "player  [nginx · opt-in]\nHTTP :7855 · same image\nmounts tv30.json" {
-      class: player
-    }
-
-    engine: "engine  [ncl-engine]\nGo static image\nservice: urn:tv30:..." {
+    engine: "ncl-engine  [or engine, docker-compose.tv30.yml]\nGo static image\nNCL_LIFECYCLE=tv30" {
       class: kernel
     }
 
-    mm: "multimodal  [Python · opt-in]\nHand-pose component\n/dev/video0 (debug :7861)" {
+    player: "ncl-player  [nginx]\nsame image\nno host port" {
       class: player
     }
   }
 
-  tv30: "TV 3.0 platform stack  [WTVDI 2025]" {
+  tv30: "Testbed services" {
     class: box_group
     label.near: bottom-center
     grid-rows: 1
-    horizontal-gap: 220
+    horizontal-gap: 120
 
-    aop: "AoP services\nAppCat, Bootstrap, ProfileMng\nTV 3.0 WS · hosts App bundles" {
+    cc: "aop-cc\nLifecycle, object proxy,\nRemote Device Manager,\nSensory Effect Manager" {
       class: platform
     }
 
-    pbroker: "mosquitto\nPlatform MQTT broker\nTCP :1883 · WS :9001" {
+    pbroker: "mqtt-broker\nSchema-checked bus\nTCP :1883 · WS via /mqtt" {
       class: broker
     }
 
-    aop -> pbroker: "MQTT/TCP\ncurrentApp,\npath" {
+    redis: "redis\nsession:current-app,\napp:doc-nodes" {
+      class: platform
+    }
+
+    cc -> pbroker: "MQTT/TCP\ngraphics-application,\ndevice lists, reports" {
       class: e_mqtt
     }
   }
 
-  ours.engine -> tv30.aop: "HTTP\nApp bundle at path" {
+  ours.engine -> tv30.cc: "HTTP_PROXY\ndocument on the\napplication origin" {
     class: e_http
   }
   ours.engine <-> tv30.pbroker: "MQTT/TCP\n:1883" {
     class: e_mqtt
   }
-  ours.mm -> tv30.pbroker: "MQTT/TCP\nRecognitions" {
-    class: e_mqtt
+  ours.engine <-> tv30.redis: "current app;\nnode inventory" {
+    class: e_uses
+  }
+  tv30.cc -> ours.player: "HTTP\nPlayer page" {
+    class: e_http
   }
 }
 
-browser: "Browser  [receiver / host]" {
+browser: "Browser  [testbed shell]" {
   class: box_neutral
 
-  page: "Player page\nBase device renderer\nplayer.js + tv30.json" {
+  page: "Player page\nin the graphics layer,\non the application origin" {
     class: player
   }
 }
 
-browser.page -> net.ours.player: "HTTP :7855\npage & config.json" {
+browser.page -> net.tv30.cc: "HTTP\npage & media,\napplication origin" {
   class: e_http
 }
-browser.page -> net.tv30.aop: "HTTP\nmedia files at path" {
-  class: e_http
-}
-browser.page <-> net.tv30.pbroker: "MQTT/WS\n:9001/mqtt" {
+browser.page <-> net.tv30.pbroker: "MQTT/WS\n/mqtt of the shell" {
   class: e_mqtt
 }

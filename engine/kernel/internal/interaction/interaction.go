@@ -15,7 +15,7 @@ import (
 
 const (
 	activationKey = "ENTER"
-	backKey       = "BACK"
+	backKey       = boundary.BackKey
 )
 
 var moveAttribute = map[string]string{

@@ -1,6 +1,9 @@
 package kernel
 
 import (
+	"errors"
+	"maps"
+	"slices"
 	"strings"
 
 	"ncl4/engine/kernel/boundary"
@@ -230,6 +233,45 @@ func (call *session) dueNested(due boundary.NestedDue, out *boundary.Output) []b
 	return call.inChild(due.MediaPath, out, true, func(child *session) boundary.Output {
 		return child.react(boundary.Advance{To: due.To})
 	})
+}
+
+// openAdded opens the documents an edit added, which first hear the users and devices the others already know.
+func (call *session) openAdded(added boundary.NestedAdded) []boundary.Request {
+	now := call.reads().presentation.Now()
+	heard := []boundary.InputBody{boundary.UsersChanged{Users: call.state.context.Users()}}
+	for _, devices := range call.state.remote.Known() {
+		heard = append(heard, devices)
+	}
+	var raised []boundary.Request
+	for _, a := range added.Documents {
+		media := a.Document.MediaPath
+		d, ok := call.state.nested.Doc(media)
+		if !ok {
+			continue
+		}
+		delete(call.children, media)
+		if err := call.state.openChild(d, now, added.Scripts); err != nil {
+			call.out.Err = errors.Join(call.out.Err, err)
+			continue
+		}
+		for _, body := range heard {
+			raised = append(raised, call.inChild(media, call.out, false, func(child *session) boundary.Output {
+				return child.deliverInput(boundary.Input{At: now, Body: body})
+			})...)
+		}
+	}
+	return raised
+}
+
+// everyNested hands each Nested document the same requests, in path order.
+func (call *session) everyNested(requests ...boundary.Request) []boundary.Request {
+	var raised []boundary.Request
+	for _, media := range slices.Sorted(maps.Keys(call.state.children)) {
+		raised = append(raised, call.inChild(media, call.out, true, func(child *session) boundary.Output {
+			return child.react(requests...)
+		})...)
+	}
+	return raised
 }
 
 // inChild steps one Nested document inside the parent's Reaction and mirrors its changed boundaries back.

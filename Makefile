@@ -6,15 +6,15 @@ $(shell [ -f .env ] || { cp .env.example .env && echo 'make: created .env from .
 $(shell [ "$$(git config core.hooksPath)" = .githooks ] || { git config core.hooksPath .githooks && echo 'make: enabled the git hooks in .githooks' >&2; })
 
 ifdef TV30
-export COMPOSE_FILE := docker-compose.tv30.yml
+export COMPOSE_FILE := docker-compose.yml:docker-compose.tv30.yml
 endif
 ifeq ($(CAMERA),debug)
 export COMPOSE_PROFILES := multimodal-debug
 else ifdef CAMERA
 export COMPOSE_PROFILES := multimodal
 endif
-# TV 3.0 runs the Engine alone on the platform's broker; the Player and the camera are asked for.
-UP_SVCS := $(if $(TV30),engine $(if $(PLAYER),player) $(if $(CAMERA),$(COMPOSE_PROFILES)))
+# The TV 3.0 testbed runs the Engine alone; the testbed serves the Player.
+UP_SVCS := $(if $(TV30),engine)
 E2E_ARGS := $(if $(WATCH),-w) $(if $(PACE),--pace $(PACE)) $(if $(ONLY),-s $(ONLY)) $(if $(ALL),--all) $(if $(JOBS),-j $(JOBS))
 
 help: ## List the targets
@@ -26,7 +26,7 @@ help: ## List the targets
 build: ## Build the stack's images; the running stack is untouched (TV30=1)
 	docker compose build $(UP_SVCS)
 
-up: ## Start the stack and wait until it answers (APP=demo, CAMERA=1|debug, TV30=1, PLAYER=1)
+up: ## Start the stack and wait until it answers (APP=demo, CAMERA=1|debug, TV30=1)
 	scripts/stack up $(UP_SVCS)
 
 down: ## Stop everything: the stack, the camera, the docs (TV30=1)

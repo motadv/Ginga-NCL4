@@ -42,6 +42,8 @@ func (PendingStartDropped) domainEvent()  {}
 func (ScriptEnded) domainEvent()          {}
 func (NestedDocumentEnded) domainEvent()  {}
 func (PlayerLeft) domainEvent()           {}
+func (CatchUpBegan) domainEvent()         {}
+func (CatchUpEnded) domainEvent()         {}
 
 // Presentation control owns a Gradual attribution's value, so it states each moment of the change; the Gradual attributions module keeps its time.
 func (GradualAttributionStarted) domainEvent() {}
@@ -52,6 +54,7 @@ func (GradualAttributionEnded) domainEvent()   {}
 func (DecidePendingStart) requestToOwner()    {}
 func (ActOnPreparation) requestToOwner()      {}
 func (HoldBodyStart) requestToOwner()         {}
+func (RunCatchUp) requestToOwner()            {}
 func (RouteRemoteAction) requestToOwner()     {}
 func (SeekContent) requestToOwner()           {}
 func (SetContentRepetitions) requestToOwner() {}

@@ -77,10 +77,13 @@ type Recognition struct {
 	Key      string `json:"key"`
 }
 
-// Devices is one device class's registered devices, in connection order.
+// Devices is one device class's available devices, in availability order; Types and ScreenSizes give, by device, the media types
+// it presents, any when absent, and its screenSize (A.3.20.4 p.160, A.3.5 Table A.19).
 type Devices struct {
-	Class   string   `json:"class"`
-	Devices []string `json:"devices"`
+	Class       string              `json:"class"`
+	Devices     []string            `json:"devices"`
+	Types       map[string][]string `json:"types,omitempty"`
+	ScreenSizes map[string]string   `json:"screenSizes,omitempty"`
 }
 
 type Event struct {

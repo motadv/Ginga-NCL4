@@ -42,10 +42,14 @@ func Open(parent *document.Document, docs []boundary.NestedDocument) State {
 		if d.Document == nil || d.Document.Body == nil {
 			continue
 		}
-		nestRegions(d.Document, regionChain(find(parent.Body, d.MediaPath)))
-		s.docs[d.MediaPath] = Doc{MediaPath: d.MediaPath, Document: d.Document, Syntax: d.Syntax, Children: d.Children}
+		s.place(find(parent.Body, d.MediaPath), d)
 	}
 	return s
+}
+
+func (s *State) place(media *document.Node, d boundary.NestedDocument) {
+	nestRegions(d.Document, regionChain(media))
+	s.docs[d.MediaPath] = Doc{MediaPath: d.MediaPath, Document: d.Document, Syntax: d.Syntax, Children: d.Children}
 }
 
 // nestRegions lays the child's regions out inside the embedding media's region (A.3.5 p.112, ADR nested-ncl-documents).
@@ -181,11 +185,14 @@ func hasPrefix(paths []string, path string) bool {
 	return false
 }
 
-// Documents lists the Nested documents this state embeds.
+// Documents lists the Nested documents this state embeds. One whose media an edit removed is kept but not listed,
+// as a restart of the document may bring the media back (A.3.22.2).
 func (s State) Documents() []Doc {
 	docs := make([]Doc, 0, len(s.docs))
 	for _, path := range slices.Sorted(maps.Keys(s.docs)) {
-		docs = append(docs, s.docs[path])
+		if find(s.parent.Body, path) != nil {
+			docs = append(docs, s.docs[path])
+		}
 	}
 	return docs
 }
@@ -203,6 +210,7 @@ func (s State) Nodes() []view.OutputNode {
 				entry := view.OutputNode{Path: prefix + "/" + c.Path, Type: c.Type.String()}
 				if c.Media != nil {
 					entry.MIME, entry.Src, entry.Device = c.Media.MIME(), c.Media.Src, c.Media.Placement()
+					entry.DeviceID = c.Media.RemoteDevice
 				}
 				entries = append(entries, entry)
 				walk(c)
@@ -216,17 +224,26 @@ func (s State) Nodes() []view.OutputNode {
 // Body is the document's body name, its first Composition level.
 func (d Doc) Body() string { return bodyName(d.Document) }
 
+// Wire is the document's first topic level, relative to its parent's body.
+func (d Doc) Wire() string { return d.MediaPath + "/" + bodyName(d.Document) }
+
 // Wire is the first topic level of the Nested document under media, relative to this document's body.
 func (s State) Wire(media string) string {
 	d, ok := s.docs[media]
 	if !ok || d.Document == nil || d.Document.Body == nil {
 		return ""
 	}
-	return d.MediaPath + "/" + bodyName(d.Document)
+	return d.Wire()
 }
 
 // WireUnder is the first topic level of a body the Nested document under media embeds, under this document's body.
 func (s State) WireUnder(media, body string) string { return s.body + "/" + media + "/" + body }
+
+// Doc is the Nested document under media, listed or not.
+func (s State) Doc(media string) (Doc, bool) {
+	d, ok := s.docs[media]
+	return d, ok
+}
 
 // IsMedia reports whether media names one of this document's Nested documents.
 func (s State) IsMedia(media string) bool {
@@ -353,7 +370,7 @@ func resolveProperty(body *document.Node, docs map[string]boundary.NestedDocumen
 }
 
 // Handle translates the boundary's transitions in both directions.
-func Handle(s *State, req boundary.Request) []boundary.Request {
+func Handle(v view.Presentation, s *State, req boundary.Request) []boundary.Request {
 	switch r := req.(type) {
 	case boundary.Transitioned:
 		if r.Mirrored {
@@ -364,6 +381,12 @@ func Handle(s *State, req boundary.Request) []boundary.Request {
 			return nil
 		}
 		return []boundary.Request{step}
+	case boundary.DocumentStarted, boundary.StructureRevised:
+		s.follow(v.Root())
+	case boundary.NestedAdded:
+		for _, added := range r.Documents {
+			s.place(added.Media, added.Document)
+		}
 	case boundary.NestedKeyed:
 		if _, ok := s.docs[r.MediaPath]; !ok {
 			return nil
@@ -373,6 +396,13 @@ func Handle(s *State, req boundary.Request) []boundary.Request {
 		return s.mirror(r)
 	}
 	return nil
+}
+
+// follow reads the parent document's tree as an edit or a restart left it.
+func (s *State) follow(body *document.Node) {
+	if s.parent != nil && body != nil {
+		s.parent = &document.Document{ID: s.parent.ID, Body: body}
+	}
 }
 
 func (s State) step(r boundary.Transitioned) (boundary.NestedStep, bool) {
@@ -463,7 +493,8 @@ func find(n *document.Node, path string) *document.Node {
 func (s State) Due(now time.Time, next func(media string) time.Time) (time.Time, string, bool) {
 	var due time.Time
 	var media string
-	for _, d := range s.Documents() {
+	for _, path := range slices.Sorted(maps.Keys(s.docs)) {
+		d := s.docs[path]
 		t := next(d.MediaPath)
 		if t.IsZero() {
 			continue

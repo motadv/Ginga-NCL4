@@ -49,7 +49,7 @@ aop/tv-service-01/currentApp                            → "demo"
 ## Conventions
 
 - **Document prefix `{doc}`:** `aop/{service}/{app}/doc`.
-- **Hierarchical node paths:** Each composition adds one topic level. The first level below `{doc}` is the `<body>`'s `id` (or `<ncl>`'s `id` if the body has none; A.3.3), e.g., `{doc}/show/menu/video1/presentationEvent/state`. Interfaces sit at the same level as child nodes; readers distinguish them using `{doc}/nodes` and `…/interfaces`. A declared interface takes precedence over an event class of the same name. The Parser warns if the body id clashes with document-level names (`nodes`, `head`, `edit`, `keyEvent`).
+- **Hierarchical node paths:** Each composition adds one topic level. The first level below `{doc}` is the `<body>`'s `id` (or `<ncl>`'s `id` if the body has none; A.3.3), e.g., `{doc}/show/menu/video1/presentationEvent/state`. Interfaces sit at the same level as child nodes; readers distinguish them using `{doc}/nodes` and `…/interfaces`. A declared interface takes precedence over an event class of the same name. The Parser warns if the body id clashes with document-level names (`nodes`, `head`, `edit`, `keyEvent`, `devices`, `effects`).
 - **Nested NCL documents:** A nested document's nodes live under its embedding NCL media's wire path: `…/<nclMedia>/<childBody>/…` ([ADR: nested-ncl-documents](../adr/nested-ncl-documents.md)).
 - **The retain rule:** Durable state is **retained**; instantaneous events (actions, reports, keys, recognitions, edits, canvas traffic, metrics) are **never retained** ([8. Concepts §The retain rule](08-concepts.md#the-retain-rule)).
 - **Typed JSON payloads:** All values are pre-resolved typed JSON (numbers as JSON numbers, geometry as `{"fraction": ..., "px": ...}`; [ADR: per-node-topics](../adr/per-node-topics.md)). Payloads never repeat a node's path — the topic itself identifies the node.
@@ -66,7 +66,6 @@ Platform-level lifecycle topics read before any document is loaded ([ADR: tv30-a
 | `aop/{service}/{app}/path` | Bundle base URL | AoP / Launcher → Engine, Player | yes | *platform* | yes |
 | `aop/users` | Viewer data URL | Profile Manager → Context Manager | yes | *platform* *(designed around)* | no |
 | `aop/currentUser` | User UUID | Profile Manager → Context Manager | yes | *platform* *(designed around)* | no |
-| `aop/devices/{class}` | Registered device ids | TV 3.0 WebServices → RDM port | yes | *platform* *(designed around)* | no |
 | `aop/services`, `aop/currentService`, `aop/{service}/apps` | Platform metadata JSON / int | AoP → *(unused by Ginga-NCL)* | yes | *platform* | no |
 
 ---
@@ -79,7 +78,7 @@ The Engine keeps the full bound document internally and publishes a live project
 
 | Topic | Payload | Retained | Mark | Standalone |
 |---|---|---|---|---|
-| `{doc}/nodes` | Array of `{id, type, mime, src, device}` for every node in the presented document. `id` is the Composition path (or body id for the body); `type` is `body`, `context`, `switch`, or `media`; `mime` is Engine-resolved; `device` names remote placement only. | yes | *changed*: fixed schema + `device` | yes |
+| `{doc}/nodes` | Array of `{id, type, mime, src, device, deviceId}` for every node in the presented document. `id` is the Composition path (or body id for the body); `type` is `body`, `context`, `switch`, or `media`; `mime` is Engine-resolved; `device` names remote placement only; `deviceId` is the RDM's id of a remote copy's device. | yes | *changed*: fixed schema + `device` | yes |
 | `{doc}/head` | `{"fonts": […]}` — resolved head metadata needed by the Player. Future head metadata joins this JSON object rather than adding new topics. | yes | *extension* | yes |
 
 ### Per-node and per-interface topics
@@ -92,7 +91,7 @@ Under a node's wire path `…/{node}` (where `{event}` is `presentationEvent`, `
 | `…/{node}/{event}/state` | `"sleeping"`, `"occurring"`, or `"paused"` (Table A.22) | Engine | yes | *platform* |
 | `…/{node}/{event}/occurrences` | Integer | Engine | yes | *platform* |
 | `…/{node}/{event}/actionNotification` | JSON action object (see [Actions](#actions)) | Engine | no | *changed*: JSON object |
-| `…/{node}/{event}/eventNotification` | `{"transition": "stops"\|"aborts"}` (unpredictable transitions) | Player / Remote bridge | no | *platform* |
+| `…/{node}/{event}/eventNotification` | `{"transition": "stops"\|"aborts"}` (unpredictable transitions); the RDM adds `"device"`, the copy's `deviceId`, and the Engine hears a report on a node only from its device | Player / RDM | no | *platform* |
 | `…/{node}/preparationEvent/prepared` | `true` or `false` | Engine | yes | *platform* |
 | `…/{node}/selectionEvent/{key}/state`, `…/occurrences` | Same as any event | Engine | yes | *platform* |
 | `…/{node}/selectionEvent/{key}/user` | Selecting user id | Engine | yes | *platform* |
@@ -190,7 +189,10 @@ Document-wide and service-wide topics that sit outside individual node subtrees:
 | `aop/{service}/display/{id}` | `{"id": "…", "screen": {"width": W, "height": H}}` (Last Will clears it) | Player → Engine | yes | *extension* | yes |
 | `{doc}/keyEvent/eventNotification` | `{"transition": "starts"\|"stops", "key": "RED"}` | Player → Engine | no | *extension* | yes |
 | `aop/{service}/multimodal/{class}/eventNotification` | `{"transition": "starts", "key": "POINTING_UP"}` | Multimodal → Engine | no | *extension* | yes |
+| `{doc}/devices/{class}` | The class's available devices in availability order: `[{"id", "supportedTypes", "screenSize", "screenGraphicSize"}]`; no `supportedTypes` presents any type, empty clears the class (A.3.20.4, A.3.5 Table A.19) | RDM → Engine | yes | *extension* | no |
+| `{doc}/effects` | One instruction for an `<effect>` element: `{"id", "type", "action", "properties"}`, `action` one of `prepare`, `start`, `pause`, `resume`, `stop`, `abort` and `set`, `properties` what the renderer runs with (A.4.8.1 p.190) | Engine → Sensory Effect Renderer | no | *extension* | yes |
 | `{doc}/edit` | Editing command JSON (Table A.38 fields) | PBM / Launcher / WS → Engine | no | *extension* | yes |
+| `{doc}/edit/stored` | Editing command JSON plus `entryPointUrl`, the URL of the document | PBM → Engine | no | *extension* | no |
 | `{doc}/edit/result` | Editing outcome JSON | Engine → Edit sender | no | *extension* | yes |
 | `aop/{service}/metrics` | Reaction or load Metric JSON ([Measurement](measurement.md)) | Engine → Harness (`NCL_METRICS=1`) | no | *extension* | yes |
 
@@ -198,6 +200,7 @@ Document-wide and service-wide topics that sit outside individual node subtrees:
 
 - **Keys are document-wide:** The Player reports raw press (`starts`) and release (`stops`) without knowing Focus; the Engine routes them to Focus, Selection, or `currentKeyMaster`.
 - **Recognitions are service-scoped:** One topic per A.3.18 modality (`handPoseRecognitionEvent`, `voiceRecognitionEvent`, …). One-shot modalities send only `starts`; continuous modalities (like eye gaze) send `starts` and `stops`.
+- **Effects leave the node tree:** `<effect>` elements are not in `{doc}/nodes` nor on per-node topics; the Engine drives their events itself, and the renderer follows the instructions on `{doc}/effects`, named by the element's `id`.
 - **Edits use a single topic per document:** Keeps MQTT topic ordering intact and supports `<head>` edits. Broker edits default to `"scope": "document"` unless `"scope": "presentation"` is specified. Example edit command and result:
   ```json
   // Publish to {doc}/edit
@@ -206,7 +209,13 @@ Document-wide and service-wide topics that sit outside individual node subtrees:
   // Engine replies on {doc}/edit/result
   {"id": "e7", "scope": "document", "command": "addNode", "outcome": "applied", "parentId": "tvPoll", "elementId": "poll"}
   ```
-  If an edit omits `id`, the Engine assigns `edit-N`. `outcome` is `scheduled`, `applied`, or `ignored` (with `reason`). When a removal leaves existing references dangling at Void ([ADR: void](../adr/void.md)), `voided` lists them under optional `links`, `ports`, `bindRules`, `defaultComponents`, and `mappings` arrays (e.g., `composite/link[0]`, `switch/bindRule[1]`).
+  `startDocument` takes Table A.38's `startTime`: `"0"` or none starts the document now, an RFC 9557 instant ahead waits for it, and one already past starts the document now at the point it would have reached, so each timed media's `start` carries its present position in `from`. The Engine publishes `{doc}/nodes` only once it is subscribed to `{doc}/edit`, so an edit sent on hearing the node list is not lost.
+
+  An `addNode` whose `<media>` embeds an NCL document (A.3.5) reads that document from the App bundle with the edit. The command is `ignored`, with the `reason`, when the document is missing, invalid, outside the bundle or embeds the main document again.
+
+  An edit on `{doc}/edit/stored` changes the document of an App that is not running (A.3.22.2), in the TV 3.0 testbed mode only: the Engine reads the document at `entryPointUrl`, applies the command without presenting anything and answers on `{doc}/edit/result` with the new `document`. It takes no `time`, no presentation scope and no `startDocument`, `stopDocument`, `pauseDocument` or `resumeDocument`. The Engine keeps nothing of it, so the sender waits for each result before the next edit of the same document.
+
+  If an edit omits `id`, the Engine assigns `edit-N`. `outcome` is `scheduled`, `applied`, or `ignored` (with `reason`). When a removal leaves existing references dangling at Void ([ADR: void](../adr/void.md)), `voided` lists them under optional `links`, `ports`, `bindRules`, `defaultComponents`, and `mappings` arrays (e.g., `composite/link[0]`, `switch/bindRule[1]`). When a document-scoped edit changes the kept document, `document` carries the new NCL document in XML, with every editing result so far (A.3.22.2), so the PBM stores it and serves it when the application is launched again.
 
 ---
 

@@ -35,7 +35,7 @@ func TestComposeNamesTheDocumentsPathsUnderTheMedia(t *testing.T) {
 
 func TestComposeKeepsADocumentsOwnPathsOutOfItsNestedOnes(t *testing.T) {
 	body := document.NewBody("childBody")
-	body.Children = []*document.Node{media("green", "green")}
+	body.Children = []*document.Node{media("green", "green"), media("sub", "sub")}
 	nested := document.NewBody("subBody")
 	nested.Children = []*document.Node{media("gray", "gray")}
 	s := nesteddocuments.Open(&document.Document{ID: "child", Body: body}, []boundary.NestedDocument{

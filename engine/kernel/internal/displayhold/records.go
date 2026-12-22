@@ -17,8 +17,8 @@ func (s *State) recordDisplay(r boundary.DisplayRecorded) []boundary.Request {
 	raised := []boundary.Request{boundary.RendererChanged{ID: s.player}}
 	if s.bodyHeld {
 		s.bodyHeld = false
-		raised = append(raised, boundary.BodyStartReleased{Interface: s.bodyPort})
-		s.bodyPort = ""
+		raised = append(raised, bodyStart(s.body))
+		s.body = boundary.HoldBodyStart{}
 	}
 	return raised
 }

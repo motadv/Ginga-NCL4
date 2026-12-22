@@ -44,11 +44,13 @@ type State struct {
 	player       string
 	expectPlayer bool
 	bodyHeld     bool
-	bodyPort     string
-	starts       map[string]boundary.PendingStart
-	backstops    map[string]backstop
-	held         map[string]shownWait
-	seq          uint64
+	body         boundary.HoldBodyStart
+	// catchingUp says a document runs through its past, whose starts no display holds.
+	catchingUp bool
+	starts     map[string]boundary.PendingStart
+	backstops  map[string]backstop
+	held       map[string]shownWait
+	seq        uint64
 }
 
 func Open(expectPlayer bool) State {
@@ -56,6 +58,13 @@ func Open(expectPlayer bool) State {
 		displays: map[string]boundary.Screen{}, expectPlayer: expectPlayer,
 		starts: map[string]boundary.PendingStart{}, backstops: map[string]backstop{}, held: map[string]shownWait{},
 	}
+}
+
+// Fresh opens a document that starts on the displays s knows.
+func (s State) Fresh() State {
+	fresh := Open(s.expectPlayer)
+	fresh.displays, fresh.player = maps.Clone(s.displays), s.player
+	return fresh
 }
 
 // Copy shares no mutable value with s, as every change replaces a value rather than writing into it.
@@ -159,19 +168,23 @@ func Handle(v view.Presentation, kernel view.Kernel, s *State, req boundary.Requ
 		return s.removeDisplay(r)
 	case boundary.ApplicationFinished:
 		clear(s.displays)
-		s.player, s.bodyHeld, s.bodyPort = "", false, ""
+		s.player, s.bodyHeld, s.body = "", false, boundary.HoldBodyStart{}
 		return []boundary.Request{boundary.RendererChanged{ID: ""}}
 	case boundary.HoldBodyStart:
 		return s.holdBodyStart(r)
 	case boundary.DocumentStopping:
-		s.bodyHeld, s.bodyPort = false, ""
+		s.bodyHeld, s.body = false, boundary.HoldBodyStart{}
+	case boundary.CatchUpBegan:
+		s.catchingUp = true
+	case boundary.CatchUpEnded:
+		return s.endCatchUp(v)
 	case boundary.DecidePendingStart:
 		p := boundary.PendingStart{Path: r.Path, Prepared: kernel.Prepared(r.Path, string(v.MainEvent(r.Path))), ByArea: r.Woken, ActionContext: boundary.ActionContext{Origin: r.Origin, Mirrored: r.Mirrored}}
 		if r.Wake != document.LambdaAnchor {
 			p.ByArea = true
 			p.Areas = []document.Anchor{r.Wake}
 		}
-		if s.player == "" || !playerRenders(v, r.Path) {
+		if !s.PlayerLoads(v, r.Path) {
 			return []boundary.Request{boundary.PendingStartReleased{Object: r.Object, Start: p}}
 		}
 		if _, waiting := s.starts[r.Object]; waiting {
@@ -197,6 +210,9 @@ func Handle(v view.Presentation, kernel view.Kernel, s *State, req boundary.Requ
 			s.starts[r.Object] = p
 		}
 	case boundary.PendingStartReported:
+		if w, waiting := s.held[r.Object]; waiting && w.report == boundary.DisplayBegan {
+			return Handle(v, kernel, s, boundary.ShownReported(r))
+		}
 		p, ok := s.starts[r.Object]
 		if !ok || !p.Commanded || p.Occurrence != r.Report.Occurrence {
 			return []boundary.Request{boundary.Diagnosed{Diagnostic: diagnostic.DisplayReportIgnored.New(r.Object, fmt.Sprintf("displayBegan of occurrence %d ignored: no start waits at that occurrence", r.Report.Occurrence))}}
@@ -255,7 +271,7 @@ func (s *State) transitioned(v view.Presentation, r boundary.Transitioned) []bou
 }
 
 func (s State) await(v view.Presentation, r boundary.ShownAwaited) (State, []boundary.Request) {
-	if s.player == "" {
+	if s.player == "" || s.catchingUp {
 		return s, nil
 	}
 	if _, waiting := s.held[r.Object]; waiting && r.Report == boundary.Playing {
@@ -328,7 +344,7 @@ func (s State) elapse() (State, []boundary.Request) {
 
 // PlayerLoads says the Player loads path's content, as only its own display can hold it.
 func (s State) PlayerLoads(v view.Presentation, path string) bool {
-	return s.player != "" && playerRenders(v, path)
+	return s.player != "" && !s.catchingUp && playerRenders(v, path)
 }
 
 // holdable says object's playhead moves, as only a moving playhead can be held.

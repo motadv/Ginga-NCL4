@@ -10,6 +10,9 @@ func (t Topics) EditTopic() string { return t.prefix + "/edit" }
 
 func (t Topics) EditResultTopic() string { return t.prefix + "/edit/result" }
 
+// StoredEditTopic carries the edits of a document that is not presented.
+func (t Topics) StoredEditTopic() string { return t.prefix + "/edit/stored" }
+
 const (
 	CommandSetPropertyValue = "setPropertyValue"
 	CommandStartDocument    = "startDocument"
@@ -45,6 +48,7 @@ type Edit struct {
 	BaseID       string   `json:"baseId,omitempty"`
 	DocumentID   string   `json:"documentId,omitempty"`
 	InterfaceID  string   `json:"interfaceId,omitempty"`
+	StartTime    Scalar   `json:"startTime,omitempty"`
 	NodeID       string   `json:"nodeId,omitempty"`
 	CompositeID  string   `json:"compositeId,omitempty"`
 	PropertyID   string   `json:"propertyId,omitempty"`
@@ -54,6 +58,12 @@ type Edit struct {
 	XMLInterface string   `json:"xmlInterface,omitempty"`
 	XMLLink      string   `json:"xmlLink,omitempty"`
 	URIList      []string `json:"URIList,omitempty"`
+}
+
+// StoredEdit is an edit of the document at EntryPointURL, which is read apart from the App that runs.
+type StoredEdit struct {
+	Edit
+	EntryPointURL string `json:"entryPointUrl"`
 }
 
 // Scalar takes a value written as a string, a number or a boolean, as the property's text.
@@ -106,6 +116,8 @@ type EditResult struct {
 	ParentID  string  `json:"parentId,omitempty"`
 	ElementID string  `json:"elementId,omitempty"`
 	Voided    *Voided `json:"voided,omitempty"`
+	// Document is the kept document with every editing result so far, when this edit changed it (A.3.22.2).
+	Document string `json:"document,omitempty"`
 }
 
 type Voided struct {

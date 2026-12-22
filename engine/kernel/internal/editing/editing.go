@@ -74,6 +74,7 @@ type attempt struct {
 	result          boundary.EditResult
 	kept, presented *parser.Graph
 	property        *propertyWrite
+	nested          boundary.NestedAdded
 	// commandsStop marks the stop this attempt commands, so a settled stop drops the presented document.
 	commandsStop bool
 }
@@ -215,6 +216,15 @@ func (s *State) take(v view.Presentation, q boundary.EditArrived) []boundary.Req
 	if err != nil {
 		return []boundary.Request{ignored(result, err.Error())}
 	}
+	if edit.Command == boundary.CommandStartDocument {
+		start, err := edit.StartInstant()
+		if err != nil {
+			return []boundary.Request{ignored(result, err.Error())}
+		}
+		if !start.IsZero() {
+			wait = max(wait, start.Sub(v.Now()))
+		}
+	}
 	if wait <= 0 {
 		return s.apply(v, edit, result)
 	}
@@ -267,8 +277,12 @@ func (s *State) apply(v view.Presentation, edit boundary.Edit, result boundary.E
 		if bound == nil {
 			return []boundary.Request{ignored(result, "the document has nothing to bind")}
 		}
+		start, err := edit.StartInstant()
+		if err != nil {
+			return []boundary.Request{ignored(result, err.Error())}
+		}
 		s.applying = &attempt{result: result, presented: presented}
-		return []boundary.Request{boundary.DocumentCommanded{Command: edit.Command, InterfaceID: edit.InterfaceID, Bound: bound, Warnings: warnings}}
+		return []boundary.Request{boundary.DocumentCommanded{Command: edit.Command, InterfaceID: edit.InterfaceID, StartTime: start, Bound: bound, Warnings: warnings}}
 	case boundary.CommandSetPropertyValue:
 		return s.editProperty(v, edit, result)
 	}
@@ -331,7 +345,7 @@ func (s *State) revise(v view.Presentation, edit boundary.Edit, result boundary.
 	}
 	result.ParentID, result.ElementID = nodeID(running.parent), running.element
 	result.Voided = voided(before, running.bound)
-	s.applying = &attempt{result: result, kept: kept.graph, presented: presented.graph}
+	s.applying = &attempt{result: result, kept: kept.graph, presented: presented.graph, nested: nestedIn(edit, running.bound)}
 	return []boundary.Request{boundary.EditRevised{Edit: edit, Bound: bound, Path: running.path, Warnings: running.warnings,
 		Replaced: running.replaced, Removed: running.removed}}
 }
@@ -355,6 +369,7 @@ func (s *State) settle(v view.Presentation, err error) []boundary.Request {
 		}
 		if a.result.Scope == boundary.ScopeDocument {
 			s.kept = writeProperty(s.kept, p)
+			a.result.Document = s.kept.Main().Root.XML()
 		}
 	}
 	if a.presented != nil {
@@ -362,10 +377,47 @@ func (s *State) settle(v view.Presentation, err error) []boundary.Request {
 	}
 	if a.kept != nil {
 		s.kept = a.kept
+		a.result.Document = s.kept.Main().Root.XML()
 	}
 	result := a.result
 	result.Outcome, result.At, result.Reason = boundary.OutcomeApplied, v.Now().UnixMilli(), ""
-	return []boundary.Request{boundary.EditAnswered{Result: result}}
+	answered := boundary.EditAnswered{Result: result}
+	if len(a.nested.Documents) > 0 {
+		return []boundary.Request{a.nested, answered}
+	}
+	return []boundary.Request{answered}
+}
+
+// nestedIn places the documents an added node embeds under their media in the edited document.
+func nestedIn(edit boundary.Edit, bound *document.Document) boundary.NestedAdded {
+	var added boundary.NestedAdded
+	if edit.Checked == nil || len(edit.Checked.Nested) == 0 {
+		return added
+	}
+	added.Scripts = edit.Checked.Scripts
+	bound.Body.Walk(func(n *document.Node) {
+		d, ok := edit.Checked.Nested[n.ID]
+		if n.Media == nil || !ok {
+			return
+		}
+		d = boundAfresh(d)
+		d.MediaPath = n.Path
+		added.Documents = append(added.Documents, boundary.AddedDocument{Media: n, Document: d})
+	})
+	return added
+}
+
+// boundAfresh gives the State documents of its own, as the edit keeps those it came with.
+func boundAfresh(d boundary.NestedDocument) boundary.NestedDocument {
+	if g, ok := d.Syntax.(*parser.Graph); ok && g != nil {
+		d.Document, _ = parser.Bind(g)
+	}
+	children := make([]boundary.NestedDocument, 0, len(d.Children))
+	for _, child := range d.Children {
+		children = append(children, boundAfresh(child))
+	}
+	d.Children = children
+	return d
 }
 
 func ignored(result boundary.EditResult, reason string) boundary.EditAnswered {

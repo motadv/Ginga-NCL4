@@ -519,3 +519,81 @@ func TestADeviceInputReachesANestedDocumentsKernelState(t *testing.T) {
 		t.Fatalf("nested copy = %s, want occurring", got)
 	}
 }
+
+func nodeDevices(s conformance.Session) map[string]string {
+	devices := map[string]string{}
+	for _, n := range s.Nodes().([]boundary.NodeEntry) {
+		if n.DeviceID != "" {
+			devices[n.Path] = n.DeviceID
+		}
+	}
+	return devices
+}
+
+// A.3.20.4 p.160: a node goes to the class's devices that present its type, counted among them, and each copy names its device.
+func TestADeviceThatDoesNotPresentTheTypeGetsNoCopy(t *testing.T) {
+	s := remoteSession(t, `<ncl id="app" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
+  <body id="b">
+    <media id="m" src="m.png"><property name="device" value="class_id"/></media>
+    <media id="n" src="n.png"><property name="device" value="class_id(2)"/></media>
+  </body>
+</ncl>`)
+	if _, err := s.Step(0, conformance.Input{Run: true}); err != nil {
+		t.Fatal(err)
+	}
+	devices := &conformance.Devices{Class: "class_id", Devices: []string{"d1", "d2", "d3"},
+		Types: map[string][]string{"d1": {"image/png"}, "d2": {"video/mp4"}, "d3": {"image/png"}}}
+	if _, err := s.Step(0, conformance.Input{Devices: devices}); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"m", "n"} {
+		if _, err := s.Step(0, conformance.Input{Start: id}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := nodeDevices(s)
+	want := map[string]string{"mRD00": "d1", "mRD01": "d3", "nRD00": "d3"}
+	if len(got) != len(want) {
+		t.Fatalf("copies and devices = %v, want %v", got, want)
+	}
+	for path, device := range want {
+		if got[path] != device {
+			t.Fatalf("copies and devices = %v, want %v", got, want)
+		}
+	}
+}
+
+// A.3.5 Table A.19: the settings node holds devNumber and each device's screenSize by its place in the list, and a size the
+// list no longer gives is left with no value.
+func TestTheClassGroupFollowsTheDeviceList(t *testing.T) {
+	s := remoteSession(t, `<ncl id="app" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile">
+  <body id="b">
+    <media id="settings" type="application/x-ginga-settings"/>
+  </body>
+</ncl>`)
+	if _, err := s.Step(0, conformance.Input{Run: true}); err != nil {
+		t.Fatal(err)
+	}
+	devices := &conformance.Devices{Class: "vr", Devices: []string{"d1", "d2"}, ScreenSizes: map[string]string{"d2": "1920,1080"}}
+	if _, err := s.Step(0, conformance.Input{Devices: devices}); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Property("settings", "vr.devNumber"); got != "2" {
+		t.Fatalf("vr.devNumber = %q, want 2", got)
+	}
+	if got := s.Property("settings", "vr.screenSize(2)"); got != "1920,1080" {
+		t.Fatalf("vr.screenSize(2) = %q, want 1920,1080", got)
+	}
+	if got := s.Property("settings", "vr.screenSize(1)"); got != "" {
+		t.Fatalf("vr.screenSize(1) = %q, want no value", got)
+	}
+	if _, err := s.Step(0, conformance.Input{Devices: &conformance.Devices{Class: "vr", Devices: []string{"d2"}}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Property("settings", "vr.devNumber"); got != "1" {
+		t.Fatalf("vr.devNumber = %q, want 1", got)
+	}
+	if got := s.Property("settings", "vr.screenSize(2)"); got != "" {
+		t.Fatalf("vr.screenSize(2) = %q, want no value once the list no longer gives it", got)
+	}
+}

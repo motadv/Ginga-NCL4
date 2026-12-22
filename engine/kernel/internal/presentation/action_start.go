@@ -2,6 +2,7 @@ package presentation
 
 import (
 	"fmt"
+	"time"
 
 	"ncl4/engine/kernel/boundary"
 	"ncl4/engine/ncl/diagnostic"
@@ -294,7 +295,7 @@ func (c *Control) run() error {
 	// Both facts come before the body starts, so a script's first call reads the presented settings.
 	c.publish(boundary.ApplicationStarted{})
 	c.documentStarted()
-	return c.askBodyStart("")
+	return c.askBodyStart("", time.Time{})
 }
 
 func (c *Control) startBody(facts boundary.ActionContext, interfaceID string) error {

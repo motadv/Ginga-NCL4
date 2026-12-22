@@ -27,5 +27,5 @@ const (
 
 // OutputNode is one Nested document node the parent's Output publishes under its media's path.
 type OutputNode struct {
-	Path, Type, MIME, Src, Device string
+	Path, Type, MIME, Src, Device, DeviceID string
 }

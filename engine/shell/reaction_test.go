@@ -197,3 +197,35 @@ func TestADisplayReportsReactionIsCausedByItsMedia(t *testing.T) {
 		t.Fatalf("the report's Reaction = %+v, want caused by video", *b.Reaction)
 	}
 }
+
+const backLinkDocument = `<ncl id="backApp" xmlns="http://www.ncl.org.br/NCL4.0/MainDTVProfile"><head>
+<regionBase><region id="r" width="10%" height="10%"/></regionBase>
+<descriptorBase><descriptor id="d" region="r"/></descriptorBase>
+<connectorBase><causalConnector id="onKeySelectionStop"><connectorParam name="k"/>
+  <simpleCondition role="onSelection" key="$k"/><simpleAction role="stop"/></causalConnector></connectorBase>
+</head><body>
+  <port id="pa" component="a"/><port id="pb" component="b"/>
+  <media id="a" src="a.png" descriptor="d"/><media id="b" src="b.png" descriptor="d"/>
+  <link xconnector="onKeySelectionStop"><bind role="onSelection" component="a"><bindParam name="k" value="BACK"/></bind>
+    <bind role="stop" component="b"/></link>
+</body></ncl>`
+
+func TestABackThatFiresNoLinkIsLeftToThePlatform(t *testing.T) {
+	cases := []struct {
+		name, doc, key string
+		want           bool
+	}{
+		{"BACK without a link", reactionFocusDocument, "BACK", true},
+		{"BACK that fires a link", backLinkDocument, "BACK", false},
+		{"another key", reactionFocusDocument, "CURSOR_DOWN", false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			s := running(t, c.doc)
+			_, out := kernel.Handle(s, received(epoch, reactionKeyTopic, boundary.KeyReport{Key: c.key, Type: boundary.KeyPress}))
+			if got := onlyReaction(t, out).BackUnhandled; got != c.want {
+				t.Errorf("BackUnhandled = %v, want %v", got, c.want)
+			}
+		})
+	}
+}

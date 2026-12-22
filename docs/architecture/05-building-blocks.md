@@ -95,6 +95,8 @@ Instead of one monolithic object, the Kernel is a **composer** (`engine/kernel`)
 - **Property changed:** Whenever a node's property value changes (including on an NCLua media whose lasting attribution event skips a new A.22 transition), Presentation control raises *Property changed*. Content time listens for `explicitDur` changes on Presented media to re-read its presented members' facts and re-arm edges against the current playhead and paused state, and Interaction moves Focus when the settings node's `application.currentFocus` is set (A.3.5 p.114).
 - **Gradual attribution facts:** A `set` with `duration` on a property whose rule reads numbers, lengths or colours is one A.22 start that stores the changing value: reads work it out at the reading Reaction's now, so only its start and end are Reactions ([ADR: gradual-attribution](../adr/gradual-attribution.md)). Presentation control raises *Gradual attribution started*, *paused*, *resumed* and *ended*; Gradual attributions keeps the due end and, when it comes, sends *End gradual attribution* back, which Presentation control applies as the attribution's `stops` with Origin Timed. A media's pause, resume and abort carry to its running changes; its stop ends them silently.
 - **Lifecycle facts:** The norm gives the application and its document two lifetimes (A.3.5 p.112, A.3.22.2 p.172), and Presentation control states each moment of both. *Application started* comes when the Engine runs the app, and Settings starts the `application` group afresh. *Document started* comes on the first run and on every `startDocument`, once the document is presented and before its body starts, so the first run and a restart start the document the same way. Its listeners forget the last presentation: Links, Content time's repetitions, preparations, Pending starts, held keys and scripts, frozen frames, and Remote devices copies into the new tree. *Document stopping* comes before `stopDocument` stops any event: Editing drops the edits still waiting, Display hold drops the body's pending start, and Interaction keeps Focus still, so `application.currentFocus` survives the stop. *Document stopped* comes once every event has stopped: Output lets every frozen frame go, Content time drops the restarts it holds, and Interaction settles Focus. *Application finished* comes when the Engine clears the app, after *Document stopping* and the media's stops, and Display hold forgets the Display records and releases the renderer. Clearing the app raises no *Document stopped*, so its frames stay as the wire has them. After a restart, Focus starts on the media `application.currentFocus` names (A.3.13 p.140).
+- **An added Nested document:** The Bundle loader reads the document an added NCL media embeds before the edit reaches the Kernel. Once Presentation control applied the edit, Editing raises *Nested added*: `nesteddocuments` places the document in its media's region and the composer opens its state on the displays, users and devices its parent knows. A Nested document whose media an edit removed is kept but not listed, as a restart from the kept document may bring the media back.
+- **A document started in the past:** A `startDocument` whose `startTime` already went by (A.3.22.2 Table A.38) runs from that instant to the present inside its own Reaction. *Catch-up began* sets the clock back, Display hold and Preparation stop waiting for the Player, and Output holds every seal; the composer then runs each due timer in order. On *Catch-up ended*, Display hold holds each moving playhead until the Player shows it, and Output publishes one batch with what is presented now, each timed media from its present position. Media whose end only the Player knows, and NCLua scripts, do not catch up.
 - **Structure revised:** Whenever an editing command or Remote devices' copies change the running tree, Presentation control raises *Structure revised* with the added and removed nodes, the added and removed Links with their owners, and whether the tree was rebound from an edited document ([ADR: editing](../adr/editing.md)). Removed Links are published before any abort so they never fire on it, and removed nodes after their aborts so every abort gets its normal reaction; removed parts stay valid only during that Reaction. Its listeners run in order (`Links → Content time → Preparation → Remote devices → NCLua bridge`): Links drops state for removed Links and subtrees, indexes added ones incrementally, and reindexes from the current tree when rebound; Content time forgets removed nodes' repetitions, member edges, and standalone playheads (keeping a Reuse group's shared playhead while other members remain); Preparation forgets removed nodes' preparation state; Remote devices reconciles edits against the running tree while ignoring its own copy additions and in-flight copy removals; and, when the tree was rebound, the NCLua bridge tells each running script which of its anchors the Links now monitor.
 - **Key masters' ends, other modules' facts and the Requests that stay:** Presentation control raises *Nested document ended* when a media playing a Nested document stops or aborts, after the parent's derived action and before the transition's other consequences, and the NCLua bridge raises *Script ended* when a script's launch ends; Interaction returns key control if the one that ended held it. Display hold raises *Player left* when the last Display record goes: Preparation completes the preparations that waited on the Player's report, and Interaction forgets the keys it held. Presentation control still asks an owner for work only that owner does: Display hold for what a Pending start's START names and the code areas it carries (`note-pending-start-occurrence`, `join-pending-start-area`), Preparation to complete or release a media's preparation (`complete-preparation`, `release-preparations`, A.4.2.10 p.184), and the NCLua bridge to pass a set on to its script when no attribution transition followed (`post-script-attribution`). Display hold asks Preparation the same when a held start is released, and Preparation asks itself to release what an ended composition or a failed load held.
 - **Follow-ups and seal:** Deferred in-Reaction work (such as a preparation completing immediately when no Player is connected) queues as a **follow-up** and runs once primary work finishes. At the end of the Reaction, the composer seals the batch so **Output** computes the net wire diff against the previously published broker projection.
@@ -115,7 +117,7 @@ Instead of one monolithic object, the Kernel is a **composer** (`engine/kernel`)
 | **Settings** | `settings` | Implements the document's Settings node (`application/x-ginga-settings`): stores environment and formatter-managed `application.*` properties (available even without a declared settings node) and serves snapshots to Links and NCLua scripts | A.3.5 |
 | **Output** | `output` | Translates Kernel state into the minimal MQTT batch per Reaction: resolves final region geometry, tracks `freeze` last-frames (A.3.11), collapses cancelling actions, and diffs against the last published wire projection | — |
 | **Nested documents** | `nesteddocuments` | Embeds a full NCL document as a `<media type="application/x-ginga-NCL">` node: bridges the parent media's anchors/properties to the child's body ports, places child regions inside the parent's region, and prefixes child wire paths ([ADR: nested-ncl-documents](../adr/nested-ncl-documents.md)) | A.3.5 p.112 |
-| **Remote devices** | `remotedevices` | *(Designed around)* Replicates nodes placed on a device class once per registered remote device; copies nothing when no devices are registered | A.3.10, A.3.20.4 |
+| **Remote devices** | `remotedevices` | Replicates nodes placed on a device class once per available remote device that presents their type, from the RDM's device lists; copies nothing with no RDM | A.3.10, A.3.20.4 |
 | **Context Manager** | `contextmanager` | *(Designed around)* Tracks viewer profiles for user-adapted rules across devices; stand-in reports one anonymous user | A.3.20 p.152, A.3.17, A.3.20.5 |
 
 #### Two cross-module mechanics worth knowing
@@ -137,30 +139,34 @@ Instead of one monolithic object, the Kernel is a **composer** (`engine/kernel`)
 | Output | `nodes-published`, `runtime-changed`, `sealed`, `withdraw`, `preparation-command`, `preparation-discarded`, `renderer-changed`, `pending-start-instructed`, `focus-moved`, `script-instructed`, `script-published`, `settings-snapshot`, `edit-answered` |
 | Display hold | `start-released`, `display-input`, `display-timing`, `application-finished`, `display-recorded`, `display-removed`, `hold-body-start`, `decide-pending-start`, `note-pending-start-occurrence`, `join-pending-start-area`, `pending-start-reported`, `pending-start-released`, `shown-awaited`, `shown-reported`, `shown-released`, `shown-dropped`, `display-elapsed` |
 | Content time | `playhead-released`, `instance-started`, `instance-paused`, `instance-resumed`, `instance-ended`, `main-event-chosen`, `instance-start-settled`, `seek-content`, `content-elapsed`, `set-content-repetitions`, `start-shown`, `shown-held` |
-| Composer | `cause-reached`, `nested-step`, `nested-key-step`, `nested-input`, `set-nested-property`, `nested-due`, `diagnosed`, `link-work`, `follow-up`, `follow-up-due` |
-| Presentation control | `run`, `act`, `player-input`, `reserve-work`, `advance`, `apply`, `present`, `present-member`, `start-area`, `take-start`, `settle-shown`, `derive`, `children-commanded`, `remove-node`, `drop-interface`, `nodes-removed`, `action`, `content-seek-taken`, `content-transition`, `content-outlasted`, `end-gradual-attribution`, `content-restart`, `remote-copy-add`, `remote-copy-remove`, `remote-routed`, `preparation-transition`, `preparation-buffer`, `preparation-load-failed`, `preparation-completed`, `body-start-released`, `key-selected`, `setting-attributed`, `document-commanded`, `property-edited`, `property-checked` |
+| Composer | `cause-reached`, `nested-step`, `nested-key-step`, `nested-input`, `set-nested-property`, `nested-due`, `diagnosed`, `link-work`, `follow-up`, `follow-up-due`, `run-catch-up` |
+| Presentation control | `run`, `act`, `player-input`, `reserve-work`, `advance`, `apply`, `present`, `present-member`, `start-area`, `take-start`, `settle-shown`, `derive`, `children-commanded`, `remove-node`, `drop-interface`, `nodes-removed`, `action`, `content-seek-taken`, `content-transition`, `content-outlasted`, `end-gradual-attribution`, `content-restart`, `remote-copy-add`, `remote-copy-remove`, `remote-routed`, `preparation-transition`, `preparation-buffer`, `preparation-load-failed`, `preparation-completed`, `body-start-released`, `setting-attributed`, `document-commanded`, `property-edited`, `property-checked` |
 | Interaction | `key-input`, `recognition-input`, `key-pressed`, `key-released`, `recognition-arrived`, `initial-focus-awaited`, `initial-focus-settled`, `key-control-offered`, `script-ended`, `nested-document-ended`, `vet-script-edit` |
 | Editing | `edit-input`, `edit-arrived`, `edit-elapsed`, `edit-settled` |
 | NCLua bridge | `script-input`, `script-keyed`, `post-script-attribution`, `script-post-arrived` |
 | Preparation | `preparation-input`, `act-on-preparation`, `preparation-release-asked`, `release-preparations`, `preparation-reported`, `complete-preparation`, `preparation-elapsed`, `preparation-follow-up` |
 | Composer → Output | `transition-recorded` |
-| Composer → Presentation control | `clear`, `applied`, `transition-done` |
-| Remote devices | `devices-changed`, `remote-devices-changed`, `route-remote-action` |
+| Composer → Presentation control | `clear`, `applied`, `transition-done`, `key-selected` |
+| Remote devices → Settings | `devices-changed` |
 | Context Manager | `users-changed` |
 | Preparation → Content time → Links → NCLua bridge → Nested documents → Remote devices → Display hold → Output → Editing → Presentation control | `transitioned` |
 | Interaction → Settings | `settled` |
 | Content time → Links → Interaction | `action-instructed`, `cascade-ended` |
 | Content time → Links | `action-derived` |
 | Settings | `application-started`, `setting-set` |
-| Output → Content time → Interaction → NCLua bridge → Settings → Links → Preparation → Display hold → Remote devices → Editing → Gradual attributions | `document-started` |
+| Output → Content time → Interaction → NCLua bridge → Settings → Links → Preparation → Display hold → Remote devices → Nested documents → Editing → Gradual attributions | `document-started` |
 | Display hold → Editing → Interaction | `document-stopping` |
 | Output → Content time → Interaction | `document-stopped` |
-| Links → Content time → Preparation → Remote devices → NCLua bridge → Gradual attributions | `structure-revised` |
+| Links → Content time → Preparation → Remote devices → Nested documents → NCLua bridge → Gradual attributions | `structure-revised` |
 | Nested documents | `nested-changed`, `nested-keyed` |
+| Nested documents → Composer | `nested-added` |
 | Links | `triggered`, `recognized`, `reading-link-held`, `reading-link-unheld`, `link-delayed`, `link-delay-elapsed` |
 | Content time → Interaction | `property-changed` |
 | Gradual attributions | `gradual-attribution-started`, `gradual-attribution-paused`, `gradual-attribution-resumed`, `gradual-attribution-ended`, `gradual-attribution-elapsed` |
+| Remote devices | `remote-devices-changed`, `route-remote-action` |
 | Output → Presentation control | `preparation-choice-released` |
+| Presentation control → Display hold → Output → Composer | `catch-up-began` |
+| Composer → Display hold → Output | `catch-up-ended` |
 | Display hold → Presentation control | `pending-start-held` |
 | Display hold → Preparation → Interaction → Output | `pending-start-dropped` |
 | Preparation → Interaction | `player-left` |
@@ -186,8 +192,7 @@ Shell components never import each other; only the top-level `shell` composer wi
 | **Bundle loader** | `shell/bundle` | Watches the broker's `currentApp`/`path` topics, fetches the Document graph (the main NCL file plus all `<importNCL>` / `<importBase>` imports) from a local folder, HTTP base URL, or in-memory test bundle, runs the Parser stages with timing stamps, and hands the bound document to the Inbox. |
 | **Metrics** | `shell/metrics` | Publishes one structured Metric per Reaction and per document load when `NCL_METRICS=1` ([Measurement](measurement.md)). |
 | **Edit pre-check** | `shell/edit` | Runs `syntax → grammar` on incoming edit XML fragments before they enter the Kernel Inbox, rejecting malformed XML or invalid attributes early in the Shell. |
-| **RDM port** | `shell/rdm` | *(Designed around)* Stand-in for the Remote Device Manager (A.3.20.1); reports no devices. |
-| **Sensory Effect Renderer** | `shell/sensoryeffect` | *(Designed around)* Stand-in for Common Core sensory effect renderers (A.4.8.1); drops instructions. |
+| **Sensory Effect Renderer** | `shell/sensoryeffect` | Port to the Common Core sensory effect renderers (A.4.8.1); by default `shell/broker` publishes each instruction on `{doc}/effects` ([wire contract](wire-contract.md)). |
 | **Persistent Media Player** | `shell/persistentmedia` | *(Designed around)* Stand-in for the Common Core Persistent Media Player (NBR §7.6); drops instructions. |
 
 ---
@@ -278,9 +283,9 @@ External TV 3.0 Common Core services sit outside standalone Ginga-NCL scope. Rat
 | Norm component | Seam in this codebase | Stand-in behaviour |
 |---|---|---|
 | **Context Manager** (A.3.20 p.152) | Kernel module `contextmanager` | Reports one anonymous user |
-| **Remote Device Manager** (A.3.20.1) | Shell port `shell/rdm` + Kernel module `remotedevices` | Reports no devices, so no nodes are copied |
+| **Remote Device Manager** (A.3.20.1) | Topics `{doc}/devices/{class}` and the `device` of reports ([wire contract](wire-contract.md)), read by `shell/broker`, + Kernel module `remotedevices` | No stand-in: with no RDM publishing lists, no nodes are copied |
 | **TV 3.0 WebServices bridge** (C.6.4.10) | `{doc}/edit` with `"scope":"presentation"` + `{doc}/edit/result` | Only NCLua emits presentation-scoped edits today (direct WebServices node-control requests, C.6.4.9, are not yet wired) |
-| **Sensory Effect Renderer** (A.4.8.1 p.190) | Shell adapter `shell/sensoryeffect` | Drops effect instructions |
+| **Sensory Effect Renderer** (A.4.8.1 p.190) | Shell adapter `shell/sensoryeffect`, publishing on `{doc}/effects` | No stand-in: with no renderer subscribed, instructions go unheard |
 | **Persistent Media Player** (NBR §7.6) | Shell adapter `shell/persistentmedia` | Drops playback instructions |
 | **Private Base Manager** (NBR §7.11) | External publisher on `{doc}/edit` | Replaced by the Launcher in standalone mode |
 
@@ -336,11 +341,11 @@ How ABNT NBR 25608:2025's conceptual components (A.4.1 p.178; A.3.20.1 Figure A.
 | Media players | Browser Player (`player/`), NCLua host (`shell/nclua`), Nested documents module |
 | Interaction Manager | Interaction Kernel module (`kernel/internal/interaction`) |
 | Context Manager | Context Manager Kernel module *(designed around: anonymous user)* |
-| Remote Device Manager | `shell/rdm` + `kernel/internal/remotedevices` *(designed around: no devices)* |
+| Remote Device Manager | External, over `{doc}/devices/{class}` + `kernel/internal/remotedevices` |
 | Profile Manager | External AoP service *(designed around)* |
 | Private Base Manager | External AoP service *(Launcher stands in)* |
 | Interaction Modules (Common Core) | Multimodal component (`platform/multimodal/`, mock) |
-| Sensory Effect Renderer (Common Core) | External service via `shell/sensoryeffect` *(designed around)* |
+| Sensory Effect Renderer (Common Core) | External service via `{doc}/effects` |
 | Persistent Media Player (Common Core) | External service via `shell/persistentmedia` *(designed around)* |
 | Settings node | Settings Kernel module (`kernel/internal/settings`) |
 
@@ -368,7 +373,7 @@ engine/                     Go module ncl4/engine
     view/                   Read-only views of documents & runtime model (data-only leaf)
     internal/               One package per Kernel module (13 modules)
   shell/                    Event-loop composer
-    inbox/ broker/ timer/ nclua/ bundle/ metrics/ edit/ rdm/ sensoryeffect/ persistentmedia/
+    inbox/ broker/ timer/ nclua/ bundle/ metrics/ edit/ sensoryeffect/ persistentmedia/
   ncl/
     document/               Bound-document types & Addressing walk
     propertyrule/           Property value rules & defaults (leaf)
@@ -410,11 +415,11 @@ The rules table (`engine/structure/rules.go`) is an import allowlist enforced by
 - **Across modules.** `platform/launcher/` imports nothing from `engine/`.
 
 <details>
-<summary><strong>Full package allowlist (48 packages)</strong> — click to expand</summary>
+<summary><strong>Full package allowlist (47 packages)</strong> — click to expand</summary>
 
 | Package | Group | May import |
 |---|---|---|
-| `cmd/ncl-engine` | cmd/ | `shell/broker`, `shell`, `kernel`, `ncl/parser`, `ncl/document`, `ncl/diagnostic`, `config` |
+| `cmd/ncl-engine` | cmd/ | `shell/broker`, `github.com/redis/go-redis/v9`, `shell`, `kernel`, `ncl/parser`, `ncl/document`, `ncl/diagnostic`, `config` |
 | `cmd/ncl-parse` | cmd/ | `shell/bundle`, `shell`, `kernel`, `ncl/parser`, `ncl/document`, `ncl/diagnostic`, `config` |
 | `cmd/ncl-paths` | cmd/ | `shell/bundle`, `shell`, `kernel`, `ncl/parser`, `ncl/document`, `ncl/diagnostic`, `config` |
 | `shell/inbox` | Shell | `kernel/boundary` |
@@ -424,10 +429,9 @@ The rules table (`engine/structure/rules.go`) is an import allowlist enforced by
 | `shell/bundle` | Shell | `kernel/boundary`, `ncl/parser`, `ncl/document`, `ncl/diagnostic` |
 | `shell/metrics` | Shell | `kernel/boundary`, `ncl/diagnostic` |
 | `shell/edit` | Shell | `kernel/boundary`, `ncl/parser`, `ncl/diagnostic` |
-| `shell/rdm` | Shell | `kernel/boundary` |
 | `shell/sensoryeffect` | Shell | `kernel/boundary` |
 | `shell/persistentmedia` | Shell | `kernel/boundary` |
-| `shell` | Shell | `kernel`, `kernel/boundary`, `ncl/diagnostic`, `shell/inbox`, `shell/broker`, `shell/timer`, `shell/nclua`, `shell/bundle`, `shell/metrics`, `shell/edit`, `shell/rdm`, `shell/sensoryeffect`, `shell/persistentmedia` |
+| `shell` | Shell | `kernel`, `kernel/boundary`, `ncl/diagnostic`, `shell/inbox`, `shell/broker`, `shell/timer`, `shell/nclua`, `shell/bundle`, `shell/metrics`, `shell/edit`, `shell/sensoryeffect`, `shell/persistentmedia` |
 | `kernel` | Kernel | `kernel/boundary`, `kernel/view`, `runtime/trace`, `kernel/internal/presentation`, `kernel/internal/links`, `kernel/internal/contenttime`, `kernel/internal/preparation`, `kernel/internal/displayhold`, `kernel/internal/interaction`, `kernel/internal/editing`, `kernel/internal/nclua`, `kernel/internal/settings`, `kernel/internal/output`, `kernel/internal/nesteddocuments`, `kernel/internal/remotedevices`, `kernel/internal/contextmanager`, `kernel/internal/gradualattributions` |
 | `kernel/boundary` (data only) | Kernel | `ncl/document`, `ncl/diagnostic` |
 | `kernel/view` (data only) | Kernel | `ncl/document`, `kernel/boundary`, `ncl/propertyrule` |

@@ -43,7 +43,7 @@ func (d KernelDriver) Open(c Case) (Session, error) {
 	}
 	app := result.TakeLoaded()
 	id := boundary.AppID{Service: "conformance", ID: "app"}
-	s := &steppedSession{unverified: d.Unverified, now: epoch, retained: newProjection(), started: map[string]bool{}, prepareScripts: result.PrepareScripts}
+	s := &steppedSession{unverified: d.Unverified, now: epoch, retained: newProjection(), started: map[string]bool{}, prepareEdit: result.PrepareEdit}
 	app.App, app.Epoch, app.ExpectPlayer = id, epoch, c.Player
 	if d.Scripts != nil {
 		s.scripts = d.Scripts(id, epoch, result.Read, s.post)
@@ -58,15 +58,15 @@ func (d KernelDriver) Open(c Case) (Session, error) {
 }
 
 type steppedSession struct {
-	unverified     bool
-	prepareScripts func(boundary.InputBody) boundary.InputBody
-	state          kernel.State
-	scripts        ScriptHost
-	mu             sync.Mutex
-	posts          []boundary.ScriptPosted
-	now            time.Time
-	focus          map[string]any
-	retained       *projection
+	unverified  bool
+	prepareEdit func(boundary.InputBody) boundary.InputBody
+	state       kernel.State
+	scripts     ScriptHost
+	mu          sync.Mutex
+	posts       []boundary.ScriptPosted
+	now         time.Time
+	focus       map[string]any
+	retained    *projection
 	// started holds the objects a start went to and no end followed, the only ones Presentation control sent a set to.
 	started     map[string]bool
 	editResults []map[string]any
@@ -80,10 +80,10 @@ func (s *steppedSession) Fork() (Session, error) {
 		return nil, errors.New("a session running NCLua scripts cannot fork: its script host is not State")
 	}
 	return &steppedSession{
-		unverified:     s.unverified,
-		prepareScripts: s.prepareScripts,
-		state:          s.state,
-		now:            s.now,
+		unverified:  s.unverified,
+		prepareEdit: s.prepareEdit,
+		state:       s.state,
+		now:         s.now,
 		// Step replaces the focus, edit results and diagnostics rather than changing them, so a fork can share them.
 		focus:       s.focus,
 		retained:    s.retained.clone(),
@@ -143,7 +143,7 @@ func (s *steppedSession) handle(body boundary.InputBody, sent *[]boundary.Messag
 	if body == nil {
 		out = s.call(func(st kernel.State) (kernel.State, boundary.Output) { return kernel.AdvanceTo(st, s.now) })
 	} else {
-		body = s.prepareScripts(shell.CheckEdit(body))
+		body = s.prepareEdit(shell.CheckEdit(body))
 		out = s.call(func(st kernel.State) (kernel.State, boundary.Output) {
 			return kernel.Handle(st, boundary.Input{At: s.now, Body: body})
 		})
@@ -253,7 +253,11 @@ func bodyOf(in Input, occurrence func(path string) int) (boundary.InputBody, err
 	case in.Display != "":
 		return boundary.DisplayPresent{ID: in.Display, Screen: boundary.Screen{Width: in.Width, Height: in.Height}}, nil
 	case in.Devices != nil:
-		return boundary.DevicesChanged{Class: in.Devices.Class, Devices: in.Devices.Devices}, nil
+		devices := make([]boundary.RemoteDevice, 0, len(in.Devices.Devices))
+		for _, id := range in.Devices.Devices {
+			devices = append(devices, boundary.RemoteDevice{ID: id, SupportedTypes: in.Devices.Types[id], ScreenSize: in.Devices.ScreenSizes[id]})
+		}
+		return boundary.DevicesChanged{Class: in.Devices.Class, Devices: devices}, nil
 	case in.Users != nil:
 		return boundary.UsersChanged{Users: in.Users}, nil
 	case in.Edit != nil:

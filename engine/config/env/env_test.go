@@ -156,3 +156,14 @@ func TestResolve_ScriptDeadlineInMilliseconds(t *testing.T) {
 		}
 	}
 }
+
+func TestResolve_TV30LifecycleWithItsRedis(t *testing.T) {
+	vars := map[string]string{VarLifecycle: "tv30", VarRedisURL: "redis://redis:6379"}
+	r := Resolve(fixedEnv(vars), testDefaults)
+	if !r.Engine.TV30 || r.Engine.Dynamic || r.Engine.RedisURL != "redis://redis:6379" {
+		t.Errorf("NCL_LIFECYCLE=tv30: TV30 = %v, Dynamic = %v, RedisURL = %q", r.Engine.TV30, r.Engine.Dynamic, r.Engine.RedisURL)
+	}
+	if Resolve(fixedEnv(map[string]string{VarLifecycle: "dynamic"}), testDefaults).Engine.TV30 {
+		t.Error("NCL_LIFECYCLE=dynamic gave TV30")
+	}
+}
