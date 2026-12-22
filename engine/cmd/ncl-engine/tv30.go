@@ -298,18 +298,23 @@ func applicationOf(fields map[string]string) application {
 			"app", fields["appId"], "entryPointUrl", fields["entryPointUrl"])
 		return application{}
 	}
-	main := path.Base(entryPoint.Path)
+	location, main := splitEntryPoint(entryPoint)
+	return application{
+		service:  fields["serviceContextId"],
+		id:       fields["appId"],
+		location: location,
+		main:     main,
+	}
+}
+
+// The folder of the document at an entry point and the name of the document.
+func splitEntryPoint(entryPoint *url.URL) (string, string) {
 	folder := path.Dir(entryPoint.Path)
 	if !strings.HasSuffix(folder, "/") {
 		folder += "/"
 	}
 	location := url.URL{Scheme: entryPoint.Scheme, Host: entryPoint.Host, Path: folder}
-	return application{
-		service:  fields["serviceContextId"],
-		id:       fields["appId"],
-		location: location.String(),
-		main:     main,
-	}
+	return location.String(), path.Base(entryPoint.Path)
 }
 
 // The nodes of the store from a node inventory of the engine: the body is a

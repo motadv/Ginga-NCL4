@@ -108,9 +108,15 @@ func runTV30(cfg *config.Config, mqttBroker *broker.MqttClient) {
 	if err != nil {
 		fatal("Failed to start MQTT broker: %v", err)
 	}
-	notices.OnArrival(follower.arrive)
+	editor := newStoredEditor(mqttBroker)
+	notices.OnArrival(func(topic string, payload []byte) {
+		if !editor.arrive(topic, payload) {
+			follower.arrive(topic, payload)
+		}
+	})
 	go follower.run(context.Background())
-	for _, topic := range []string{tv30NoticeTopic, tv30DocNodesFilter} {
+	go editor.run(context.Background())
+	for _, topic := range []string{tv30NoticeTopic, tv30DocNodesFilter, tv30StoredEditFilter} {
 		if err := notices.Subscribe(topic); err != nil {
 			fatal("Error subscribing to %s: %v", topic, err)
 		}

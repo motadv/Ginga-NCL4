@@ -10,6 +10,9 @@ func (t Topics) EditTopic() string { return t.prefix + "/edit" }
 
 func (t Topics) EditResultTopic() string { return t.prefix + "/edit/result" }
 
+// StoredEditTopic carries the edits of a document that is not presented.
+func (t Topics) StoredEditTopic() string { return t.prefix + "/edit/stored" }
+
 const (
 	CommandSetPropertyValue = "setPropertyValue"
 	CommandStartDocument    = "startDocument"
@@ -55,6 +58,12 @@ type Edit struct {
 	XMLInterface string   `json:"xmlInterface,omitempty"`
 	XMLLink      string   `json:"xmlLink,omitempty"`
 	URIList      []string `json:"URIList,omitempty"`
+}
+
+// StoredEdit is an edit of the document at EntryPointURL, which is read apart from the App that runs.
+type StoredEdit struct {
+	Edit
+	EntryPointURL string `json:"entryPointUrl"`
 }
 
 // Scalar takes a value written as a string, a number or a boolean, as the property's text.

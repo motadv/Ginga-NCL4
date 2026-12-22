@@ -181,6 +181,15 @@ func (t Topics) report(topic string, payload []byte) boundary.InputBody {
 	return boundary.PlayerReport{Event: event, Report: boundary.Report{State: state, Transition: notification.Transition}}
 }
 
+// DecodeStoredEdit gives the edit of a document that is not presented.
+func DecodeStoredEdit(payload []byte) (boundary.Edit, error) {
+	var stored wire.StoredEdit
+	if err := json.Unmarshal(payload, &stored); err != nil {
+		return boundary.Edit{}, err
+	}
+	return editOf(stored.Edit), nil
+}
+
 func editOf(e wire.Edit) boundary.Edit {
 	edit := boundary.Edit{
 		Command: e.Command, ID: e.ID, Scope: e.Scope, BaseID: e.BaseID, DocumentID: e.DocumentID, InterfaceID: e.InterfaceID, StartTime: boundary.Scalar(e.StartTime),

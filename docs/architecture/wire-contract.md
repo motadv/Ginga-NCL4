@@ -192,6 +192,7 @@ Document-wide and service-wide topics that sit outside individual node subtrees:
 | `{doc}/devices/{class}` | The class's available devices in availability order: `[{"id", "supportedTypes", "screenSize", "screenGraphicSize"}]`; no `supportedTypes` presents any type, empty clears the class (A.3.20.4, A.3.5 Table A.19) | RDM → Engine | yes | *extension* | no |
 | `{doc}/effects` | One instruction for an `<effect>` element: `{"id", "type", "action", "properties"}`, `action` one of `prepare`, `start`, `pause`, `resume`, `stop`, `abort` and `set`, `properties` what the renderer runs with (A.4.8.1 p.190) | Engine → Sensory Effect Renderer | no | *extension* | yes |
 | `{doc}/edit` | Editing command JSON (Table A.38 fields) | PBM / Launcher / WS → Engine | no | *extension* | yes |
+| `{doc}/edit/stored` | Editing command JSON plus `entryPointUrl`, the URL of the document | PBM → Engine | no | *extension* | no |
 | `{doc}/edit/result` | Editing outcome JSON | Engine → Edit sender | no | *extension* | yes |
 | `aop/{service}/metrics` | Reaction or load Metric JSON ([Measurement](measurement.md)) | Engine → Harness (`NCL_METRICS=1`) | no | *extension* | yes |
 
@@ -211,6 +212,8 @@ Document-wide and service-wide topics that sit outside individual node subtrees:
   `startDocument` takes Table A.38's `startTime`: `"0"` or none starts the document now, an RFC 9557 instant ahead waits for it, and one already past starts the document now at the point it would have reached, so each timed media's `start` carries its present position in `from`. The Engine publishes `{doc}/nodes` only once it is subscribed to `{doc}/edit`, so an edit sent on hearing the node list is not lost.
 
   An `addNode` whose `<media>` embeds an NCL document (A.3.5) reads that document from the App bundle with the edit. The command is `ignored`, with the `reason`, when the document is missing, invalid, outside the bundle or embeds the main document again.
+
+  An edit on `{doc}/edit/stored` changes the document of an App that is not running (A.3.22.2), in the TV 3.0 testbed mode only: the Engine reads the document at `entryPointUrl`, applies the command without presenting anything and answers on `{doc}/edit/result` with the new `document`. It takes no `time`, no presentation scope and no `startDocument`, `stopDocument`, `pauseDocument` or `resumeDocument`. The Engine keeps nothing of it, so the sender waits for each result before the next edit of the same document.
 
   If an edit omits `id`, the Engine assigns `edit-N`. `outcome` is `scheduled`, `applied`, or `ignored` (with `reason`). When a removal leaves existing references dangling at Void ([ADR: void](../adr/void.md)), `voided` lists them under optional `links`, `ports`, `bindRules`, `defaultComponents`, and `mappings` arrays (e.g., `composite/link[0]`, `switch/bindRule[1]`). When a document-scoped edit changes the kept document, `document` carries the new NCL document in XML, with every editing result so far (A.3.22.2), so the PBM stores it and serves it when the application is launched again.
 
