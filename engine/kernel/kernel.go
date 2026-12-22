@@ -466,11 +466,8 @@ func (call *session) reaction(ctx context.Context, req boundary.Request) {
 	req, cause, call.current.quiet, before = call.openRequest(req)
 	call.drain(ctx, before, true)
 	call.current.record = &boundary.Batch{App: call.state.app, Reaction: &boundary.Reaction{Now: call.reads().presentation.Now(), Cause: cause}}
-	followUps := call.drain(ctx, []boundary.Request{req}, false)
-	// One step answers every follow-up held, as Preparation completes every waiting preparation in one call.
-	for len(followUps) > 0 {
-		followUps = call.drain(ctx, []boundary.Request{boundary.FollowUpDue{}}, false)
-	}
+	call.work(ctx, req)
+	call.catchUp(ctx)
 	call.current.record.BackUnhandled = call.current.backOffered && call.current.record.Reaction.Work.LinksFired == 0
 	call.current.backOffered = false
 	call.drain(ctx, []boundary.Request{boundary.Sealed{Batch: *call.current.record, Quiet: call.current.quiet, Cause: call.current.record.Reaction.Cause.Input}}, true)
@@ -485,6 +482,38 @@ func (call *session) reaction(ctx context.Context, req boundary.Request) {
 	}
 
 	call.out.Fold()
+}
+
+// work runs one request with everything it raises, then the follow-ups it asked for.
+func (call *session) work(ctx context.Context, req boundary.Request) {
+	followUps := call.drain(ctx, []boundary.Request{req}, false)
+	// One step answers every follow-up held, as Preparation completes every waiting preparation in one call.
+	for len(followUps) > 0 {
+		followUps = call.drain(ctx, []boundary.Request{boundary.FollowUpDue{}}, false)
+	}
+}
+
+// catchUp starts the body at the past instant asked for and runs every timer due since, so the batch carries only the state it reached.
+func (call *session) catchUp(ctx context.Context) {
+	asked := call.current.catchUp
+	if asked == nil {
+		return
+	}
+	call.current.catchUp = nil
+	now := call.reads().presentation.Now()
+	call.work(ctx, boundary.CatchUpBegan{From: asked.From})
+	call.work(ctx, boundary.BodyStartReleased{Interface: asked.Interface})
+	for {
+		due, next, ok := call.state.nextTimer()
+		if !ok || due.After(now) {
+			break
+		}
+		req, _, _, before := call.openRequest(next)
+		call.drain(ctx, before, true)
+		call.work(ctx, req)
+	}
+	call.drain(ctx, []boundary.Request{boundary.Advance{To: now}}, true)
+	call.work(ctx, boundary.CatchUpEnded{At: now})
 }
 
 // waitsForComposer reports a follow-up, which the composer holds until the Reaction's other work is done.
@@ -542,6 +571,13 @@ func (call *session) composerRequest(ctx context.Context, req boundary.Request) 
 	case boundary.Clear:
 		call.current.withdraw = true
 		return nil
+	case boundary.RunCatchUp:
+		call.current.catchUp = &r
+		return nil
+	case boundary.CatchUpBegan:
+		return call.everyNested(r)
+	case boundary.CatchUpEnded:
+		return call.everyNested(boundary.Advance{To: r.At}, r)
 	case boundary.KeySelected:
 		call.current.backOffered = r.Key == boundary.BackKey
 		return nil

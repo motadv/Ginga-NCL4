@@ -33,8 +33,10 @@ type EditAnswered struct{ Result EditResult }
 type DocumentCommanded struct {
 	Command     string
 	InterfaceID string
-	Bound       *document.Document
-	Warnings    []diagnostic.Diagnostic
+	// StartTime is the past instant a startDocument starts the document at, zero for one that starts now.
+	StartTime time.Time
+	Bound     *document.Document
+	Warnings  []diagnostic.Diagnostic
 }
 
 // PropertyEdited asks Presentation control to set the property.

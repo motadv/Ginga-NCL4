@@ -30,6 +30,8 @@ type currentReaction struct {
 	quiet        bool
 	publishNodes bool
 	withdraw     bool
+	// catchUp is the body start in the past this Reaction runs to the present.
+	catchUp *boundary.RunCatchUp
 	// backOffered says Interaction offered BACK to the selection of the presented media.
 	backOffered bool
 }

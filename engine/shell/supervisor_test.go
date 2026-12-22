@@ -159,3 +159,28 @@ func TestTheDeviceListHeardWhileLoadingIsThereWhenTheDocumentStarts(t *testing.T
 		return false
 	})
 }
+
+func TestTheEditTopicIsSubscribedBeforeTheOtherTopicsOfTheApp(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, focusDocument)
+	}))
+	defer server.Close()
+	sh := shell.New(&broker{}, false)
+	sh.Start()
+	defer sh.Stop()
+	subs := &subscriptions{subscribed: make(chan string, 64)}
+	if err := sh.Supervise(subs, shell.App{}); err != nil {
+		t.Fatal(err)
+	}
+	sh.Choose(shell.App{Service: "svc", ID: "app", Location: server.URL + "/", Main: "entry.ncl"})
+	topics := mqttbroker.ForApp("svc", "app")
+	subs.await(t, topics.DevicesPattern())
+	select {
+	case got := <-subs.subscribed:
+		if got != topics.EditTopic() {
+			t.Fatalf("subscribed to %s first, want %s", got, topics.EditTopic())
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("subscribed to nothing once the app was read")
+	}
+}

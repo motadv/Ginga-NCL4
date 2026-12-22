@@ -1,6 +1,8 @@
 package kernel
 
 import (
+	"maps"
+	"slices"
 	"strings"
 
 	"ncl4/engine/kernel/boundary"
@@ -230,6 +232,17 @@ func (call *session) dueNested(due boundary.NestedDue, out *boundary.Output) []b
 	return call.inChild(due.MediaPath, out, true, func(child *session) boundary.Output {
 		return child.react(boundary.Advance{To: due.To})
 	})
+}
+
+// everyNested hands each Nested document the same requests, in path order.
+func (call *session) everyNested(requests ...boundary.Request) []boundary.Request {
+	var raised []boundary.Request
+	for _, media := range slices.Sorted(maps.Keys(call.state.children)) {
+		raised = append(raised, call.inChild(media, call.out, true, func(child *session) boundary.Output {
+			return child.react(requests...)
+		})...)
+	}
+	return raised
 }
 
 // inChild steps one Nested document inside the parent's Reaction and mirrors its changed boundaries back.

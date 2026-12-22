@@ -151,6 +151,11 @@ var reactionTable = []ReactionRow{
 	{"renderer-changed", []string{"output"}},
 	{"hold-body-start", []string{"displayhold"}},
 	{"body-start-released", []string{"presentation"}},
+	// A document that started in the past runs to the present in one Reaction. A Nested document reaches the present before its
+	// parent, whose playheads Display hold then holds before Output reads them.
+	{"run-catch-up", []string{"composer"}},
+	{"catch-up-began", []string{"presentation", "displayhold", "output", "composer"}},
+	{"catch-up-ended", []string{"composer", "displayhold", "output"}},
 	{"decide-pending-start", []string{"displayhold"}},
 	{"pending-start-held", []string{"displayhold", "presentation"}},
 	{"note-pending-start-occurrence", []string{"displayhold"}},

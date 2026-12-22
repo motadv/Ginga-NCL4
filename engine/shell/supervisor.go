@@ -184,7 +184,7 @@ func (s *supervisor) loadNext(sel *bundle.Selection) {
 				return queuedInput{}
 			}}
 		}
-		// The App's topics are subscribed after Run, so its retained inputs find it running; the device lists heard while
+		// The App's other topics are subscribed after Run, so its retained inputs find it running; the device lists heard while
 		// it was read go before Run, so its document starts with them (A.3.20.4).
 		s.shell.inbox.Put(queuedInput{resolve: func() queuedInput {
 			if sel != s.selection {
@@ -197,6 +197,8 @@ func (s *supervisor) loadNext(sel *bundle.Selection) {
 			}
 			s.shell.incoming.Store(input.load)
 			s.topics.Store(&activeTopics{Topics: s.shell.Topics(app.Service, app.ID), path: broker.AppPathTopic(app.Service, app.ID)})
+			// Run publishes the node list, which tells an edit's sender that the document takes edits.
+			s.subscribe(s.topics.Load().EditTopic())
 			s.shell.inbox.Put(append(s.devicesAhead(input.load.scripts), run, follow)...)
 			s.loading, s.devices = nil, nil
 			return input

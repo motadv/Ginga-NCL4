@@ -215,6 +215,15 @@ func (s *State) take(v view.Presentation, q boundary.EditArrived) []boundary.Req
 	if err != nil {
 		return []boundary.Request{ignored(result, err.Error())}
 	}
+	if edit.Command == boundary.CommandStartDocument {
+		start, err := edit.StartInstant()
+		if err != nil {
+			return []boundary.Request{ignored(result, err.Error())}
+		}
+		if !start.IsZero() {
+			wait = max(wait, start.Sub(v.Now()))
+		}
+	}
 	if wait <= 0 {
 		return s.apply(v, edit, result)
 	}
@@ -267,8 +276,12 @@ func (s *State) apply(v view.Presentation, edit boundary.Edit, result boundary.E
 		if bound == nil {
 			return []boundary.Request{ignored(result, "the document has nothing to bind")}
 		}
+		start, err := edit.StartInstant()
+		if err != nil {
+			return []boundary.Request{ignored(result, err.Error())}
+		}
 		s.applying = &attempt{result: result, presented: presented}
-		return []boundary.Request{boundary.DocumentCommanded{Command: edit.Command, InterfaceID: edit.InterfaceID, Bound: bound, Warnings: warnings}}
+		return []boundary.Request{boundary.DocumentCommanded{Command: edit.Command, InterfaceID: edit.InterfaceID, StartTime: start, Bound: bound, Warnings: warnings}}
 	case boundary.CommandSetPropertyValue:
 		return s.editProperty(v, edit, result)
 	}

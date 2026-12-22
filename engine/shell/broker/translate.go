@@ -183,7 +183,7 @@ func (t Topics) report(topic string, payload []byte) boundary.InputBody {
 
 func editOf(e wire.Edit) boundary.Edit {
 	edit := boundary.Edit{
-		Command: e.Command, ID: e.ID, Scope: e.Scope, BaseID: e.BaseID, DocumentID: e.DocumentID, InterfaceID: e.InterfaceID,
+		Command: e.Command, ID: e.ID, Scope: e.Scope, BaseID: e.BaseID, DocumentID: e.DocumentID, InterfaceID: e.InterfaceID, StartTime: boundary.Scalar(e.StartTime),
 		NodeID: e.NodeID, CompositeID: e.CompositeID, PropertyID: e.PropertyID, Value: boundary.Scalar(e.Value), LinkID: e.LinkID,
 		XMLNode: e.XMLNode, XMLInterface: e.XMLInterface, XMLLink: e.XMLLink, URIList: e.URIList,
 	}

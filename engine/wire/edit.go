@@ -45,6 +45,7 @@ type Edit struct {
 	BaseID       string   `json:"baseId,omitempty"`
 	DocumentID   string   `json:"documentId,omitempty"`
 	InterfaceID  string   `json:"interfaceId,omitempty"`
+	StartTime    Scalar   `json:"startTime,omitempty"`
 	NodeID       string   `json:"nodeId,omitempty"`
 	CompositeID  string   `json:"compositeId,omitempty"`
 	PropertyID   string   `json:"propertyId,omitempty"`
