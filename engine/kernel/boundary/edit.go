@@ -61,6 +61,8 @@ type CheckedFragment struct {
 	Tree    any
 	Err     error
 	Scripts map[string][]byte
+	// Nested holds the document each added NCL media embeds, by the media's id.
+	Nested map[string]NestedDocument
 }
 
 func (e Edit) Fragment() (param, text string) {

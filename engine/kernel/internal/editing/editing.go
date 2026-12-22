@@ -74,6 +74,7 @@ type attempt struct {
 	result          boundary.EditResult
 	kept, presented *parser.Graph
 	property        *propertyWrite
+	nested          boundary.NestedAdded
 	// commandsStop marks the stop this attempt commands, so a settled stop drops the presented document.
 	commandsStop bool
 }
@@ -344,7 +345,7 @@ func (s *State) revise(v view.Presentation, edit boundary.Edit, result boundary.
 	}
 	result.ParentID, result.ElementID = nodeID(running.parent), running.element
 	result.Voided = voided(before, running.bound)
-	s.applying = &attempt{result: result, kept: kept.graph, presented: presented.graph}
+	s.applying = &attempt{result: result, kept: kept.graph, presented: presented.graph, nested: nestedIn(edit, running.bound)}
 	return []boundary.Request{boundary.EditRevised{Edit: edit, Bound: bound, Path: running.path, Warnings: running.warnings,
 		Replaced: running.replaced, Removed: running.removed}}
 }
@@ -380,7 +381,43 @@ func (s *State) settle(v view.Presentation, err error) []boundary.Request {
 	}
 	result := a.result
 	result.Outcome, result.At, result.Reason = boundary.OutcomeApplied, v.Now().UnixMilli(), ""
-	return []boundary.Request{boundary.EditAnswered{Result: result}}
+	answered := boundary.EditAnswered{Result: result}
+	if len(a.nested.Documents) > 0 {
+		return []boundary.Request{a.nested, answered}
+	}
+	return []boundary.Request{answered}
+}
+
+// nestedIn places the documents an added node embeds under their media in the edited document.
+func nestedIn(edit boundary.Edit, bound *document.Document) boundary.NestedAdded {
+	var added boundary.NestedAdded
+	if edit.Checked == nil || len(edit.Checked.Nested) == 0 {
+		return added
+	}
+	added.Scripts = edit.Checked.Scripts
+	bound.Body.Walk(func(n *document.Node) {
+		d, ok := edit.Checked.Nested[n.ID]
+		if n.Media == nil || !ok {
+			return
+		}
+		d = boundAfresh(d)
+		d.MediaPath = n.Path
+		added.Documents = append(added.Documents, boundary.AddedDocument{Media: n, Document: d})
+	})
+	return added
+}
+
+// boundAfresh gives the State documents of its own, as the edit keeps those it came with.
+func boundAfresh(d boundary.NestedDocument) boundary.NestedDocument {
+	if g, ok := d.Syntax.(*parser.Graph); ok && g != nil {
+		d.Document, _ = parser.Bind(g)
+	}
+	children := make([]boundary.NestedDocument, 0, len(d.Children))
+	for _, child := range d.Children {
+		children = append(children, boundAfresh(child))
+	}
+	d.Children = children
+	return d
 }
 
 func ignored(result boundary.EditResult, reason string) boundary.EditAnswered {

@@ -47,7 +47,7 @@ var reactionTable = []ReactionRow{
 	// must hear the copies; Settings sends its snapshot after NCLua closed the last scripts. The other listeners touch
 	// nothing another one reads, so their order does not matter.
 	{"application-started", []string{"settings"}},
-	{"document-started", []string{"output", "contenttime", "interaction", "nclua", "settings", "links", "preparation", "displayhold", "remotedevices", "editing", "gradualattributions"}},
+	{"document-started", []string{"output", "contenttime", "interaction", "nclua", "settings", "links", "preparation", "displayhold", "remotedevices", "nesteddocuments", "editing", "gradualattributions"}},
 	{"document-stopping", []string{"displayhold", "editing", "interaction"}},
 	{"document-stopped", []string{"output", "contenttime", "interaction"}},
 	{"application-finished", []string{"displayhold"}},
@@ -55,11 +55,13 @@ var reactionTable = []ReactionRow{
 	// reconciles, so copy additions avoid reindexing and copy-drop aborts see the updated index; the first three update
 	// only local state, so their relative order does not matter.
 	// NCLua comes last, so a script's monitored anchors follow a rebound tree after Remote devices reconciled its copies.
-	{"structure-revised", []string{"links", "contenttime", "preparation", "remotedevices", "nclua", "gradualattributions"}},
+	{"structure-revised", []string{"links", "contenttime", "preparation", "remotedevices", "nesteddocuments", "nclua", "gradualattributions"}},
 
 	// Nested documents: the media's transitions step the child inside the parent's Reaction, and the child's changes mirror back.
 	{"nested-changed", []string{"nesteddocuments"}},
 	{"nested-keyed", []string{"nesteddocuments"}},
+	// The module places an added media's document before the composer opens its Kernel state.
+	{"nested-added", []string{"nesteddocuments", "composer"}},
 	// The composer itself steps a child Kernel State, which no module can reach.
 	{"nested-step", []string{"composer"}},
 	{"nested-key-step", []string{"composer"}},

@@ -117,7 +117,7 @@ func (s *Shell) read(app App) (queuedInput, []diagnostic.Diagnostic, error) {
 	id := boundary.AppID{Service: app.Service, ID: app.ID}
 	var scripts *ScriptHost
 	scripts = newScriptHost(id, app.Epoch, app.ScriptDeadline, s.canvas, result.Read, func(post boundary.ScriptPosted) {
-		s.inbox.Put(queuedInput{body: result.PrepareScripts(edit.Check(post)), scriptHost: scripts})
+		s.inbox.Put(queuedInput{body: result.PrepareEdit(edit.Check(post)), scriptHost: scripts})
 	})
 	loaded := result.TakeLoaded()
 	loaded.App, loaded.Epoch, loaded.ExpectPlayer, loaded.Assessment = id, app.Epoch, app.ExpectPlayer, scripts.Assess
@@ -141,7 +141,7 @@ func (s *Shell) Arrive(input boundary.InputBody) {
 	if input != nil {
 		queued := queuedInput{body: edit.Check(input)}
 		if app := s.incoming.Load(); app != nil {
-			queued.body = app.bundle.PrepareScripts(queued.body)
+			queued.body = app.bundle.PrepareEdit(queued.body)
 			queued.scriptHost = app.scripts
 		}
 		s.inbox.Put(queued)

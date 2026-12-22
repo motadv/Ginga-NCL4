@@ -17,6 +17,18 @@ type NestedDocument struct {
 	Children []NestedDocument
 }
 
+// NestedAdded places the documents an edit's added NCL media embed, once the edit is applied (A.3.22.2).
+type NestedAdded struct {
+	Documents []AddedDocument
+	Scripts   map[string][]byte
+}
+
+// AddedDocument is one of them, with its embedding media, whose region it is laid out in.
+type AddedDocument struct {
+	Media    *document.Node
+	Document NestedDocument
+}
+
 // WireBody is the first topic level of this Nested document under its embedding media.
 func (d NestedDocument) WireBody(parentBody string) string {
 	body := d.Document.Body.ID
@@ -108,6 +120,7 @@ func (NestedDocumentEnded) kernelRequest() {}
 func (NestedDocumentEnded) Name() string   { return "nested-document-ended" }
 
 func (NestedStep) kernelRequest()        {}
+func (NestedAdded) kernelRequest()       {}
 func (NestedKeyed) kernelRequest()       {}
 func (NestedKeyStep) kernelRequest()     {}
 func (NestedInput) kernelRequest()       {}
@@ -116,6 +129,7 @@ func (NestedDue) kernelRequest()         {}
 func (NestedChanged) kernelRequest()     {}
 
 func (NestedStep) Name() string        { return "nested-step" }
+func (NestedAdded) Name() string       { return "nested-added" }
 func (NestedKeyed) Name() string       { return "nested-keyed" }
 func (NestedKeyStep) Name() string     { return "nested-key-step" }
 func (NestedInput) Name() string       { return "nested-input" }

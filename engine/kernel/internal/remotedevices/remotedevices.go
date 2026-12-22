@@ -43,6 +43,15 @@ func Open() State {
 		placements: map[string]string{}, nextSuffix: map[string]int{}, held: map[string][]boundary.ReadingLink{}}
 }
 
+// Known lists the devices each class last had, in class order.
+func (s State) Known() []boundary.DevicesChanged {
+	known := make([]boundary.DevicesChanged, 0, len(s.devices))
+	for _, class := range slices.Sorted(maps.Keys(s.devices)) {
+		known = append(known, boundary.DevicesChanged{Class: class, Devices: slices.Clone(s.devices[class])})
+	}
+	return known
+}
+
 func (pc placedCopy) copy() placedCopy {
 	pc.AreaIDs = maps.Clone(pc.AreaIDs)
 	pc.Links = slices.Clone(pc.Links)

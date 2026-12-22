@@ -60,6 +60,13 @@ func Open(expectPlayer bool) State {
 	}
 }
 
+// Fresh opens a document that starts on the displays s knows.
+func (s State) Fresh() State {
+	fresh := Open(s.expectPlayer)
+	fresh.displays, fresh.player = maps.Clone(s.displays), s.player
+	return fresh
+}
+
 // Copy shares no mutable value with s, as every change replaces a value rather than writing into it.
 func (s State) Copy() State {
 	s.displays = maps.Clone(s.displays)

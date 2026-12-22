@@ -178,23 +178,23 @@ func isNestedMedia(m *document.Media) bool {
 	return t == "application/x-ginga-NCL" || t == "application/x-ncl-NCL"
 }
 
-// PrepareScripts brings an added node's Lua code with the edit, so starting it needs no Kernel I/O.
-func (r *Result) PrepareScripts(input boundary.InputBody) boundary.InputBody {
+// PrepareEdit brings an added node's Lua code and Nested documents with the edit, so applying it needs no Kernel I/O.
+func (r *Result) PrepareEdit(input boundary.InputBody) boundary.InputBody {
 	switch in := input.(type) {
 	case boundary.Received:
-		in.Event = r.PrepareScripts(in.Event)
+		in.Event = r.PrepareEdit(in.Event)
 		return in
 	case boundary.ScriptPosted:
 		if in.CheckedEdit != nil {
-			r.readEditScripts(*in.CheckedEdit)
+			r.readEdit(*in.CheckedEdit)
 		}
 	case boundary.Edit:
-		r.readEditScripts(in)
+		r.readEdit(in)
 	}
 	return input
 }
 
-func (r *Result) readEditScripts(edit boundary.Edit) {
+func (r *Result) readEdit(edit boundary.Edit) {
 	if edit.Command != boundary.CommandAddNode || edit.Checked == nil || edit.Checked.Err != nil {
 		return
 	}
@@ -203,24 +203,61 @@ func (r *Result) readEditScripts(edit boundary.Edit) {
 		return
 	}
 	root.Walk(func(node, _ *parser.Element) {
-		if node.Name != "media" {
+		if node.Name != "media" || edit.Checked.Err != nil {
 			return
 		}
 		media := document.Media{Type: node.Value("type"), Src: node.Value("src")}
-		name, ok := media.ScriptPath()
-		if !ok {
+		if media.Src != "" && isNestedMedia(&media) {
+			edit.Checked.Err = r.readEditDocument(edit.Checked, node.Value("id"), media.Src)
 			return
 		}
-		if _, loaded := r.Scripts[name]; loaded {
-			return
-		}
-		if code, err := r.Read(name); err == nil {
-			if edit.Checked.Scripts == nil {
-				edit.Checked.Scripts = make(map[string][]byte)
-			}
-			edit.Checked.Scripts[name] = code
-		}
+		r.readEditScript(edit.Checked, media)
 	})
+}
+
+func (r *Result) readEditScript(checked *boundary.CheckedFragment, media document.Media) {
+	name, ok := media.ScriptPath()
+	if !ok {
+		return
+	}
+	if _, loaded := r.Scripts[name]; loaded {
+		return
+	}
+	if code, err := r.Read(name); err == nil {
+		addScripts(checked, map[string][]byte{name: code})
+	}
+}
+
+// readEditDocument reads the document an added media embeds as a load would, so its errors refuse the edit (ADR nested-ncl-documents).
+func (r *Result) readEditDocument(checked *boundary.CheckedFragment, media, src string) error {
+	what := fmt.Sprintf("media %q embeds %q", media, src)
+	if strings.Contains(src, "://") || path.IsAbs(src) {
+		return fmt.Errorf("%s: %w", what, ErrOutsideBundle)
+	}
+	main := r.Graph.Main().Path
+	embedded, err := Load(r.location, path.Join(path.Dir(main), src))
+	if err != nil {
+		return fmt.Errorf("%s: %s", what, strings.ReplaceAll(strings.TrimSpace(err.Error()), "\n", "; "))
+	}
+	for _, d := range embedded.Graph.Documents {
+		if d.Path == main {
+			return fmt.Errorf("%s, which embeds %q again", what, main)
+		}
+	}
+	loaded := embedded.TakeLoaded()
+	if checked.Nested == nil {
+		checked.Nested = map[string]boundary.NestedDocument{}
+	}
+	checked.Nested[media] = boundary.NestedDocument{Document: loaded.Document, Syntax: loaded.Syntax, Children: loaded.Nested}
+	addScripts(checked, loaded.Scripts)
+	return nil
+}
+
+func addScripts(checked *boundary.CheckedFragment, scripts map[string][]byte) {
+	if checked.Scripts == nil {
+		checked.Scripts = make(map[string][]byte)
+	}
+	maps.Copy(checked.Scripts, scripts)
 }
 
 func (r *Result) Read(name string) ([]byte, error) { return Read(r.location, name) }
