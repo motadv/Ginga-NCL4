@@ -208,7 +208,7 @@ Document-wide and service-wide topics that sit outside individual node subtrees:
   // Engine replies on {doc}/edit/result
   {"id": "e7", "scope": "document", "command": "addNode", "outcome": "applied", "parentId": "tvPoll", "elementId": "poll"}
   ```
-  If an edit omits `id`, the Engine assigns `edit-N`. `outcome` is `scheduled`, `applied`, or `ignored` (with `reason`). When a removal leaves existing references dangling at Void ([ADR: void](../adr/void.md)), `voided` lists them under optional `links`, `ports`, `bindRules`, `defaultComponents`, and `mappings` arrays (e.g., `composite/link[0]`, `switch/bindRule[1]`).
+  If an edit omits `id`, the Engine assigns `edit-N`. `outcome` is `scheduled`, `applied`, or `ignored` (with `reason`). When a removal leaves existing references dangling at Void ([ADR: void](../adr/void.md)), `voided` lists them under optional `links`, `ports`, `bindRules`, `defaultComponents`, and `mappings` arrays (e.g., `composite/link[0]`, `switch/bindRule[1]`). When a document-scoped edit changes the kept document, `document` carries the new NCL document in XML, with every editing result so far (A.3.22.2), so the PBM stores it and serves it when the application is launched again.
 
 ---
 

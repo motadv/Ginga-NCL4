@@ -205,6 +205,33 @@ func asUTF8(text []byte) ([]byte, error) {
 	}
 }
 
+// XML writes the element as a document Read gives back as the same tree, so an edited document can be stored and run again.
+func (e *Element) XML() string {
+	var b strings.Builder
+	b.WriteString(xml.Header)
+	e.write(&b, "")
+	return b.String()
+}
+
+func (e *Element) write(b *strings.Builder, indent string) {
+	b.WriteString(indent + "<" + e.Name)
+	for _, a := range e.Attrs {
+		b.WriteString(" " + a.Name + `="`)
+		// A strings.Builder never fails a write.
+		_ = xml.EscapeText(b, []byte(a.Value))
+		b.WriteString(`"`)
+	}
+	if len(e.Children) == 0 {
+		b.WriteString("/>\n")
+		return
+	}
+	b.WriteString(">\n")
+	for _, c := range e.Children {
+		c.write(b, indent+"  ")
+	}
+	b.WriteString(indent + "</" + e.Name + ">\n")
+}
+
 // Copy is deep, so an edit applied to the copy leaves the original tree as it was.
 func (e *Element) Copy() *Element {
 	c := *e

@@ -106,6 +106,8 @@ type EditResult struct {
 	ParentID  string  `json:"parentId,omitempty"`
 	ElementID string  `json:"elementId,omitempty"`
 	Voided    *Voided `json:"voided,omitempty"`
+	// Document is the kept document with every editing result so far, when this edit changed it (A.3.22.2).
+	Document string `json:"document,omitempty"`
 }
 
 type Voided struct {

@@ -333,7 +333,7 @@ func canvasOps(ops []boundary.CanvasOp) []wire.CanvasOp {
 
 func editResultOf(r boundary.EditResult) wire.EditResult {
 	result := wire.EditResult{ID: r.ID, Scope: r.Scope, Command: r.Command, Outcome: r.Outcome, Reason: r.Reason, At: r.At,
-		ParentID: r.ParentID, ElementID: r.ElementID}
+		ParentID: r.ParentID, ElementID: r.ElementID, Document: r.Document}
 	if r.Voided != nil {
 		result.Voided = &wire.Voided{Links: r.Voided.Links, Ports: r.Voided.Ports, BindRules: r.Voided.BindRules, DefaultComponents: r.Voided.DefaultComponents, Mappings: r.Voided.Mappings}
 	}

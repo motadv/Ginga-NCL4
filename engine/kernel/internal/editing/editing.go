@@ -355,6 +355,7 @@ func (s *State) settle(v view.Presentation, err error) []boundary.Request {
 		}
 		if a.result.Scope == boundary.ScopeDocument {
 			s.kept = writeProperty(s.kept, p)
+			a.result.Document = s.kept.Main().Root.XML()
 		}
 	}
 	if a.presented != nil {
@@ -362,6 +363,7 @@ func (s *State) settle(v view.Presentation, err error) []boundary.Request {
 	}
 	if a.kept != nil {
 		s.kept = a.kept
+		a.result.Document = s.kept.Main().Root.XML()
 	}
 	result := a.result
 	result.Outcome, result.At, result.Reason = boundary.OutcomeApplied, v.Now().UnixMilli(), ""
